@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rill"
+version = "27"
+description = "A file browser built around the cascade (Miller columns), for Windows and Linux."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "rill contributors" }]
+dependencies = [
+    "PySide6>=6.6",
+    "pyyaml>=6.0",
+    "pywinpty; sys_platform == 'win32'",
+    "pyte",
+    "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.10"]
+remote = ["paramiko>=3.4", "keyring>=24"]  # edition: remote
+
+[project.gui-scripts]
+rill = "rill.app:main"
+
+[tool.setuptools.packages.find]
+include = ["rill*"]
+
+[tool.setuptools.package-data]
+rill = ["assets/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
