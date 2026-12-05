@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Rill
+GenericName=File Browser
+Comment=File browser built around the cascade
+Exec=rill %F
+Icon=rill
+Terminal=false
+Categories=Utility;FileTools;FileManager;System;
+MimeType=inode/directory;
+StartupWMClass=rill

@@ -1,0 +1,771 @@
+name: English (US)
+strings:
+  all: All
+  all_shown: All shown
+  alright: Alright
+  alt_click_on_item: Alt+click on item
+  always: Always
+  angle: Angle
+  another: Another
+  another_badge: Another badge
+  arrow: Arrow
+  as_in_settings: As in Settings
+  ascending: Ascending
+  ask: Ask
+  asking_in: Asking in
+  at_most_1_then_more: At most 1, then +more
+  at_most_2_then_more: At most 2, then +more
+  at_most_3_then_more: At most 3, then +more
+  at_most_4_then_more: At most 4, then +more
+  at_most_6_then_more: At most 6, then +more
+  at_most_8_then_more: At most 8, then +more
+  at_start: At start
+  author: Author
+  back: Back
+  back_alt_left: Back (Alt+Left)
+  back_into_place: Back into Place
+  back_where_it_was: Back where it was
+  background_color: Background color
+  background_color_2: Background color...
+  badge: Badge
+  badge_effect: Badge effect
+  badge_position: Badge position
+  badges_beside_name: Badges beside name
+  behavior: Behavior
+  behavior_2: Behavior...
+  below_name: Below name
+  beside_name: Beside name
+  between_icon_and_name: Between icon and name
+  blue: Blue
+  bookmark: Bookmark
+  bookmark_folder: Bookmark folder
+  bookmark_folder_ctrl_d: Bookmark folder (Ctrl+D)
+  bookmark_mark: Bookmark mark
+  bookmark_removal: Bookmark removal
+  bookmarked: Bookmarked
+  bottom: Bottom
+  bounce: Bounce
+  brown: Brown
+  buzz: Buzz
+  cancel: Cancel
+  cascade: Cascade
+  checksum: Checksum
+  chevron: Chevron
+  chevron_color: Chevron color...
+  chevron_color_by_column: Chevron color by column
+  chevron_shape_everywhere: Chevron shape (everywhere)
+  chime: Chime
+  choose: Choose
+  choose_matching: Choose matching
+  choose_shown: Choose shown
+  chosen: chosen
+  circle: Circle
+  clear: Clearing
+  click_fold_or_unfold: 'Click: Fold or unfold'
+  clipboard: Clipboard
+  clipboard_earlier_copies_and_cuts_ctrl_alt_right: 'Clipboard: Earlier copies and cuts (Ctrl+Alt+`); right-click for more'
+  clipboard_on_copy: Clipboard on copy
+  clipboard_window: Clipboard window
+  close: Close
+  close_not_asking_again: Close (not asking again)
+  close_other_tabs: Close other tabs
+  close_split: Close split
+  close_tab: Close tab
+  close_tab_2: Close Tab
+  close_window: Close window
+  closing_n_tab_window: Closing {n}-tab window
+  club: Club
+  color: Color
+  compact: Compact
+  compact_recommended: Compact (Recommended)
+  compare_with: Compare with...
+  compress: Compress
+  configuration_file: Configuration file
+  confirmation_on_closing_a_multi_tab_window: Confirmation on closing a multi-tab window
+  contains: Contains
+  copied_name: Copied {name}
+  copies: copies
+  copies_and_moves_clubbed_in_one_row_a_click_show: Copies and moves clubbed in one row (a click shows each)
+  copy: Copying
+  copy_2: copy
+  copy_and_move: Copy and move
+  copy_message: Copying message
+  copy_move: Copy/Move
+  copy_or_move_done: Copy or move done
+  copy_path: Copying path
+  created: Created
+  crunch: Crunch
+  ctrl_click_on_folder: Ctrl+click on folder
+  ctrl_wheel: Ctrl+Wheel
+  cut: Cutting
+  dark: Dark
+  date_modified: Date modified
+  decryption: Decryption...
+  decryption_2: Decryption
+  default: Default
+  delete: Delete
+  delete_confirmation_recycle_bin: Delete confirmation (recycle bin)
+  delete_permanently: Permanent deletion
+  descending: Descending
+  desktop: Desktop
+  details_size_and_date_modified: 'Details: Size and date modified'
+  dialog_boxes: Dialog boxes
+  diamond: Diamond
+  ding_dong: Ding-dong
+  disk_drive: Disk Drive
+  document: Document
+  documents: Documents
+  double_angle: Double angle
+  double_click_on_file: Double click on file
+  down: Down
+  downloads: Downloads
+  duplicate: Duplication
+  duplicate_name: Duplicate name
+  duplicate_to: Duplication to...
+  e_g_pdf_jpg_any: e.g., pdf, jpg (any)
+  edit: Edit
+  edit_path: Path editing
+  effect: Effect
+  eject: Eject
+  emoji: Emoji...
+  empty: Empty
+  encryption: Encryption...
+  encryption_2: Encryption
+  english_us: English (US)
+  enlarge: Enlarge
+  every_match: Every match
+  every_setting_goes_back_to_its_first_value_and_e: Every setting goes back to its first value, and every bookmark, group, badge and Recent place is removed. All windows close and Rill starts again with one.
+  every_window: Every window
+  extension: Extension
+  extract_here: Extraction here
+  failure: Failure
+  faint: Faint
+  fall: Fall
+  fast: Fast
+  file: File
+  file_count_by_type_2_files_1_pdf_1_png: 'File count by type (2 files: 1 PDF, 1 PNG)'
+  file_extension: File extension
+  file_preview: File preview
+  file_preview_space: File preview (Space)
+  fill: Fill
+  first_match: First match
+  fold: Folding
+  fold_all: Folding all
+  folder: Folder
+  folder_size_in_details_reads_everything_inside_i: Folder size in Details (reads everything inside, in background)
+  folders_in_name: Folders in {name}
+  folders_in_place: Folders in Place
+  folders_kept_in_recent: Folders kept in Recent
+  font: Font
+  font_2: Font...
+  for_all: For all
+  for_one_item: For one item
+  forward: Forward
+  forward_alt_right: Forward (Alt+Right)
+  fraction: Fraction
+  from: From
+  from_here_on: From here on
+  general: General
+  glass: Glass
+  glitter: Glitter
+  glow: Glow
+  go: Go
+  go_to_path: Go to {path}
+  gold: Gold
+  gradient: Gradient
+  gradient_colors: Gradient colors
+  green: Green
+  grey: Grey
+  group: Group
+  grouping: Grouping
+  grouping_by_type_size_date_bookmark_or_pattern: 'Grouping: By type, size, date, bookmark or pattern'
+  halo: Halo
+  heart: Heart
+  help: Help
+  hidden: Hidden
+  hidden_item: Hidden item
+  hidden_items_only: Hidden items only
+  hide: Hiding
+  home: Home
+  home_alt_home: Home (Alt+Home)
+  home_folder: Home folder
+  iceberg: Iceberg
+  icon_pack: Icon pack
+  icon_set: Icon set
+  icon_size: Icon size
+  icon_size_ctrl_wheel_and_set: 'Icon: Size (Ctrl+Wheel) and set'
+  icons_beside_names_off_names_only: 'Icons beside names (Off: Names only)'
+  ignore_space: Ignore space
+  in_the_window: In the window
+  including_parent_folder: Including parent folder
+  indigo: Indigo
+  invert: Invert
+  item_count_and_size: Item count and size
+  keep_both: Keep both
+  keep_larger: Keep larger
+  keep_newer: Keep newer
+  keyboard_shortcut: Keyboard shortcut
+  language: Language
+  language_folder: Language folder
+  largest: Largest
+  largest_files: Largest files
+  last_match: Last match
+  last_tab: Last tab
+  last_window: Last window
+  layout: Layout
+  layout_2: Layout...
+  leaf: Leaf
+  left: Left
+  left_of_icon: Left of icon
+  left_to_right: Left to right
+  library: Library
+  light: Light
+  light_system: Light (System)
+  lime: Lime
+  line: Line
+  line_between_tabs: Line between tabs
+  line_one_set_drawn_for_theme: Line (one set, drawn for theme)
+  list_beside: List beside
+  list_clearance: List clearance
+  locking_process: Locking process
+  look: Look
+  marble: Marble
+  match: Match
+  match_case: Match case
+  matching_pattern: Matching pattern...
+  medium: Medium
+  menu_bar: Menu bar
+  menu_font: Menu font...
+  menu_font_2: Menu font
+  message_history: Message history...
+  middle_click_on_folder: Middle click on folder
+  modified: Modified
+  modified_within: Modified within
+  more_options: More options
+  mouse: Mouse
+  mouse_2: Mouse...
+  mouse_backward_button: Mouse backward button
+  mouse_forward_button: Mouse forward button
+  move: move
+  move_out_of_place: Move out of Place
+  move_to_group: Moving to group...
+  move_to_new_window: Moving to new window
+  moved_name: Moved {name}
+  moves: moves
+  n_at_work: '{n} at work'
+  n_character: '{n} character'
+  n_characters: '{n} characters'
+  n_file: '{n} file'
+  n_files: '{n} files'
+  n_folder: '{n} folder'
+  n_folders: '{n} folders'
+  n_item: '{n} item'
+  n_items: '{n} items'
+  n_page: '{n} page'
+  n_pages: '{n} pages'
+  n_selected: '{n} selected'
+  n_subfolder: '{n} subfolder'
+  n_subfolders: '{n} subfolders'
+  n_word: '{n} word'
+  n_words: '{n} words'
+  name: Name
+  name_already_taken: Name already taken
+  name_file: '{name} file'
+  name_one_or_several_as_a_b_txt_c: Name (one or several, as a, b.txt, c)
+  name_only: Name only
+  name_star_rocket_music_or_an_emoji_itself: Name (star, rocket, music), or an emoji itself
+  names_in_status_line: Names in status line
+  naming: Naming
+  neon: Neon
+  never_count_1_pdf_file: 'Never (count: 1 PDF file)'
+  new: New
+  new_file_named: New file named
+  new_folder: New folder
+  new_item: New item
+  new_tab: New tab
+  new_tab_ctrl_t: New tab (Ctrl+T)
+  new_window: New window
+  new_window_ctrl_n: New window (Ctrl+N)
+  newest: Newest
+  newest_files: Newest files
+  next_tab: Next tab
+  no_access: No access
+  no_badge: (No badge)
+  no_badge_of_its_own: No badge of its own
+  no_color: No color
+  no_files: No files
+  no_preview: No preview
+  none: (None)
+  none_2: None
+  not_asking_again: Not asking again
+  not_bookmarked: Not bookmarked
+  not_found_now_a_drive_taken_out_or_moved: Not found now (a drive taken out, or moved)
+  not_readable_no_permission: Not readable (no permission)
+  nothing: Nothing
+  nothing_copied_yet: Nothing copied yet
+  number_as: Number as
+  ok: OK
+  only: Only
+  open: Opening
+  open_file: Open file
+  open_folder_chevron: Open folder chevron
+  open_folder_chevron_color: Open folder chevron color...
+  open_in_new_branch: Open in new branch
+  open_in_new_tab: Opening in new tab
+  open_in_new_window: Opening in new window
+  open_shortcut_location: Opening shortcut location
+  open_with: Opening with...
+  opened_earlier: Opened earlier
+  opened_earlier_in_this_window: Opened earlier in this window
+  opened_last: Opened last
+  opened_last_in_this_window: Opened last in this window
+  options: Options...
+  orange: Orange
+  other_files: Other files
+  other_half: Other half
+  own_window: Own window
+  own_window_without_title_bar: Own window without title bar
+  panda: Panda
+  pane: Pane
+  password: 'Password:'
+  password_again: 'Password again:'
+  paste: Pasting
+  paste_into: Pasting into
+  paste_shortcut: Pasting shortcut
+  pattern: Pattern...
+  pattern_2: Pattern
+  pause: Pause
+  pdf_page_count_in_status_line: PDF page count in status line
+  peacock: Peacock
+  percent: Percent
+  permanent_delete_confirmation: Permanent delete confirmation
+  permanent_deletion: Permanent deletion
+  picture: Picture
+  pictures_and_pdfs_show_themselves_as_their_icons: Pictures and PDFs show themselves as their icons
+  pin: Pin
+  pin_folder_shown: Pinning folder shown
+  pink: Pink
+  place: Place
+  place_section: Place section
+  place_tooltip_lists: Place tooltip lists
+  pop: Pop
+  preview: Preview
+  previous_tab: Previous tab
+  progress_color: Progress color...
+  properties: Properties
+  pulse: Pulse
+  question: Question
+  question_and_confirmation: Question and confirmation
+  rainbow: Rainbow
+  rainbow_red_to_violet: Rainbow (red to violet)
+  rainbow_violet_to_red: Rainbow (violet to red)
+  read_only: Read-only
+  reading: Reading...
+  recent: Recent
+  recent_of: Recent of
+  red: Red
+  redo: Redo
+  refresh: Refresh
+  refresh_f5: Refresh (F5)
+  regular: Regular
+  regular_expression: Regular expression
+  regular_recommended: Regular (Recommended)
+  remove: Removal
+  remove_badge: Remove badge
+  remove_from_recent: Removal from Recent
+  remove_last: Remove last
+  rename: Renaming
+  renaming: Renaming
+  renaming_2: Renaming many...
+  renaming_of_name_only_not_extension: Renaming of name only, not extension
+  reopen_closed_tab: Reopening closed tab
+  reopen_closed_window: Reopening closed window
+  replace: Replace
+  reset: Reset...
+  reset_2: Reset
+  reset_look: Look reset
+  resume: Resume
+  retro: Retro
+  retro_dark: Retro Dark
+  retro_light: Retro Light
+  revert: Revert
+  revert_everything_back_as_it_was_before: 'Revert: Everything back as it was before'
+  revert_of_the_copy: Revert of the copy
+  revert_of_the_move: Revert of the move
+  right: Right
+  right_end_of_row: Right end of row
+  right_of_name: Right of name
+  right_to_left: Right to left
+  rill_cascaded_file_viewer: Rill - Cascaded File Viewer
+  ring: Ring
+  rise: Rise
+  rounded_triangle: Rounded triangle
+  ruby: Ruby
+  same_badge: Same badge
+  same_window: Same window
+  say_no_preview: Say No preview
+  search: Search
+  search_2: Search...
+  search_this_folder_ctrl_f: 'Search: This folder (Ctrl+F)'
+  set: Set
+  settings: Settings
+  shape: Shape
+  shimmer: Shimmer
+  show: Show
+  show_file_name: Showing file name
+  show_properties: Show properties
+  shown: Shown
+  size: Size
+  size_at_least: Size at least
+  size_at_most: Size at most
+  skip: Skip
+  slow: Slow
+  slower_ones_let_others_go_first: Slower ones let others go first
+  snake: Snake
+  snap: Snap
+  snap_back_where_it_was: 'Snap: Back where it was'
+  snap_to_left_half: 'Snap: To left half'
+  snap_to_right_half: 'Snap: To right half'
+  solid: Solid
+  sorting: Sorting
+  sorting_by_name_date_modified_size_type_bookmark: 'Sorting: By name, date modified, size, type, bookmark or pattern'
+  sound: Sound
+  spacious: Spacious
+  spacious_recommended: Spacious (Recommended)
+  spade: Spade
+  speed: Speed
+  split_tab: Splitting tab
+  square: Square
+  star: Star
+  start: Start
+  start_and_questions: Start and questions
+  start_questions: Start/Questions
+  starts_with: Starts with
+  status: Status
+  status_line: Status line
+  status_line_close_pane_status_line_shown_brings: 'Status line: Close (Pane > Status line > Shown brings it back)'
+  still: Still
+  swish: Swish
+  system: System
+  tabs_and_windows_from_last_time: Tabs and windows from last time
+  tag: Tag
+  teal: Teal
+  terminal: Terminal
+  test: Test
+  text: Text
+  text_color: Text color
+  text_color_2: Text color...
+  the_old_files_are_kept_in_path: The old files are kept in {path}.
+  theme: Theme
+  theme_s: Theme's
+  theme_s_default: Theme's default
+  theme_s_own: Theme's own
+  this_window_as_in_web_browser: This window (as in web browser)
+  those_items_are_gone: Those items are gone
+  thumbnail_for_picture_pdf_and_text_file: Thumbnail for picture, PDF and text file
+  tick: Tick
+  tint: Tint
+  to: To
+  to_left_half: To left half
+  to_right_half: To right half
+  toolbar: Toolbar
+  toolbar_icon: Toolbar icon
+  toolbar_under_pointer: Toolbar under pointer
+  tooltips_with_size_and_date: Tooltips with size and date
+  top: Top
+  top_to_bottom: Top to bottom
+  transparency: Transparency
+  transparency_2: Transparency...
+  trapezium: Trapezium
+  triangle: Triangle
+  turn: Turn
+  type: Type
+  types: Types
+  undo: Undo
+  unfold: Unfolding
+  unfold_all: Unfolding all
+  unfold_in_place: Unfold in place
+  unhide: Unhiding
+  unpin: Unpinning
+  up: Up
+  up_alt_up: Up (Alt+Up)
+  up_to_10_items: Up to 10 items
+  up_to_3_items: Up to 3 items
+  up_to_5_items: Up to 5 items
+  up_to_here: Up to here
+  variant: Variant
+  view: View
+  violet: Violet
+  when_needed: When needed
+  wildcards: Wildcards (* ?)
+  window: Window
+  with_a_badge: With a badge
+  without_a_badge: Without a badge
+  write_translation_to_file: Write translation to file...
+  yellow: Yellow
+  close_this_tab: Closing this tab
+  close_all_other_tab: Closing all other tab
+  move_to_first: Moving to first
+  move_to_previous: Moving to previous
+  move_to_next: Moving to next
+  move_to_last: Moving to last
+  basic_light: Basic Light
+  basic_dark: Basic Dark
+  basic_light_system: Basic Light (System)
+  basic_dark_system: Basic Dark (System)
+  system_paren: (System)
+  tone_ting_ling: Ting-ling
+  tone_swish_swish: Swish-swish
+  tone_crunch: Crunch
+  tone_pop: Pop
+  tone_tick_tick: Tick-tick
+  tone_buzz: Buzz
+  tone_doo_dee: Doo-dee
+  tone_dee_doo: Dee-doo
+  tone_ding_dong: Ding-dong
+  tone_beep_beep: Beep-beep
+  tone_clink_clink: Clink-clink
+  tone_knock_knock: Knock-knock
+  tone_ring_ring: Ring-ring
+  tone_ping: Ping
+  moving: 'Moving'
+  item_above_below_first_last: 'Item above, below, first, last'
+  column_before_or_after: 'Column before or after'
+  next_name_starting_with_it: 'Next name starting with it'
+  up_one_folder: 'Up one folder'
+  back_down_where_up_came_from: 'Back down where Up came from'
+  next_or_previous_pane: 'Next or previous pane'
+  edit_address: 'Edit address'
+  files: 'Files'
+  copy_cut_paste: 'Copy, cut, paste'
+  renaming_many_at_once: 'Renaming (many at once)'
+  delete_to_recycle_bin: 'Delete (to recycle bin)'
+  choose_all_shown: 'Choose all shown'
+  clear_choice: 'Clear choice'
+  tab_and_window: 'Tab and window'
+  next_or_previous_tab: 'Next or previous tab'
+  tab_by_number: 'Tab by number'
+  same_window_both_snap_to_half: 'Same window (both snap to half)'
+  window_to_that_half_of_screen: 'Window to that half of screen'
+  cascade_left_to_right_right_to_left_top_to_botto: 'Cascade: Left to right, right to left, top to bottom'
+  larger_or_smaller_icons: 'Larger or smaller icons'
+  this_list: 'This list'
+  keys: 'Keys'
+  does: 'Does'
+  close_this_tab_only: 'Close this tab only'
+  keep_open: 'Keep open'
+  close_window_not_asking_again: 'Close window (not asking again)'
+  copying_and_moving: Copying and moving
+  long_folder_names: Long folder names
+  shortened_in_the_middle: Shortened in the middle
+  shortened_at_the_end: Shortened at the end
+  scrolling: Scrolling
+  in_full: In full
+  folder_name_length: Folder name length
+  short_14: Short (14)
+  normal_22: Normal (22)
+  long_32: Long (32)
+  move_to_recycle_bin: 'Moving to Recycle Bin'
+  move_to_recycle_bin_confirmation: 'Move to Recycle Bin confirmation'
+  ask_before_move_to_recycle_bin: 'ask before Move to Recycle Bin'
+  move_name_to_recycle_bin: 'Move {name} to Recycle Bin'
+  move_quoted_to_recycle_bin: 'Move "{name}" to Recycle Bin'
+  move_name_to_recycle_bin_failed: 'Move {name} to Recycle Bin failed'
+  move_name_to_recycle_bin_failed_why: 'Move {name} to Recycle Bin failed: {why}'
+  permanent_deletion_of_quoted: 'Permanent deletion of "{name}"'
+  permanent_deletion_of_name: 'Permanent deletion of {name}'
+  copy_finished: 'Copy finished'
+  move_finished: 'Move finished'
+  status_line_buttons: Status line buttons
+  on_hover: On hover
+  never: Never
+  latest: latest
+  shortcut_opens_where_it_points_in_a_new_tab: Shortcut opens where it points, in a new tab
+  archive_zip_tar_opens_as_a_folder_in_a_new_tab: Archive (zip, tar) opens as a folder in a new tab
+  open_archive: Open archive
+  name_is_large_size_unpack_it_to_browse: '{name} is large ({size}). Unpack it to browse?'
+  finished_copy_stays: Finished copy stays
+  inf_until_closed: ∞ (until closed)
+  zero_s_gone_at_once: 0 s (gone at once)
+  merge_split_tab: Merging split
+  clear_verb: 'Clear'
+  copy_verb: 'Copy'
+  copy_message_verb: 'Copy message'
+  copy_path_verb: 'Copy path'
+  cut_verb: 'Cut'
+  delete_permanently_verb: 'Delete permanently'
+  duplicate_verb: 'Duplicate'
+  duplicate_to_verb: 'Duplicate to...'
+  edit_path_verb: 'Edit path'
+  extract_here_verb: 'Extract here'
+  fold_verb: 'Fold'
+  fold_all_verb: 'Fold all'
+  hide_verb: 'Hide'
+  move_to_group_verb: 'Move to group...'
+  move_to_new_window_verb: 'Move to new window'
+  open_verb: 'Open'
+  open_in_new_tab_verb: 'Open in new tab'
+  open_in_new_window_verb: 'Open in new window'
+  open_shortcut_location_verb: 'Open shortcut location'
+  open_with_verb: 'Open with...'
+  paste_verb: 'Paste'
+  paste_into_verb: 'Paste into'
+  paste_shortcut_verb: 'Paste shortcut'
+  pin_folder_shown_verb: 'Pin folder shown'
+  remove_verb: 'Remove'
+  remove_from_recent_verb: 'Remove from Recent'
+  rename_verb: 'Rename'
+  renaming_2_verb: 'Renaming...'
+  reopen_closed_tab_verb: 'Reopen closed tab'
+  reopen_closed_window_verb: 'Reopen closed window'
+  reset_look_verb: 'Reset look'
+  show_file_name_verb: 'Show file name'
+  split_tab_verb: 'Split tab'
+  unfold_verb: 'Unfold'
+  unfold_all_verb: 'Unfold all'
+  unhide_verb: 'Unhide'
+  unpin_verb: 'Unpin'
+  close_this_tab_verb: 'Close this tab'
+  close_all_other_tab_verb: 'Close all other tab'
+  move_to_first_verb: 'Move to first'
+  move_to_previous_verb: 'Move to previous'
+  move_to_next_verb: 'Move to next'
+  move_to_last_verb: 'Move to last'
+  move_to_recycle_bin_verb: 'Move to Recycle Bin'
+  moving_left: Moving left
+  moving_right: Moving right
+  archive_asked_about_above: Archive asked about above
+  never_asked: Never asked
+  left_pane: 'Left pane'
+  right_pane: 'Right pane'
+  moving_up: 'Moving up'
+  moving_down: 'Moving down'
+  moving_out_as_a_panel: 'Moving out as a panel'
+  back_into_the_pane: 'Back into the pane'
+  move_out_a_window_of_its_own: 'Move out (a window of its own)'
+  new_section: 'New section...'
+  places: 'Places'
+  places_visited: 'Places visited'
+  load: 'Load...'
+  save_dots: 'Save...'
+  empty_file: 'Empty file...'
+  left_and_right: 'Left and right'
+  top_and_bottom: 'Top and bottom'
+  two_colors: 'Two colors'
+  details_size_dates_author_beside: 'Details: Size, dates, author and more, beside or under each name'
+  disks_and_pen_drives_bar: 'Disks and pen drives; bar shows how full each is'
+  down_back_into_the_folder_up_left: 'Down: Back into the folder Up left (Alt+Down)'
+  folders_opened_lately_newest_first: 'Folders opened lately, newest first (not drives or Home)'
+  folders_you_pinned: 'Folders you pinned (drag folder here, or double click empty part)'
+  your_own_folders: 'Your own folders: Home, Desktop, Documents, Downloads'
+  copy_as_path: 'Copy as path'
+  closing_all_next_tabs: Closing all next tabs
+  closing_all_previous_tabs: Closing all previous tabs
+  closing_next_right_tabs: 'Closing next (right) tabs'
+  closing_previous_left_tabs: 'Closing previous (left) tabs'
+  closing_next_left_tabs: 'Closing next (left) tabs'
+  closing_previous_right_tabs: 'Closing previous (right) tabs'
+  counts_past_their_limit: Counts past their limit
+  whole_number: Whole number
+  new_tab_opens: 'New tab opens'
+  this_tab_s_folder: 'This tab''s folder'
+  disk_drives_choice: 'Disk drives'
+  chosen_folder_settings_file: 'Chosen folder (settings file)'
+  moving_to_menu: Moving to
+  closes_after_open: Closes after (open)
+  closes_after_unused: Closes after (unused)
+  address_and_back_to_the_list: 'Into the address, and back to the list'
+  last_tab_used: 'Last tab used'
+  last_window_used: 'Last window used'
+  terminal_keys_to_the_shell: 'To the shell (Ctrl+D, Ctrl+W, Ctrl+C ...), not to the window'
+  copy_and_paste: 'Copy and paste'
+  terminal_window_keys_still_work: 'Window keys that still work in the terminal'
+  welcome: "Welcome"
+  welcome_cascade: "Folders open as columns: a click on a folder opens it to the right."
+  welcome_tabs: "Ctrl+T opens a tab, Ctrl+N a window, F1 lists every key."
+  # edition: remote
+  remote_mark_text: "(Remote)"
+  remote_a_host_is_needed: "A host is needed"
+  remote_address: "Address"
+  remote_advanced: "Advanced"
+  remote_ask_unknown: "Ask about unknown hosts"
+  remote_cancelled: "Cancelled"
+  remote_compression: "Compression"
+  remote_connect: "Connect"
+  remote_connecting: "Connecting"
+  remote_copy_address: "Copy address"
+  remote_copy_to_other_tab: "Copy to other tab"
+  remote_disconnect: "Disconnect"
+  remote_disconnected: "Disconnected"
+  remote_download: "Download"
+  remote_downloading: "Downloading"
+  remote_forget_host_key: "Forget host key"
+  remote_host: "Host"
+  remote_host_key: "Host key"
+  remote_jump_host: "Jump host"
+  remote_keep: "Keep"
+  remote_keep_local_copy: "Keep local copy"
+  remote_keep_password: "Keep the password in the system keyring"
+  remote_keep_alive: "Keep-alive"
+  remote_key_file: "Key file"
+  remote_loading: "Loading"
+  remote_name_taken_title: "Name taken"
+  remote_no_keyring: "No keyring is available, the password is not kept"
+  remote_not_an_address: "Not an address"
+  remote_not_now: "Not now"
+  remote_port: "Port"
+  remote_refuse_unknown: "Refuse unknown hosts"
+  remote_connection: "Remote connection"
+  remote_connection_menu: "Remote connection..."
+  remote_retry: "Retry"
+  remote_save: "Save"
+  remote_saved_note: "Saved (no password is written to the file)"
+  remote_saved_copy: "Saved copy"
+  remote_settings_value: "Settings' value"
+  remote_host_key_forgotten: "The host key is forgotten; it is asked again at the next connection"
+  remote_host_not_trusted: "The host was not trusted"
+  remote_timeout: "Timeout"
+  remote_trust_and_continue: "Trust and continue"
+  remote_unknown_host_title: "Unknown host"
+  remote_upload: "Upload"
+  remote_upload_changes_button: "Upload changes"
+  remote_uploading: "Uploading"
+  remote_user: "User"
+  remote_err_password_asked: "The server asks for a password"
+  remote_err_password_refused: "The password was not accepted"
+  remote_err_passphrase: "The key file needs its passphrase"
+  remote_err_lost: "The connection was lost"
+  remote_group: "Remote"
+  remote_opens_in: "Opens in"
+  remote_tab: "Tab"
+  remote_connect_window: "Connect in window"
+  remote_connect_tab: "Connect in tab"
+  remote_icon: "Remote icon"
+  remote_shown_as: "Remote shown as"
+  remote_usual: "Usual"
+  remote_style_icon: "Icon: 🌐"
+  remote_style_text: "Text: (Remote)"
+  remote_style_both: "Text and icon: (Remote) 🌐"
+  remote_delete_asks: "Delete {what} on {host} for good? It cannot be undone"
+  remote_downloaded: "{n} downloaded to {folder}"
+  remote_key_changed: "The key of {host} changed (was {old}, now {new}); the connection is refused. Another machine may be answering in its place. If the server was reinstalled, use Forget host key in Remote connection, then connect again"
+  remote_name_taken: "{name} already exists here"
+  remote_queued: "Waiting behind the transfers before it: {n}"
+  remote_unknown_host: "The host {host} is new to Rill ({kind} {fingerprint}). Trust it and continue?"
+  remote_upload_changes: "{name} was saved. Upload the changes to {host}?"
+  remote_uploaded: "{n} uploaded to {host}"
+  remote_err_unreachable: "Cannot connect to {host} on port {port}: refused, or no answer. Is the server running, and is the address right?"
+  remote_removed: "Removed {name}"
+  remote_no_saved: "No saved location yet. Type an address above and press Enter, or fill in Host and press Save."
+  remote_choose_to_remove: "Choose a saved location to remove"
+  remote_keys_tab: "Remote tab"
+  remote_keys_delete: "Deletion (after a question)"
+  remote_keys_upload_clipboard: "Upload of what is on the clipboard"
+  remote_ssh_host: "Host in ssh configuration"
+  remote_ssh_filled: "Filled from the ssh configuration"
+  remote_welcome_place: "Ctrl+Shift+R opens a place on another computer."
+  remote_reconnected: "Connection back. The transfer goes on from where it stopped."
+  remote_row_cancel: "Cancel this transfer"
+  remote_row_progress: "{done} of {total}, {speed}/s"
+  remote_row_waiting: "and {n} waiting"
+  # edition: end

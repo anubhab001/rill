@@ -1,0 +1,91 @@
+"""How a remote tab and window are told apart: a mark on the tab name and the title (text, icon or both), a thin band across the top of the tab, and a large faint picture behind the list."""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap
+
+from ..i18n import t
+
+BAND = QColor("#1f8a8a")  # Teal
+MARKS = ("📋", "🌐", "🖧", "☁", "🛰", "🔗")
+DEFAULT_MARK = "📋"
+DEFAULT_STYLE = "text"
+
+_numbers: dict[str, int] = {}
+
+
+def number(key: str) -> int:
+    """The number (1 to 99) of a server for this session: each distinct server has its own, the same server shows the same number in every window and tab."""
+    if key not in _numbers:
+        _numbers[key] = (len(_numbers) % 99) + 1
+    return _numbers[key]
+
+
+def mark(setting, where: str = "tab", num: int | None = None) -> str:
+    """The mark for a tab name or the title, as Settings say: remote_mark (None: the usual one, "" none), remote_style (text, icon, both); the server's number after it."""
+    icon = setting("remote_mark")
+    icon = DEFAULT_MARK if icon is None else icon
+    style = setting("remote_style") or DEFAULT_STYLE
+    words = t("(Remote)") if style in ("text", "both") else ""
+    pic = icon if style in ("icon", "both") else ""
+    return " ".join(x for x in (words, pic, str(num) if num else "") if x)
+
+
+def labelled(text: str, setting, where: str = "tab", num: int | None = None) -> str:
+    m = mark(setting, where, num)
+    if not m or not text:
+        return text
+    if where == "title" or setting("remote_mark_place") != "before":
+        return f"{text} {m}"
+    return f"{m} {text}"
+
+
+def draw(p: QPainter, rect: QRectF, color: QColor, arrow: str | None = None, phase: float = 0.0) -> None:
+    """A clipboard (board, clip, two lines of text) with a small square at its bottom right corner, inside `rect`. `arrow` ("up", "down", "move" or "delete", as the status line's clipboard shows them, rill/opmark.py) draws the operation moving over the board (phase 0 to 1)."""
+    p.save()
+    p.setRenderHint(QPainter.Antialiasing)
+    w, h = rect.width(), rect.height()
+    pen = QPen(color, max(1.0, w / 14))
+    pen.setJoinStyle(Qt.RoundJoin)
+    pen.setCapStyle(Qt.RoundCap)
+    p.setPen(pen)
+    p.setBrush(Qt.NoBrush)
+    x0, y0 = rect.left() + w * 0.18, rect.top() + h * 0.14
+    bw, bh = w * 0.64, h * 0.80
+    p.drawRoundedRect(QRectF(x0, y0, bw, bh), w * 0.08, w * 0.08)
+    p.setBrush(color)
+    p.drawRoundedRect(QRectF(x0 + bw * 0.28, rect.top() + h * 0.05, bw * 0.44, h * 0.16), w * 0.04, w * 0.04)  # the clip
+    p.setBrush(Qt.NoBrush)
+    if arrow is None:
+        for k in (0, 1):
+            y = y0 + bh * (0.36 + 0.2 * k)
+            p.drawLine(QPointF(x0 + bw * 0.2, y), QPointF(x0 + bw * (0.8 if k == 0 else 0.55), y))
+    p.setBrush(color)
+    side = w * 0.2  # the small square, bottom right
+    p.drawRect(QRectF(x0 + bw - side * 0.6, y0 + bh - side * 0.6, side, side))
+    p.setBrush(Qt.NoBrush)
+    if arrow:
+        from .. import opmark
+
+        opmark.draw(p, QRectF(x0, y0, bw, bh), {"up": "up", "down": "down"}.get(arrow, arrow), phase, color)
+    p.restore()
+
+
+def icon(color: QColor = BAND, size: int = 32, num: int | None = None, arrow: str | None = None, phase: float = 0.0) -> QIcon:
+    """The mark as an icon; with a number, it is drawn beside the clipboard."""
+    digits = len(str(num)) if num else 0
+    width = size + int(size * 0.55 * digits)
+    pm = QPixmap(width, size)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    draw(p, QRectF(0, 0, size, size), color, arrow, phase)
+    if num:
+        f = QFont()
+        f.setBold(True)
+        f.setPixelSize(int(size * 0.62))
+        p.setFont(f)
+        p.setPen(color)
+        p.drawText(QRectF(size * 0.92, 0, width - size * 0.92, size), Qt.AlignVCenter | Qt.AlignLeft, str(num))
+    p.end()
+    return QIcon(pm)

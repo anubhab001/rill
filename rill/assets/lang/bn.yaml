@@ -1,0 +1,771 @@
+name: বাংলা
+strings:
+  all: সব
+  all_shown: দেখানো সব
+  alright: ঠিক আছে
+  alt_click_on_item: দ্রব্যে Alt+ক্লিক
+  always: সবসময়
+  angle: কোণ
+  another: আরেকটি
+  another_badge: আরেকটি অভিজ্ঞান
+  arrow: তীর
+  as_in_settings: বিন্যাস অনুযায়ী
+  ascending: ঊর্ধ্বক্রম
+  ask: জিজ্ঞাসা
+  asking_in: কোথায় জিজ্ঞাসা
+  at_most_1_then_more: সর্বাধিক 1, তারপর +আরও
+  at_most_2_then_more: সর্বাধিক 2, তারপর +আরও
+  at_most_3_then_more: সর্বাধিক 3, তারপর +আরও
+  at_most_4_then_more: সর্বাধিক 4, তারপর +আরও
+  at_most_6_then_more: সর্বাধিক 6, তারপর +আরও
+  at_most_8_then_more: সর্বাধিক 8, তারপর +আরও
+  at_start: শুরুতে
+  author: লেখক
+  back: পিছনে
+  back_alt_left: পিছনে (Alt+Left)
+  back_into_place: স্থানে ফিরিয়ে নিন
+  back_where_it_was: আগের জায়গায়
+  background_color: পটভূমির রং
+  background_color_2: পটভূমির রং...
+  badge: অভিজ্ঞান
+  badge_effect: অভিজ্ঞানের প্রভাব
+  badge_position: অভিজ্ঞানের অবস্থান
+  badges_beside_name: নামের পাশে অভিজ্ঞান
+  behavior: আচরণ
+  behavior_2: আচরণ...
+  below_name: নামের নিচে
+  beside_name: নামের পাশে
+  between_icon_and_name: প্রতীক ও নামের মাঝে
+  blue: নীল
+  bookmark: পৃষ্ঠাচিহ্ন
+  bookmark_folder: ফোল্ডারের পৃষ্ঠাচিহ্ন
+  bookmark_folder_ctrl_d: ফোল্ডারের পৃষ্ঠাচিহ্ন (Ctrl+D)
+  bookmark_mark: পৃষ্ঠাচিহ্নের চিহ্ন
+  bookmark_removal: পৃষ্ঠাচিহ্ন অপসারণ
+  bookmarked: পৃষ্ঠাচিহ্ন করা
+  bottom: নিচে
+  bounce: লাফ
+  brown: বাদামী
+  buzz: ভোঁ
+  cancel: বাতিল
+  cascade: সোপান
+  checksum: চেকসাম
+  chevron: শেভরন
+  chevron_color: শেভরনের রং...
+  chevron_color_by_column: স্তম্ভ অনুযায়ী শেভরনের রং
+  chevron_shape_everywhere: শেভরনের আকৃতি (সবখানে)
+  chime: ঘণ্টাধ্বনি
+  choose: বাছাই
+  choose_matching: মিলগুলোর বাছাই
+  choose_shown: দেখানোগুলোর বাছাই
+  chosen: নির্বাচিত
+  circle: বৃত্ত
+  clear: মুছে দিন
+  click_fold_or_unfold: 'ক্লিক: গুটিয়ে নিন বা ছড়িয়ে দিন'
+  clipboard: প্রতিলিপি-আধার
+  clipboard_earlier_copies_and_cuts_ctrl_alt_right: 'ক্লিপবোর্ড: আগের কপি ও কাট (Ctrl+Alt+`); আরও দেখতে ডান-ক্লিক'
+  clipboard_on_copy: প্রতিলিপিকালে ক্লিপবোর্ড
+  clipboard_window: ক্লিপবোর্ড উইন্ডো
+  close: বন্ধ
+  close_not_asking_again: বন্ধ (আর জিজ্ঞাসা না করে)
+  close_other_tabs: অন্য ট্যাব বন্ধ
+  close_split: বিভাজন বন্ধ
+  close_tab: ট্যাব বন্ধ
+  close_tab_2: ট্যাব বন্ধ
+  close_window: উইন্ডো বন্ধ
+  closing_n_tab_window: '{n}টি ট্যাবের উইন্ডো বন্ধকরণ'
+  club: চিড়িতন
+  color: রং
+  compact: ঘন
+  compact_recommended: ঘন (প্রস্তাবিত)
+  compare_with: এর সাথে মেলানো...
+  compress: সংকোচন
+  configuration_file: সংরূপণ ফাইল
+  confirmation_on_closing_a_multi_tab_window: ট্যাব বা উইন্ডো বন্ধের নিশ্চিতকরণ
+  contains: ধারণ করে
+  copied_name: '{name} প্রতিলিপিকৃত'
+  copies: প্রতিলিপি
+  copies_and_moves_clubbed_in_one_row_a_click_show: প্রতিলিপি ও স্থানান্তর এক সারিতে (ক্লিকে প্রত্যেকটি)
+  copy: প্রতিলিপি
+  copy_2: প্রতিলিপি
+  copy_and_move: প্রতিলিপি ও স্থানান্তর
+  copy_message: বার্তার প্রতিলিপি
+  copy_move: প্রতিলিপি/স্থানান্তর
+  copy_or_move_done: প্রতিলিপি বা স্থানান্তর শেষ
+  copy_path: পথের প্রতিলিপি
+  created: সৃষ্ট
+  crunch: মচমচ
+  ctrl_click_on_folder: ফোল্ডারে Ctrl+ক্লিক
+  ctrl_wheel: Ctrl+চাকা
+  cut: কর্তন
+  dark: গাঢ়
+  date_modified: পরিবর্তনের তারিখ
+  decryption: ডিক্রিপশন...
+  decryption_2: ডিক্রিপশন
+  default: পূর্বনির্ধারিত
+  delete: মোছা
+  delete_confirmation_recycle_bin: মোছার নিশ্চিতকরণ (পুনর্ব্যবহার পাত্র)
+  delete_permanently: স্থায়ীভাবে মোছা
+  descending: অধঃক্রম
+  desktop: ডেস্কটপ
+  details_size_and_date_modified: 'বিবরণ: আকার ও পরিবর্তনের তারিখ'
+  dialog_boxes: ডায়ালগ বক্স
+  diamond: রম্বস
+  ding_dong: টিং-টং
+  disk_drive: ডিস্ক ড্রাইভ
+  document: নথি
+  documents: নথি
+  double_angle: দ্বিগুণ কোণ
+  double_click_on_file: ফাইলে ডাবল ক্লিক
+  down: নিচে
+  downloads: নিম্নবোঝাই
+  duplicate: প্রতিলিপি
+  duplicate_name: প্রতিলিপির নাম
+  duplicate_to: অন্য জায়গায় প্রতিলিপি...
+  e_g_pdf_jpg_any: যেমন pdf, jpg (যেকোনো)
+  edit: সম্পাদনা
+  edit_path: পথ সম্পাদনা
+  effect: প্রভাব
+  eject: বহিষ্কার
+  emoji: ইমোজি...
+  empty: শূন্য
+  encryption: এনক্রিপশন...
+  encryption_2: এনক্রিপশন
+  english_us: English (US)
+  enlarge: বৃদ্ধি
+  every_match: সব মিল
+  every_setting_goes_back_to_its_first_value_and_e: প্রতিটি সংযোজন প্রথম মানে ফিরবে, আর সব পৃষ্ঠাচিহ্ন, গোষ্ঠী, অভিজ্ঞান ও সাম্প্রতিক স্থান মুছে যাবে। সব উইন্ডো বন্ধ হয়ে রীল একটি উইন্ডো নিয়ে আবার শুরু হবে।
+  every_window: সব উইন্ডো
+  extension: প্রত্যয়
+  extract_here: এখানে নিষ্কাশন
+  failure: ব্যর্থতা
+  faint: হালকা
+  fall: পতন
+  fast: দ্রুত
+  file: ফাইল
+  file_count_by_type_2_files_1_pdf_1_png: 'ধরন অনুযায়ী ফাইল গণনা (২টি ফাইল: ১টি PDF, ১টি PNG)'
+  file_extension: ফাইলের এক্সটেনশন
+  file_preview: ফাইলের প্রাকদর্শন
+  file_preview_space: ফাইলের প্রাকদর্শন (Space)
+  fill: ভরাট
+  first_match: প্রথম মিল
+  fold: গুটিয়ে নিন
+  fold_all: সব গুটিয়ে নিন
+  folder: ফোল্ডার
+  folder_size_in_details_reads_everything_inside_i: বিবরণে ফোল্ডারের আকার (ভিতরের সব পড়ে, পিছনে)
+  folders_in_name: '{name}-এর ফোল্ডার'
+  folders_in_place: স্থানে ফোল্ডার
+  folders_kept_in_recent: সাম্প্রতিক রাখে
+  font: ফন্ট
+  font_2: ফন্ট...
+  for_all: সবগুলোর জন্য
+  for_one_item: একটি দ্রব্যের জন্য
+  forward: সামনে
+  forward_alt_right: সামনে (Alt+Right)
+  fraction: ভগ্নাংশ
+  from: উৎস
+  from_here_on: এখান থেকে
+  general: সাধারণ
+  glass: কাচ
+  glitter: চমক
+  glow: দীপ্তি
+  go: গমন
+  go_to_path: '{path}-এ যান'
+  gold: সোনালী
+  gradient: ক্রমবর্ণ
+  gradient_colors: ক্রমবর্ণের রং
+  green: সবুজ
+  grey: ধূসর
+  group: গোষ্ঠী
+  grouping: গোষ্ঠীকরণ
+  grouping_by_type_size_date_bookmark_or_pattern: 'গোষ্ঠীকরণ: ধরন, আকার, তারিখ, পৃষ্ঠাচিহ্ন বা প্যাটার্ন অনুযায়ী'
+  halo: প্রভা
+  heart: হৃদয়
+  help: সাহায্য
+  hidden: লুক্কায়িত
+  hidden_item: লুক্কায়িত দ্রব্য
+  hidden_items_only: কেবল লুক্কায়িত দ্রব্য
+  hide: লুকানো
+  home: গৃহ
+  home_alt_home: গৃহ (Alt+Home)
+  home_folder: গৃহ ফোল্ডার
+  iceberg: হিমশৈল
+  icon_pack: আইকন প্যাক
+  icon_set: আইকন সেট
+  icon_size: আইকনের আকার
+  icon_size_ctrl_wheel_and_set: 'আইকন: আকার (Ctrl+চাকাও) ও আইকন সেট'
+  icons_beside_names_off_names_only: 'নামের পাশে আইকন (বন্ধ: শুধু নাম)'
+  ignore_space: ফাঁকা জায়গা উপেক্ষা
+  in_the_window: উইন্ডোর ভিতরে
+  including_parent_folder: ঊর্ধ্বতন ফোল্ডারসহ
+  indigo: আকাশী
+  invert: উল্টে দিন
+  item_count_and_size: দ্রব্যের সংখ্যা ও আকার
+  keep_both: দুটোই রাখা
+  keep_larger: বড়টি রাখা
+  keep_newer: নতুনটি রাখা
+  keyboard_shortcut: কিবোর্ড সংক্ষিপ্তাকার
+  language: ভাষা
+  language_folder: ভাষার ফোল্ডার
+  largest: বৃহত্তম
+  largest_files: বৃহত্তম ফাইল
+  last_match: শেষ মিল
+  last_tab: আগের ট্যাব
+  last_window: আগের উইন্ডো
+  layout: সজ্জা
+  layout_2: সজ্জা...
+  leaf: পাতা
+  left: বাঁয়ে
+  left_of_icon: প্রতীকের বাঁয়ে
+  left_to_right: বাঁ থেকে ডানে
+  library: পাঠাগার
+  light: লঘু
+  light_system: লঘু (সিস্টেম)
+  lime: পাতিলেবু সবুজ
+  line: রেখা
+  line_between_tabs: ট্যাবের মাঝের রেখা
+  line_one_set_drawn_for_theme: রেখা (থিমের জন্য আঁকা একটি সেট)
+  list_beside: পাশে তালিকা
+  list_clearance: তালিকা পরিষ্করণ
+  locking_process: বাধাদানকারী প্রসেস
+  look: চেহারা
+  marble: মার্বেল
+  match: মিল
+  match_case: বড়-ছোট হাতের মিল
+  matching_pattern: প্যাটার্ন মিলিয়ে...
+  medium: মাঝারি
+  menu_bar: মেনু সারি
+  menu_font: মেনুর ফন্ট...
+  menu_font_2: মেনুর ফন্ট
+  message_history: বার্তার ইতিহাস...
+  middle_click_on_folder: ফোল্ডারে মাঝের ক্লিক
+  modified: পরিবর্তিত
+  modified_within: এর মধ্যে পরিবর্তিত
+  more_options: আরও বিকল্প
+  mouse: মাউস
+  mouse_2: মাউস...
+  mouse_backward_button: মাউসের পিছনের বোতাম
+  mouse_forward_button: মাউসের সামনের বোতাম
+  move: স্থানান্তর
+  move_out_of_place: স্থান থেকে বিচ্ছেদ
+  move_to_group: গোষ্ঠীতে সরানো...
+  move_to_new_window: নতুন উইন্ডোতে স্থানান্তর
+  moved_name: '{name} স্থানান্তরিত'
+  moves: স্থানান্তর
+  n_at_work: '{n}টি চলমান'
+  n_character: '{n}টি অক্ষর'
+  n_characters: '{n}টি অক্ষর'
+  n_file: '{n}টি ফাইল'
+  n_files: '{n}টি ফাইল'
+  n_folder: '{n}টি ফোল্ডার'
+  n_folders: '{n}টি ফোল্ডার'
+  n_item: '{n}টি দ্রব্য'
+  n_items: '{n}টি দ্রব্য'
+  n_page: '{n} পাতা'
+  n_pages: '{n} পাতা'
+  n_selected: '{n}টি নির্বাচিত'
+  n_subfolder: '{n}টি উপ-ফোল্ডার'
+  n_subfolders: '{n}টি উপ-ফোল্ডার'
+  n_word: '{n}টি শব্দ'
+  n_words: '{n}টি শব্দ'
+  name: নাম
+  name_already_taken: নাম আগেই নেওয়া
+  name_file: '{name} ফাইল'
+  name_one_or_several_as_a_b_txt_c: 'নাম (একাধিক: a, b.txt, c)'
+  name_only: শুধু নাম
+  name_star_rocket_music_or_an_emoji_itself: নাম (star, rocket, music), বা ইমোজি নিজেই
+  names_in_status_line: অবস্থা-রেখাে নাম
+  naming: নামকরণ
+  neon: নিয়ন
+  never_count_1_pdf_file: 'কখনো না (গণনা: ১টি PDF ফাইল)'
+  new: নতুন
+  new_file_named: নতুন ফাইলের নাম
+  new_folder: নতুন ফোল্ডার
+  new_item: নতুন দ্রব্য
+  new_tab: নতুন ট্যাব
+  new_tab_ctrl_t: নতুন ট্যাব (Ctrl+T)
+  new_window: নতুন উইন্ডো
+  new_window_ctrl_n: নতুন উইন্ডো (Ctrl+N)
+  newest: নবীনতম
+  newest_files: নতুনতম ফাইল
+  next_tab: পরের ট্যাব
+  no_access: প্রবেশাধিকার নেই
+  no_badge: (অভিজ্ঞান নেই)
+  no_badge_of_its_own: নিজের অভিজ্ঞান নেই
+  no_color: কোনো রং নয়
+  no_files: কোনো ফাইল নয়
+  no_preview: প্রাকদর্শন নেই
+  none: (কিছু না)
+  none_2: কিছু না
+  not_asking_again: আর জিজ্ঞাসা না করে
+  not_bookmarked: পৃষ্ঠাচিহ্ন নয়
+  not_found_now_a_drive_taken_out_or_moved: এখন অনুপস্থিত (ড্রাইভ অপসারিত, অথবা স্থানান্তরিত)
+  not_readable_no_permission: অপাঠ্য (অনুমতির অভাব)
+  nothing: কিছু না
+  nothing_copied_yet: এখনও কিছু কপি হয়নি
+  number_as: সংখ্যার রূপ
+  ok: ঠিক আছে
+  only: শুধু
+  open: খোলা
+  open_file: ফাইল খোলা
+  open_folder_chevron: খোলা ফোল্ডারের শেভরন
+  open_folder_chevron_color: খোলা ফোল্ডারের শেভরনের রং...
+  open_in_new_branch: নতুন শাখায় খোলা
+  open_in_new_tab: নতুন ট্যাবে খোলা
+  open_in_new_window: নতুন উইন্ডোতে খোলা
+  open_shortcut_location: সংক্ষিপ্তাকারের অবস্থান খোলা
+  open_with: অন্য প্রোগ্রামে খোলা...
+  opened_earlier: পূর্বে উন্মোচিত
+  opened_earlier_in_this_window: এই উইন্ডোয় পূর্বে উন্মোচিত
+  opened_last: সর্বশেষ উন্মোচিত
+  opened_last_in_this_window: এই উইন্ডোয় সর্বশেষ উন্মোচিত
+  options: বিকল্পসমূহ...
+  orange: কমলা
+  other_files: অন্যান্য ফাইল
+  other_half: অপর অর্ধ
+  own_window: নিজস্ব উইন্ডো
+  own_window_without_title_bar: শিরোনামহীন নিজস্ব উইন্ডো
+  panda: পান্ডা
+  pane: খোপ
+  password: 'চাবিকাঠি:'
+  password_again: 'আবার চাবিকাঠি:'
+  paste: প্রতিলেপন
+  paste_into: এখানে প্রতিলেপন
+  paste_shortcut: সংক্ষিপ্তাকার প্রতিলেপন
+  pattern: প্যাটার্ন...
+  pattern_2: প্যাটার্ন
+  pause: থামানো
+  pdf_page_count_in_status_line: অবস্থা-রেখাে PDF-এর পাতা
+  peacock: ময়ূর
+  percent: শতাংশ
+  permanent_delete_confirmation: স্থায়ীভাবে মোছার নিশ্চিতকরণ
+  permanent_deletion: স্থায়ীভাবে মোছা
+  picture: ছবি
+  pictures_and_pdfs_show_themselves_as_their_icons: ছবি ও PDF নিজেরাই আইকন হয়ে দেখায়
+  pin: আঁটা
+  pin_folder_shown: দেখানো ফোল্ডার আঁটা
+  pink: গোলাপি
+  place: স্থান
+  place_section: স্থানের অংশ
+  place_tooltip_lists: স্থানের টুলটিপে তালিকা
+  pop: টুপ
+  preview: প্রাকদর্শন
+  previous_tab: আগের ট্যাব
+  progress_color: অগ্রগতির রং...
+  properties: বৈশিষ্ট্য
+  pulse: স্পন্দন
+  question: প্রশ্ন
+  question_and_confirmation: প্রশ্ন ও নিশ্চিতকরণ
+  rainbow: রামধনু
+  rainbow_red_to_violet: রামধনু (লাল থেকে বেগুনি)
+  rainbow_violet_to_red: রামধনু (বেগুনি থেকে লাল)
+  read_only: কেবলমাত্র পাঠ্য
+  reading: পড়া চলছে...
+  recent: সাম্প্রতিক
+  recent_of: কার সাম্প্রতিক
+  red: লাল
+  redo: পুনরায়
+  refresh: রিফ্রেশ
+  refresh_f5: রিফ্রেশ (F5)
+  regular: সাধারণ
+  regular_expression: রেগুলার এক্সপ্রেশন
+  regular_recommended: সাধারণ (প্রস্তাবিত)
+  remove: সরানো
+  remove_badge: একটি অভিজ্ঞান সরানো
+  remove_from_recent: সাম্প্রতিক থেকে সরানো
+  remove_last: শেষটি সরানো
+  rename: নাম বদলানো
+  renaming: একসাথে নাম বদল
+  renaming_2: একসাথে নাম বদল...
+  renaming_of_name_only_not_extension: নাম বদলালে এক্সটেনশন বদলায় না
+  reopen_closed_tab: বন্ধ ট্যাব পুনরায় খোলা
+  reopen_closed_window: বন্ধ উইন্ডো পুনরায় খোলা
+  replace: প্রতিস্থাপন
+  reset: পুনঃস্থাপন...
+  reset_2: পুনঃস্থাপন
+  reset_look: আগের মত অবয়ব
+  resume: আবার চালানো
+  retro: প্রাচীন
+  retro_dark: প্রাচীন গাঢ়
+  retro_light: প্রাচীন লঘু
+  revert: পশ্চাদপসরণ
+  revert_everything_back_as_it_was_before: 'পশ্চাদপসরণ: পুরনো অবস্থায় ফিরে আসা'
+  revert_of_the_copy: প্রতিলিপির পশ্চাদপসরণ
+  revert_of_the_move: সরানোর পশ্চাদপসরণ
+  right: ডানে
+  right_end_of_row: সারির ডান প্রান্তে
+  right_of_name: নামের ডানে
+  right_to_left: ডান থেকে বাঁয়ে
+  rill_cascaded_file_viewer: রীল - সোপানযুক্ত ফাইল প্রদর্শক
+  ring: বলয়
+  rise: উত্থান
+  rounded_triangle: গোলাকার ত্রিভুজ
+  ruby: চুনি
+  same_badge: একই অভিজ্ঞান
+  same_window: একই উইন্ডো
+  say_no_preview: প্রাকদর্শন নেই বলা
+  search: অনুসন্ধান
+  search_2: অনুসন্ধান...
+  search_this_folder_ctrl_f: 'অনুসন্ধান: এই ফোল্ডারে (Ctrl+F)'
+  set: সেট
+  settings: বিন্যাস
+  shape: আকৃতি
+  shimmer: ঝিলিক
+  show: দেখানো
+  show_file_name: ফাইলের নাম দেখানো
+  show_properties: বৈশিষ্ট্য দেখানো
+  shown: প্রদর্শিত
+  size: আকার
+  size_at_least: ন্যূনতম আকার
+  size_at_most: সর্বোচ্চ আকার
+  skip: বাদ দিন
+  slow: ধীর
+  slower_ones_let_others_go_first: ধীরগুলি অন্যদের আগে যেতে দেয়
+  snake: সাপ
+  snap: বসানো
+  snap_back_where_it_was: 'বসানো: আগের জায়গায়'
+  snap_to_left_half: 'বসানো: বাঁ অর্ধেকে'
+  snap_to_right_half: 'বসানো: ডান অর্ধেকে'
+  solid: একরঙা
+  sorting: সাজানো
+  sorting_by_name_date_modified_size_type_bookmark: 'সাজানো: নাম, পরিবর্তনের তারিখ, আকার, ধরন, পৃষ্ঠাচিহ্ন বা প্যাটার্ন অনুযায়ী'
+  sound: শব্দ
+  spacious: প্রশস্ত
+  spacious_recommended: প্রশস্ত (প্রস্তাবিত)
+  spade: ইস্কাপন
+  speed: গতি
+  split_tab: ট্যাব বিভাজন
+  square: বর্গ
+  star: তারা
+  start: শুরু
+  start_and_questions: শুরু ও প্রশ্ন
+  start_questions: আরম্ভ/প্রশ্ন
+  starts_with: দিয়ে শুরু
+  status: অবস্থা
+  status_line: অবস্থা-রেখা
+  status_line_close_pane_status_line_shown_brings: 'অবস্থা-রেখা: বন্ধ (খোপ > অবস্থা-রেখা > প্রদর্শিত দিয়ে ফেরত)'
+  still: স্থির
+  swish: সাঁই
+  system: সিস্টেম
+  tabs_and_windows_from_last_time: গতবারের ট্যাব ও উইন্ডো
+  tag: ট্যাগ
+  teal: তুঁতে
+  terminal: টার্মিনাল
+  test: পরখ
+  text: লেখা
+  text_color: লেখার রং
+  text_color_2: লেখার রং...
+  the_old_files_are_kept_in_path: পুরোনো ফাইলগুলো {path}-এ রাখা থাকবে।
+  theme: থিম
+  theme_s: থিমের নিজের
+  theme_s_default: থিমের নিজের মান
+  theme_s_own: থিমের নিজস্ব
+  this_window_as_in_web_browser: এই উইন্ডো (ওয়েব ব্রাউজারের মতো)
+  those_items_are_gone: সেই দ্রব্যগুলো আর নেই
+  thumbnail_for_picture_pdf_and_text_file: ছবি, PDF ও লেখার ফাইলের ক্ষুদ্রচিত্র
+  tick: টিক
+  tint: আভা
+  to: গন্তব্য
+  to_left_half: বাঁ অর্ধেকে
+  to_right_half: ডান অর্ধেকে
+  toolbar: টুলবার
+  toolbar_icon: টুলবারের আইকন
+  toolbar_under_pointer: পয়েন্টারের নিচে টুলবার
+  tooltips_with_size_and_date: আকার ও তারিখসহ টুলটিপ
+  top: উপরে
+  top_to_bottom: উপর থেকে নিচে
+  transparency: স্বচ্ছতা
+  transparency_2: স্বচ্ছতা...
+  trapezium: ট্রাপিজিয়াম
+  triangle: ত্রিভুজ
+  turn: ঘূর্ণন
+  type: ধরন
+  types: ধরন
+  undo: পূর্বাবস্থা
+  unfold: ছড়িয়ে দিন
+  unfold_all: সব ছড়িয়ে দিন
+  unfold_in_place: সেখানেই ছড়িয়ে
+  unhide: দেখানো
+  unpin: পিন সরানো
+  up: উপরে
+  up_alt_up: উপরে (Alt+Up)
+  up_to_10_items: ১০টি দ্রব্য পর্যন্ত
+  up_to_3_items: ৩টি দ্রব্য পর্যন্ত
+  up_to_5_items: ৫টি দ্রব্য পর্যন্ত
+  up_to_here: এখান পর্যন্ত
+  variant: ধরনভেদ
+  view: দৃশ্য
+  violet: বেগুনি
+  when_needed: প্রয়োজনে
+  wildcards: ওয়াইল্ডকার্ড (* ?)
+  window: উইন্ডো
+  with_a_badge: অভিজ্ঞানযুক্ত
+  without_a_badge: অভিজ্ঞানহীন
+  write_translation_to_file: অনুবাদ ফাইলে লেখা...
+  yellow: হলুদ
+  close_this_tab: এই ট্যাব বন্ধ
+  close_all_other_tab: অন্য সকল ট্যাব বন্ধ
+  move_to_first: প্রথমে স্থানান্তর
+  move_to_previous: পূর্ববর্তীতে স্থানান্তর
+  move_to_next: পরবর্তীতে স্থানান্তর
+  move_to_last: শেষে স্থানান্তর
+  basic_light: সাধারণ লঘু
+  basic_dark: সাধারণ গাঢ়
+  basic_light_system: সাধারণ লঘু (সিস্টেম)
+  basic_dark_system: সাধারণ গাঢ় (সিস্টেম)
+  system_paren: (সিস্টেম)
+  tone_ting_ling: টুং-টাং
+  tone_swish_swish: সাঁই-সাঁই
+  tone_crunch: কড়মড়
+  tone_pop: টুপ-টুপ
+  tone_tick_tick: টিক-টিক
+  tone_buzz: ভোঁ-ভোঁ
+  tone_doo_dee: পোঁ-ও-ও
+  tone_dee_doo: ও-ও-পোঁ
+  tone_ding_dong: ঢং-ঢং
+  tone_beep_beep: পিঁ-পিঁ
+  tone_clink_clink: ঠুং-ঠুং
+  tone_knock_knock: ঠক-ঠক
+  tone_ring_ring: ক্রিং-ক্রিং
+  tone_ping: টিং-টিং
+  moving: 'চলন'
+  item_above_below_first_last: 'উপরের, নিচের, প্রথম, শেষ দ্রব্য'
+  column_before_or_after: 'পূর্ববর্তী বা পরবর্তী স্তম্ভ'
+  next_name_starting_with_it: 'এই অক্ষরে শুরু পরবর্তী নাম'
+  up_one_folder: 'এক ফোল্ডার উপরে'
+  back_down_where_up_came_from: 'উপরে ওঠার স্থানে পুনরায় অবতরণ'
+  next_or_previous_pane: 'পরবর্তী বা পূর্ববর্তী খোপ'
+  edit_address: 'ঠিকানা সম্পাদনা'
+  files: 'ফাইল'
+  copy_cut_paste: 'প্রতিলিপি, কর্তন, প্রতিলেপন'
+  renaming_many_at_once: 'একসাথে নাম বদল (অনেকগুলির)'
+  delete_to_recycle_bin: 'মোছা (পুনর্ব্যবহার পাত্রে)'
+  choose_all_shown: 'দেখানো সব নির্বাচন'
+  clear_choice: 'নির্বাচন মোছা'
+  tab_and_window: 'ট্যাব ও উইন্ডো'
+  next_or_previous_tab: 'পরবর্তী বা পূর্ববর্তী ট্যাব'
+  tab_by_number: 'সংখ্যা অনুযায়ী ট্যাব'
+  same_window_both_snap_to_half: 'একই উইন্ডো (দুটিই অর্ধেকে)'
+  window_to_that_half_of_screen: 'পর্দার সেই অর্ধেকে উইন্ডো'
+  cascade_left_to_right_right_to_left_top_to_botto: 'সোপান: বাম থেকে ডান, ডান থেকে বাম, উপর থেকে নিচ'
+  larger_or_smaller_icons: 'বড় বা ছোট আইকন'
+  this_list: 'এই তালিকা'
+  keys: 'কী'
+  does: 'কাজ'
+  close_this_tab_only: 'কেবল এই ট্যাব বন্ধ'
+  keep_open: 'খোলা থাক'
+  close_window_not_asking_again: 'উইন্ডো বন্ধ (আর জিজ্ঞাসা নয়)'
+  copying_and_moving: প্রতিলিপি ও স্থানান্তর
+  long_folder_names: দীর্ঘ ফোল্ডার-নাম
+  shortened_in_the_middle: মাঝখানে সংক্ষিপ্ত
+  shortened_at_the_end: শেষে সংক্ষিপ্ত
+  scrolling: চলমান
+  in_full: সম্পূর্ণ
+  folder_name_length: ফোল্ডার-নামের দৈর্ঘ্য
+  short_14: হ্রস্ব (১৪)
+  normal_22: সাধারণ (২২)
+  long_32: দীর্ঘ (৩২)
+  move_to_recycle_bin: 'পুনর্ব্যবহার পাত্রে স্থানান্তর'
+  move_to_recycle_bin_confirmation: 'পুনর্ব্যবহার পাত্রে স্থানান্তরের নিশ্চিতকরণ'
+  ask_before_move_to_recycle_bin: 'পুনর্ব্যবহার পাত্রে স্থানান্তরের আগে জিজ্ঞাসা'
+  move_name_to_recycle_bin: '{name} পুনর্ব্যবহার পাত্রে স্থানান্তর'
+  move_quoted_to_recycle_bin: '"{name}" পুনর্ব্যবহার পাত্রে স্থানান্তর'
+  move_name_to_recycle_bin_failed: '{name} পুনর্ব্যবহার পাত্রে স্থানান্তর ব্যর্থ'
+  move_name_to_recycle_bin_failed_why: '{name} পুনর্ব্যবহার পাত্রে স্থানান্তর ব্যর্থ: {why}'
+  permanent_deletion_of_quoted: '"{name}" স্থায়ীভাবে মোছা'
+  permanent_deletion_of_name: '{name} স্থায়ীভাবে মোছা'
+  copy_finished: 'প্রতিলিপি শেষ'
+  move_finished: 'স্থানান্তর শেষ'
+  status_line_buttons: অবস্থা-রেখার বোতাম
+  on_hover: সূচক উপরে এলে
+  never: কখনো নয়
+  latest: সর্বশেষ
+  shortcut_opens_where_it_points_in_a_new_tab: সংক্ষিপ্তাকার যেখানে নির্দেশ করে, তা নতুন ট্যাবে খোলে
+  archive_zip_tar_opens_as_a_folder_in_a_new_tab: সংকুচিত ফাইল (zip, tar) নতুন ট্যাবে ফোল্ডার রূপে খোলে
+  open_archive: সংকুচিত ফাইল খোলা
+  name_is_large_size_unpack_it_to_browse: '{name} বড় ({size})। দেখার জন্য প্রসারিত করা হবে?'
+  finished_copy_stays: সমাপ্ত প্রতিলিপি থাকে
+  inf_until_closed: ∞ (বন্ধ না করা পর্যন্ত)
+  zero_s_gone_at_once: ০ সে (তখনই অদৃশ্য)
+  merge_split_tab: বিভক্ত ট্যাব একত্রীকরণ
+  clear_verb: 'মুছে দিন'
+  copy_verb: 'প্রতিলিপি'
+  copy_message_verb: 'বার্তার প্রতিলিপি'
+  copy_path_verb: 'পথের প্রতিলিপি'
+  cut_verb: 'কর্তন'
+  delete_permanently_verb: 'স্থায়ীভাবে মোছা'
+  duplicate_verb: 'প্রতিলিপি'
+  duplicate_to_verb: 'অন্য জায়গায় প্রতিলিপি...'
+  edit_path_verb: 'পথ সম্পাদনা'
+  extract_here_verb: 'এখানে নিষ্কাশন'
+  fold_verb: 'গুটিয়ে নিন'
+  fold_all_verb: 'সব গুটিয়ে নিন'
+  hide_verb: 'লুকানো'
+  move_to_group_verb: 'গোষ্ঠীতে সরানো...'
+  move_to_new_window_verb: 'নতুন উইন্ডোতে স্থানান্তর'
+  open_verb: 'খোলা'
+  open_in_new_tab_verb: 'নতুন ট্যাবে খোলা'
+  open_in_new_window_verb: 'নতুন উইন্ডোতে খোলা'
+  open_shortcut_location_verb: 'সংক্ষিপ্তাকারের অবস্থান খোলা'
+  open_with_verb: 'অন্য প্রোগ্রামে খোলা...'
+  paste_verb: 'প্রতিলেপন'
+  paste_into_verb: 'এখানে প্রতিলেপন'
+  paste_shortcut_verb: 'সংক্ষিপ্তাকার প্রতিলেপন'
+  pin_folder_shown_verb: 'দেখানো ফোল্ডার আঁটা'
+  remove_verb: 'সরানো'
+  remove_from_recent_verb: 'সাম্প্রতিক থেকে সরানো'
+  rename_verb: 'নাম বদলানো'
+  renaming_2_verb: 'একসাথে নাম বদল...'
+  reopen_closed_tab_verb: 'বন্ধ ট্যাব পুনরায় খোলা'
+  reopen_closed_window_verb: 'বন্ধ উইন্ডো পুনরায় খোলা'
+  reset_look_verb: 'আগের মত অবয়ব'
+  show_file_name_verb: 'ফাইলের নাম দেখানো'
+  split_tab_verb: 'ট্যাব বিভাজন'
+  unfold_verb: 'ছড়িয়ে দিন'
+  unfold_all_verb: 'সব ছড়িয়ে দিন'
+  unhide_verb: 'দেখানো'
+  unpin_verb: 'পিন সরানো'
+  close_this_tab_verb: 'এই ট্যাব বন্ধ'
+  close_all_other_tab_verb: 'অন্য সকল ট্যাব বন্ধ'
+  move_to_first_verb: 'প্রথমে স্থানান্তর'
+  move_to_previous_verb: 'পূর্ববর্তীতে স্থানান্তর'
+  move_to_next_verb: 'পরবর্তীতে স্থানান্তর'
+  move_to_last_verb: 'শেষে স্থানান্তর'
+  move_to_recycle_bin_verb: 'পুনর্ব্যবহার পাত্রে স্থানান্তর'
+  moving_left: বাঁয়ে সরানো
+  moving_right: ডানে সরানো
+  archive_asked_about_above: এর বেশি সংকুচিত ফাইলে জিজ্ঞাসা
+  never_asked: কখনো জিজ্ঞাসা নয়
+  left_pane: 'বাম খোপ'
+  right_pane: 'ডান খোপ'
+  moving_up: 'উপরে সরানো'
+  moving_down: 'নিচে সরানো'
+  moving_out_as_a_panel: 'প্যানেল রূপে বাইরে সরানো'
+  back_into_the_pane: 'খোপে ফেরানো'
+  move_out_a_window_of_its_own: 'বাইরে সরানো (নিজস্ব উইন্ডোতে)'
+  new_section: 'নতুন অংশ...'
+  places: 'স্থান'
+  places_visited: 'দেখা স্থান'
+  load: 'আনয়ন...'
+  save_dots: 'সংরক্ষণ...'
+  empty_file: 'ফাঁকা ফাইল...'
+  left_and_right: 'বাম ও ডান'
+  top_and_bottom: 'উপর ও নিচ'
+  two_colors: 'দুই রং'
+  details_size_dates_author_beside: 'বিবরণ: আকার, তারিখ, লেখক ইত্যাদি, প্রতিটি নামের পাশে বা নিচে'
+  disks_and_pen_drives_bar: 'ডিস্ক ও পেন ড্রাইভ; দণ্ডে কতটা ভরা তা দেখানো'
+  down_back_into_the_folder_up_left: 'নিচে: উপরে যাওয়ার আগের ফোল্ডারে ফেরা (Alt+Down)'
+  folders_opened_lately_newest_first: 'সম্প্রতি খোলা ফোল্ডার, নতুনটি আগে (ড্রাইভ বা গৃহ নয়)'
+  folders_you_pinned: 'আঁটা ফোল্ডার (এখানে ফোল্ডার টেনে আনা, বা ফাঁকা অংশে দুবার ক্লিক)'
+  your_own_folders: 'নিজস্ব ফোল্ডার: গৃহ, ডেস্কটপ, নথি, নিম্নবোঝাই'
+  copy_as_path: 'পথ রূপে প্রতিলিপি'
+  closing_all_next_tabs: পরের সব ট্যাব বন্ধ করা
+  closing_all_previous_tabs: আগের সব ট্যাব বন্ধ করা
+  closing_next_right_tabs: 'পরের (ডানের) ট্যাব বন্ধ করা'
+  closing_previous_left_tabs: 'আগের (বামের) ট্যাব বন্ধ করা'
+  closing_next_left_tabs: 'পরের (বামের) ট্যাব বন্ধ করা'
+  closing_previous_right_tabs: 'আগের (ডানের) ট্যাব বন্ধ করা'
+  counts_past_their_limit: সীমার বেশি সংখ্যা
+  whole_number: পূর্ণ সংখ্যা
+  new_tab_opens: 'নতুন ট্যাবে খোলা'
+  this_tab_s_folder: 'এই ট্যাবের ফোল্ডার'
+  disk_drives_choice: 'ডিস্ক ড্রাইভ'
+  chosen_folder_settings_file: 'বাছাই করা ফোল্ডার (বিন্যাস ফাইল)'
+  moving_to_menu: সরানো
+  closes_after_open: বন্ধ হয় (খোলা থাকার পর)
+  closes_after_unused: বন্ধ হয় (অব্যবহৃত থাকার পর)
+  address_and_back_to_the_list: 'ঠিকানায় যাওয়া, আবার তালিকায় ফেরা'
+  last_tab_used: 'সর্বশেষ ব্যবহৃত ট্যাব'
+  last_window_used: 'সর্বশেষ ব্যবহৃত উইন্ডো'
+  terminal_keys_to_the_shell: 'শেলে যায় (Ctrl+D, Ctrl+W, Ctrl+C ...), উইন্ডোতে নয়'
+  copy_and_paste: 'প্রতিলিপি ও প্রতিলেপন'
+  terminal_window_keys_still_work: 'টার্মিনালে যে উইন্ডো-চাবি এখনও চলে'
+  welcome: "স্বাগত"
+  welcome_cascade: "ফোল্ডার স্তম্ভের আকারে খোলে; ফোল্ডারে একবার ক্লিক করলে তা ডানদিকে খোলে।"
+  welcome_tabs: "Ctrl+T একটি ট্যাব খোলে, Ctrl+N একটি উইন্ডো, F1 প্রতিটি চাবির তালিকা দেখায়।"
+  # edition: remote
+  remote_mark_text: "(দূরবর্তী)"
+  remote_a_host_is_needed: "আমন্ত্রক প্রয়োজন"
+  remote_address: "ঠিকানা"
+  remote_advanced: "উন্নত"
+  remote_ask_unknown: "অজানা আমন্ত্রক সম্পর্কে প্রশ্ন"
+  remote_cancelled: "বাতিল হয়েছে"
+  remote_compression: "সংকোচন"
+  remote_connect: "সংযোগ"
+  remote_connecting: "সংযোগ হচ্ছে"
+  remote_copy_address: "ঠিকানার প্রতিলিপি"
+  remote_copy_to_other_tab: "অন্য ট্যাবে প্রতিলিপি"
+  remote_disconnect: "বিচ্ছেদ"
+  remote_disconnected: "বিচ্ছিন্ন"
+  remote_download: "নিম্নবোঝাই"
+  remote_downloading: "নিম্নবোঝাই চলছে"
+  remote_forget_host_key: "আমন্ত্রকের চাবি বিস্মরণ"
+  remote_host: "আমন্ত্রক"
+  remote_host_key: "আমন্ত্রকের চাবি"
+  remote_jump_host: "মধ্যবর্তী আমন্ত্রক"
+  remote_keep: "রক্ষণ"
+  remote_keep_local_copy: "স্থানীয় প্রতিলিপি রক্ষণ"
+  remote_keep_password: "চাবিকাঠি সিস্টেমের চাবিগুচ্ছে রক্ষণ"
+  remote_keep_alive: "সচল রাখা"
+  remote_key_file: "চাবি ফাইল"
+  remote_loading: "আনা হচ্ছে"
+  remote_name_taken_title: "নাম ব্যবহৃত"
+  remote_no_keyring: "চাবিগুচ্ছ নেই; চাবিকাঠি রাখা হয়নি"
+  remote_not_an_address: "ঠিকানা নয়"
+  remote_not_now: "এখন নয়"
+  remote_port: "দ্বার"
+  remote_refuse_unknown: "অজানা আমন্ত্রক প্রত্যাখ্যান"
+  remote_connection: "দূরবর্তী সংযোগ"
+  remote_connection_menu: "দূরবর্তী সংযোগ..."
+  remote_retry: "পুনরায় চেষ্টা"
+  remote_save: "সংরক্ষণ"
+  remote_saved_note: "সংরক্ষিত (ফাইলে চাবিকাঠি লেখা হয় না)"
+  remote_saved_copy: "সংরক্ষিত প্রতিলিপি"
+  remote_settings_value: "বিন্যাসের মান"
+  remote_host_key_forgotten: "আমন্ত্রকের চাবি ভুলে যাওয়া হয়েছে; পরের সংযোগে আবার জিজ্ঞাসা করা হবে"
+  remote_host_not_trusted: "আমন্ত্রককে বিশ্বাস করা হয়নি"
+  remote_timeout: "সময়সীমা"
+  remote_trust_and_continue: "বিশ্বাস ও অগ্রগমন"
+  remote_unknown_host_title: "অজানা আমন্ত্রক"
+  remote_upload: "ঊর্ধ্ববোঝাই"
+  remote_upload_changes_button: "পরিবর্তন ঊর্ধ্ববোঝাই"
+  remote_uploading: "ঊর্ধ্ববোঝাই চলছে"
+  remote_user: "ব্যবহারকারী"
+  remote_err_password_asked: "সার্ভার চাবিকাঠি চাইছে"
+  remote_err_password_refused: "চাবিকাঠি গৃহীত হয়নি"
+  remote_err_passphrase: "চাবি ফাইলের গুপ্তবাক্য প্রয়োজন"
+  remote_err_lost: "সংযোগ ছিন্ন হয়েছে"
+  remote_group: "দূরবর্তী"
+  remote_opens_in: "উন্মোচনস্থান"
+  remote_tab: "ট্যাব"
+  remote_connect_window: "উইন্ডোতে সংযোগ"
+  remote_connect_tab: "ট্যাবে সংযোগ"
+  remote_icon: "দূরবর্তী চিহ্ন"
+  remote_shown_as: "দূরবর্তী প্রদর্শন"
+  remote_usual: "সাধারণ"
+  remote_style_icon: "চিহ্ন: 🌐"
+  remote_style_text: "লেখা: (দূরবর্তী)"
+  remote_style_both: "লেখা ও চিহ্ন: (দূরবর্তী) 🌐"
+  remote_delete_asks: "{host}-এ {what} স্থায়ীভাবে মোছা হবে? ফেরানো যাবে না"
+  remote_downloaded: "{n} {folder}-এ নিম্নবোঝাই হয়েছে"
+  remote_key_changed: "{host}-এর চাবি বদলেছে (আগে {old}, এখন {new}); সংযোগ প্রত্যাখ্যাত। অন্য কোনো যন্ত্র তার জায়গায় উত্তর দিতে পারে। সার্ভার নতুন করে বসানো হলে দূরবর্তী সংযোগে আমন্ত্রকের চাবি বিস্মরণ করে আবার সংযোগ করা হবে"
+  remote_name_taken: "{name} এখানে আগেই আছে"
+  remote_queued: "আগের স্থানান্তরের পরে অপেক্ষায়: {n}"
+  remote_unknown_host: "{host} আমন্ত্রক রিলের কাছে নতুন ({kind} {fingerprint})। বিশ্বাস করে এগোনো হবে?"
+  remote_upload_changes: "{name} সংরক্ষিত হয়েছে। পরিবর্তন {host}-এ ঊর্ধ্ববোঝাই করা হবে?"
+  remote_uploaded: "{n} {host}-এ ঊর্ধ্ববোঝাই হয়েছে"
+  remote_err_unreachable: "{host}-এর {port} দ্বারে সংযোগ প্রত্যাখ্যাত বা উত্তরহীন। সার্ভার চলছে কি, আর ঠিকানা ঠিক আছে কি?"
+  remote_removed: "{name} অপসারিত হয়েছে"
+  remote_no_saved: "সংরক্ষিত স্থান এখনও নেই। উপরের ঘরে ঠিকানা লিখে Enter, বা আমন্ত্রক ভরে সংরক্ষণ করা যায়।"
+  remote_choose_to_remove: "অপসারণের জন্য সংরক্ষিত স্থান নির্বাচন"
+  remote_keys_tab: "দূরবর্তী ট্যাব"
+  remote_keys_delete: "মোছা (প্রশ্নের পর)"
+  remote_keys_upload_clipboard: "প্রতিলিপি-আধারের বস্তু ঊর্ধ্ববোঝাই"
+  remote_ssh_host: "ssh-কনফিগারেশনের আমন্ত্রক"
+  remote_ssh_filled: "ssh-কনফিগারেশন থেকে পূরণ করা হয়েছে"
+  remote_welcome_place: "Ctrl+Shift+R অন্য কম্পিউটারের একটি স্থান খোলে।"
+  remote_reconnected: "সংযোগ ফিরেছে। স্থানান্তর যেখানে থেমেছিল সেখান থেকে চলছে।"
+  remote_row_cancel: "এই স্থানান্তর বাতিল"
+  remote_row_progress: "{total}-এর মধ্যে {done}, প্রতি সেকেন্ডে {speed}"
+  remote_row_waiting: "আরও {n}টি অপেক্ষায়"
+  # edition: end
