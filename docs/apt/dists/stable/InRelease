@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Sat, 05 Dec 2026 15:27:55 +0000
+Label: Rill
+Origin: Rill
+Suite: stable
+MD5Sum:
+ ecfbeb3ad9c1c19ed718fee0c5b85b13              132 Release
+ c4b750f834f98c504075fed6de923d42             1960 main/binary-amd64/Packages
+ a944b3b088b583266a2bb0c522bfc97c              855 main/binary-amd64/Packages.gz
+SHA1:
+ cb800158d68f5ac63834ad561a6c1b90e392bbf5              132 Release
+ ab0c2df2fd44b7a0c49cf17ea3df1df8426a3897             1960 main/binary-amd64/Packages
+ 0472de012f12633f56eea46b575346025fa48de0              855 main/binary-amd64/Packages.gz
+SHA256:
+ 0e0275861c1d9e288f7fa85550766570270c1693deb55c28aafda09c38d66023              132 Release
+ 6eca230447090994a6d2d425297ad06ada9e5dfe7e33db9c722fee48ffa29cfa             1960 main/binary-amd64/Packages
+ 54a75ec1046b7bca08cba5dff58ecd874c0655d8b96c899be9e8bdfc74beb359              855 main/binary-amd64/Packages.gz
+SHA512:
+ 8cdc506227c3370ea6a8ef9e7eb3cbdb1afc62e8b757e175eb3c7149eb8953128ef805278d8cca0d5dfcbb29ae67900d53684a3ff6a84349dbda378a6adecb41              132 Release
+ e2e9a7f4f71ed7fa46675dda6edbf38cb2f8f463c632ef243e43c1cc0f822d76cdf44eca0ee045997f0ee6ae8c730075153d7837b597d510fd075f4fc0d6491e             1960 main/binary-amd64/Packages
+ 43166ab776281f66915b53569b1dd7dc07a3ebbd07638262e8d106300c10802472148bdd20a478dfd2536c5f3312583ea5e917677279846f36b07d68fab12537              855 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEE1wyFY6BoP5Dzg+EszTPwDMSE+hgFAmsULXsACgkQzTPwDMSE
++hiwcw/9E0RUQKrknbbF6I/7ywEzcJYf/T4Z69+cL6dpJlgO5x+BTER7zvZPAMNp
+pudajatoLBwYtaLGfWhd5vTY/okgYgWiEnR/jSZDA2D3UYXIDnB0bm/v5VKdCmnm
+8WWSFcSsxwwjIGG6SAlXXRk0hjtcrtwY9idKkF3q8TNtAAETWee5m93SvL2n8fDg
+V8+ayuSGY6KrXkeSVhiW9xKWK6bwf3/+ePqPnJsdVZAPcOUb9lgZKfFaGwnmwgDg
+zL8V2Nw3NhE0SBnIbBLJpR4X/Pn3JupthbFZww0qpWEj9gz9t/qnk0sGAJy6tEGY
+VcsWmX9Y2g4p1ObmgSgjrBKQYK+D0AUmjfVSULHtNNHy5adVDJb+dhYmRmCHVKyo
+M6VvIuaBiFwkA3+yeFKZ260ktZhByoAlM17SCAXvXHujMYQ/xkvizX89JErQjfRe
+5mROH+MG7W2GecFX70zHF6YB9FXYfJuC7mqEDSwM/d4tI6vfa2WN/H4qxqptRudN
+d3rgPGT7IM2w2Xq2G1cIwuqrWMkuwW6XUEPdhWTF6Gg1YvBIrF7bJ9FHtGVo4DkT
++S3h+v6qmWH3iwWoo/eVIP9z0PFevvOoZ8JE93zqRqVVgEE2+XrhOCpSHS7FONgU
+eOgoeVD6LF4tTUl+hv+dCwDPTrMYdlS9lp45arweGklwfFODLL0=
+=FHbd
+-----END PGP SIGNATURE-----

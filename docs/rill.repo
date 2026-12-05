@@ -1,0 +1,7 @@
+[rill]
+name=Rill
+baseurl=https://anubhab001.github.io/rill/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://anubhab001.github.io/rill/rill-archive-keyring.asc

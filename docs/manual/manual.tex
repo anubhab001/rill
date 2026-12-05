@@ -1,0 +1,258 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xspace}
+\newcommand{\rill}{Rill\xspace}
+\newcommand{\key}[1]{\texttt{#1}}
+\newcommand{\ui}[1]{\textsf{#1}}
+\captionsetup{font=small}
+\graphicspath{{figures/}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\title{\rill Manual}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+\rill is a file browser built around the cascade: Each folder opens beside the one before it, so the whole path stays in view and one step back is one column to the left. The idea comes from the Miller columns of macOS Finder; \rill brings tabs, branches, a pane of places, copies that run in the background, and themes that change how everything is drawn. The manual describes the parts a newcomer meets first and the choices most often changed. Every setting, including those left out here, lives in a plain YAML file (Section~\ref{sec:settings}), and every key is listed in Appendix~\ref{app:keys}.
+
+\subsection*{Installation}
+
+Installer: \texttt{rill-setup-27.exe} puts \rill in Program Files, with a Start menu entry and an uninstaller. Portable: \texttt{rill-portable-27.exe} is one executable that needs no installation and runs from any folder. The Linux packages are \texttt{.deb}, \texttt{.rpm} and AppImage files, served also as an apt and a dnf repository (README).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{window.png}
+\caption{\rill window, Light theme}\label{fig:window}
+\end{figure}
+
+The window of Figure~\ref{fig:window} has, from the top, the menu bar, the toolbar, the tab bar and the address bar. The cascade fills the middle, and the status line runs along its foot. The pane on the left holds the sections Library, Bookmark and Recent (Disk Drive and Window can be shown too). Three kinds of chevron open a folder: The one before a folder in the pane unfolds it there, the one after each crumb of the address bar lists that folder, and the one at the end of a folder's row in the cascade marks that it opens beside. The names of all parts are gathered in \texttt{docs/TERMS.md}. Each of the three bars can be hidden for room and brought back by the same key, or from \ui{View}: the menu bar (\key{Ctrl+M}), the toolbar (\key{Ctrl+Shift+M}) and the status line (\key{Ctrl+Shift+L}). The status line's own buttons (own window, close) show while the pointer is over it (Settings: \texttt{status\_buttons}). A right-click anywhere, on a tab, the tab bar's empty end, the pane, a section's heading, an item, or a column's empty part, gives that place's own menu.
+
+\section{Cascade and Navigation}\label{sec:cascade}
+
+A folder chosen in the cascade opens in the next column; a file chosen there shows its preview or its details. The cascade runs left to right by default, right to left or top to bottom on request (\key{Ctrl+Alt+1}, \key{2} and \key{3}, or \ui{View}), as Figure~\ref{fig:directions} shows. Columns keep one width, and the edge after a column drags to change it.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.49\textwidth]{cascade-rtl.png}\hfill
+\includegraphics[width=0.49\textwidth]{cascade-ttb.png}
+\caption{Cascade right to left and top to bottom}\label{fig:directions}
+\end{figure}
+
+A folder opened from elsewhere starts the cascade by itself. This holds for a place in the pane (Pictures, a bookmark, or a folder inside Desktop), for \ui{Opening in new tab} and \ui{Opening in new window}, for a path given by another program, and for a tab moved to another window. Its address bar then shows that folder alone as crumbs, while editing the address (\key{Ctrl+L}) still shows the whole path; Figure~\ref{fig:placeroot} has Photos opened from the pane. Going up past that folder returns the cascade to the drive.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{place-root.png}
+\caption{Folder opened from the pane as first column}\label{fig:placeroot}
+\end{figure}
+
+Tabs and windows behave as in a web browser. A right-click on a tab offers \ui{Opening in new tab}, \ui{Closing this tab}, \ui{Closing all other tab}, and \ui{Moving to first}, \ui{previous}, \ui{next} or \ui{last} (in reading order, so a right-to-left layout turns them round), and \ui{Moving to new window}; a tab dragged out of the tab bar opens in a window of its own. A closed tab comes back with \key{Ctrl+Shift+T} and a closed window with \key{Ctrl+Alt+T}; a tab can be moved out into a window of its own and merged into another window again. Back and Forward belong to each tab, which keeps its own history; Up (\key{Alt+Up}) goes to the parent folder, and Down (\key{Alt+Down}) goes back into the folder Up left. The \ui{Go} menu (Figure~\ref{fig:go}) also jumps to the last tab and the last window used.
+
+
+Ctrl+click chooses several folders or files, for copying and the like, and opens nothing.
+
+Snap, the button at the right of the toolbar, moves the window to the right half of the screen, then to the left half, then back where it was. For a right-to-left cascade it starts with the left half.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.3\textwidth]{go-menu.png}
+\caption{Go menu}\label{fig:go}
+\end{figure}
+
+\section{Files}\label{sec:files}
+
+Items are chosen as in Explorer: A click chooses one, Shift+click a range, Ctrl+click includes a file, and \key{Ctrl+A} chooses everything shown. A right-click offers more ways to choose (a group, up to the item, from it on, by badge, bookmarked or not, matching a pattern, or the inverse). Nothing is chosen unasked, and \key{Esc} clears the choice.
+
+Copy and move run in the background. Each runs in a row of the status line that names the file and the folders it goes from and to, with its speed, Pause and Cancel (Figure~\ref{fig:copy}). A name already taken is asked once as a question with the answers Replace, Keep both and Skip, each also for all the remaining items. A cancelled or finished copy or move can be reverted, so the folders return to how they were; this is asked first. The From and To buttons of a row carry the folders' names, open them, and take files dropped on them; the speed menu gives a copy priority over the others. A finished row stays five seconds and fades (Settings: \texttt{done\_seconds}), the progress bar and fraction can each be hidden, and rows for one destination may be clubbed into one. Paths longer than 260 characters copy and move as well. Closing a window or a tab while copies or moves run does not stop them: they go on in a window of their own, and the window closes for good once they end. \ui{Moving to Recycle Bin} (\key{Delete}) sends items there, where Undo (\key{Ctrl+Z}) brings them back; \key{Shift+Delete} deletes permanently after a question. Where rights are lacking, \rill offers to repeat the operation as administrator. An archive (zip, tar) opened opens as a folder in a new tab, unpacked in a temporary place (a large one is asked about first); a shortcut opened opens where it points, in a new tab, following the target if it has moved and the shortcut was mended. Both can be turned off in \ui{Settings} > \ui{Behavior}. The selection is told in one bracket after the count: \textit{1 selected (3 MB, 12 pages, 21/11/26 9:46)}; several PDFs give their pages in all and the latest change (Settings: \texttt{status\_totals}, preset by the theme).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{copy-and-move.png}
+\caption{Copy at work and a name clash in status line (Iceberg theme)}\label{fig:copy}
+\end{figure}
+
+A name may hold any letters and signs Windows allows, among them \$, \%, \&, \#, emoji and every script; a folder named \texttt{\$HOME} or \texttt{\%PATH\%} is opened as named and is not expanded. The signs Windows refuses, namely \verb|< > : " / \ | \verb+|+ \verb|? *|, a name kept for a device (such as \texttt{CON}) and a name ending in a dot or a space are refused with the reason, as in Figure~\ref{fig:names}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{names.png}
+\caption{Names in several scripts and with signs; a refused name in status line}\label{fig:names}
+\end{figure}
+
+Search (\key{Ctrl+F}, Figure~\ref{fig:search}) finds items by name, with several names separated by commas, and filters by extension, size, date, checksum, bookmark and badge. Renaming (\key{Ctrl+F2}) renames many items at once with the same matching, and Sorting and Grouping order a column by name, date, size, type, bookmark or a pattern. Space shows a preview of a picture, a text or every page of a PDF. The menu of an item also compresses (zip and four tar forms), and computes a checksum (SHA-256, SHA-512, SHA-1 or MD5, also compared with an expected one).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{search.png}
+\caption{Search}\label{fig:search}
+\end{figure}
+
+\section{The Pane}\label{sec:place}
+
+The pane of places stands on the left unless moved; menus name it by its side (Left pane, Right pane). Its sections are Library (home and the usual folders), Bookmark, Recent, Disk Drive (with a fill bar and Eject) and Window (the other programs, brought up by a click). Each section folds to its heading, resizes, moves out into a panel inside the window (by its heading's menu, or dragged out of the pane by its heading; dragged back over the pane, it rejoins it), or closes; dragging a heading puts the section elsewhere in the pane, and the order is kept. \ui{New section...} in a heading's menu makes a section of one's own, which gathers folders (\ui{Adding the folder shown}) and alone can be renamed or removed; resting the pointer on a place tells what it holds and when it changed. Recent lists the folders of this window, as a web browser does, or of every window; where two folders have the same name, the name of the parent follows it in gray. The \ui{Pane} menu has an entry for the pane by its side, with each section shown or not, moved up or down, moved out, and one's own renamed or removed; the menu opens again at once after a move, so a section can be moved several places in a row.
+
+A file or a folder dropped on the pane, or chosen with \ui{Bookmark}, is bookmarked. A bookmarked item carries a ribbon drawn in outline, as the toolbar draws it, at the right end of its row; Bookmark shows the same ribbon, so an item looks alike in both places (Figure~\ref{fig:badges}). Bookmarks can be gathered in groups, each with its own shape and fill.
+
+A badge is a mark of one's own on any item, bookmarked or not: A shape (circle, square, triangle, trapezium, diamond, chevron, star, heart, club, spade, tag or bookmark) in one flat color, two flat halves, or a rainbow; badges are never shaded, and they grow with the icons. A badge is filled and the bookmark ribbon is drawn in outline, so the two read apart. The badge stands between the icon and the name by default. An effect makes clear that it is no part of the name; the effects are Halo (a still light of the badge's own color behind it), Glow (the halo breathing), Pulse (the badge swells and shrinks, keeping its shape), Bounce (a small hop) and Glitter (tiny sparkles of random colors at its corners), shown in Figure~\ref{fig:effects}. The effect follows the theme unless one is chosen in Settings, or for one badge in its own menu under \ui{Badge} > \ui{Effect} (Figure~\ref{fig:badgemenu}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{badges.png}
+\caption{Badges (star, heart) and bookmark ribbons, in cascade and in Bookmark}\label{fig:badges}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{badge-effects.png}
+\caption{Badge effects}\label{fig:effects}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.3\textwidth]{badge-menu.png}\qquad
+\includegraphics[width=0.22\textwidth]{badge-effect-menu.png}
+\caption{Badge menu and its Effect submenu}\label{fig:badgemenu}
+\end{figure}
+
+\section{Status Line}\label{sec:status}
+
+The status line follows Explorer: The number of items in the folder stands in a field of its own, then what is chosen. One file shows its size and date and, on request, its pages, a picture's size, a text's characters or a Markdown file's words; one folder shows what it holds; several items are counted by type (for example, 3 chosen, 2 PDF and 1 PNG).
+
+Questions (a name taken, a deletion, a new name) are asked in the status line by default, with the answers as buttons beside the question. They can be asked in dialog boxes instead, and the status line can move out into a window of its own, with or without a title bar, by a smooth change from the line to the window. Running copies stay in their rows; the grip above them drags for more rows, and a double-click gives them a window of their own. A remote tab has a status line of its own, set by the same settings, and a transfer to or from a server is a row in it beside the rows of copies and moves: the server's mark with its number, what moves and where, a bar, how far and how fast, Cancel, and how many wait behind it; the arrow over the clipboard goes up for an upload and down for a download. A tab whose status line is closed has no row and goes on silently, as a copy does.
+
+Progress is drawn in the theme's own manner unless another style is chosen (bar, ring or hourglass, with a gradient or rainbow fill). The panda walks a bamboo track, the iceberg melts from tall to flat, the ruby is cut facet by facet, the peacock's feathers stack toward the destination, and Retro fills a sunken field block by block, as late-1990s desktops did. Figure~\ref{fig:progress} shows each at five moments from the start to the end, and Figure~\ref{fig:panda} one step of the panda in eight frames. A right-to-left cascade mirrors the scene.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{panda-walk.png}
+\caption{Panda's walk, one step in eight frames}\label{fig:panda}
+\end{figure}
+
+Figure~\ref{fig:real} shows a real copy of a large file, slowed down, half-way through in each of these themes, and in Light and Dark, which draw a plain bar. With a scene, the row is taller, so the scene can be seen. Recordings of the whole copy, one per theme, are kept as GIF files beside the figures of the manual (\texttt{progress-panda.gif} and the like).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{progress-real.png}
+\caption{Copy half-way, in six themes}\label{fig:real}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{progress-frames.png}
+\caption{Theme's own progress over time}\label{fig:progress}
+\end{figure}
+
+\section{Appearance}\label{sec:look}
+
+Whichever of Basic Light and Basic Dark the computer itself uses is marked (System) in the list; choosing it follows the computer from then on.
+
+A theme decides colors, icons and the manner of drawing: Basic Light, Basic Dark, Retro Light, Retro Dark, Neon, Glass, Marble, Iceberg, Ruby, Panda and Peacock (Figure~\ref{fig:themes}). Each theme comes in a variant, namely Compact, Regular or Spacious, which sets the spacing, the letters and the column width. A look on top changes the font, the colors, the chevron color and the transparency one by one. Every toolbar icon comes from one set, drawn in the theme's ink and manner. Some themes move as well: In Glass, Iceberg and Ruby, light catches the window's corners and glints now and then, with a slow sheen across, drawn over everything but never in the way of the mouse. Theme pictures behind the window are kept faint (Settings: \texttt{background\_strength}), and the effects, as well as the shimmer of items on the clipboard, can be turned off. A theme also brings its own rounded corners (window, tabs, panes, status line; Layout > Corners, where 0 is square) and its own sounds (Retro beeps, Iceberg clinks, Panda knocks, Peacock rings). The chevron of an open folder may be still, pulse, turn or glitter, in three sizes. Its shape is the theme's, or one of eight chosen in \ui{Settings} > \ui{Layout} (Figure~\ref{fig:chevrons}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{chevrons.png}
+\caption{Chevron shapes, Courses open}\label{fig:chevrons}
+\end{figure}
+ \ui{Settings} > \ui{Theme file} saves a theme with one's changes to a file, to share or load again.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{themes.png}
+\caption{Six of the themes}\label{fig:themes}
+\end{figure}
+
+The icon size of the list, the toolbar and the pane is set by sliders (Figure~\ref{fig:size}) or by \key{Ctrl+Wheel}. Pictures, PDF files and text files show as thumbnails, made larger as the icons grow. A folder with many of them opens at once with the plain icons; the thumbnails are made in the background for the rows in view and a few below, and kept (in memory, and for pictures in a small cache folder of the user), so they come back at once. The language of the whole window, with its own font, is chosen in \ui{Settings} > \ui{Language}; numbers then follow that language's digits.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.3\textwidth]{icon-size.png}
+\caption{Icon size sliders}\label{fig:size}
+\end{figure}
+
+\section{Settings}\label{sec:settings}
+
+The \ui{Settings} menu opens dialogs for the choices most often changed: Behavior (start, questions, copy and move, preview, and the badge settings of Figure~\ref{fig:settings}), Layout, Mouse (a gesture paired with an action) and Theme. Each dialog saves at once, and \ui{Reset} returns its page to the defaults.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.45\textwidth]{settings-badges.png}
+\caption{Settings, Behavior, General page}\label{fig:settings}
+\end{figure}
+
+\rill is customized at three levels. A theme changes everything at once; a variant and a look adjust a theme; and the settings change one behavior each, from what a double-click does to where a badge stands. Most settings have a place in a dialog, and the rest are written in the configuration file; Appendix~\ref{app:settings} lists all of them with their defaults.
+
+All settings, those of the dialogs and the rest, are kept in one YAML file, opened by \ui{Settings} > \ui{Configuration file}. A change saved there takes effect when \rill starts next. \ui{Settings} > \ui{Reset} starts afresh, keeping the old files aside. Table~\ref{tab:keys} lists the keys behind the badge and bookmark marks as an example.
+
+\begin{table}[ht]
+\centering
+\caption{Keys for badges and bookmark ribbon}\label{tab:keys}
+\small
+\begin{tabular}{lll}
+\toprule
+Key & Values & Default \\
+\midrule
+\texttt{badge\_place} & \texttt{name}, \texttt{icon}, \texttt{after} & \texttt{name} \\
+\texttt{badge\_motion} & \texttt{theme}, \texttt{halo}, \texttt{glow}, \texttt{pulse}, \texttt{bounce}, \texttt{glitter}, \texttt{none} & \texttt{theme} \\
+\texttt{bookmark\_place} & \texttt{end}, \texttt{after}, \texttt{icon}, \texttt{none} & \texttt{end} \\
+\texttt{badges\_max} & 1 to 8 & 4 \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize \texttt{name}: Between icon and name; \texttt{icon}: Left of icon; \texttt{after}: Right of name; \texttt{end}: Right end of row}
+\end{tabular}
+\end{table}
+
+\appendix
+\section{Quick Reference}\label{app:quick}
+
+\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+To & Do \\
+\midrule
+Open a folder beside & A click on it in the cascade \\
+Open a branch & Ctrl+Alt+click on a folder \\
+Go up, back in & \key{Alt+Up}, \key{Alt+Down} \\
+Split the tab & \key{Ctrl+\textbackslash} \\
+New tab, window & \key{Ctrl+T}, \key{Ctrl+N} \\
+Reopen a tab, a window & \key{Ctrl+Shift+T}, \key{Ctrl+Alt+T} \\
+Move a tab out & Drag it out of the tab bar; drop on another window to merge \\
+Bookmark & Drop on the pane, or \ui{Bookmark} \\
+Badge & Item menu > \ui{Badge} \\
+Search, rename many & \key{Ctrl+F}, \key{Ctrl+F2} \\
+Sorting, Grouping & \key{Ctrl+Shift+S}, \key{Ctrl+Shift+G} \\
+Menu bar, toolbar, status line & \key{Ctrl+M}, \key{Ctrl+Shift+M}, \key{Ctrl+Shift+L} \\
+Preview & \key{Space} \\
+Revert a copy or move & Revert button in its row \\
+Own section & Heading menu > \ui{New section...} \\
+Icon size & \key{Ctrl+Wheel} \\
+Every setting & \ui{Settings} > \ui{Configuration file} \\
+\bottomrule
+\end{tabular}
+
+\section{Keyboard Shortcut}\label{app:keys}
+
+The keys follow Windows Explorer and web browsers wherever those have one, so habits carry over. The list is the one shown by \ui{Help} > \ui{Keyboard shortcut} (\key{F1}).
+
+{\small
+\input{keys.tex}}
+
+\section{Settings Reference}\label{app:settings}
+
+Every key of the configuration file follows, with its name in a Settings dialog where it has one and its default. A key marked as YAML file only is changed in the file itself (\ui{Settings} > \ui{Configuration file}).
+
+{\small
+\input{settings.tex}}
+
+\end{document}
