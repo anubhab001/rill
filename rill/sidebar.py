@@ -1403,6 +1403,10 @@ class Sidebar(QSplitter):
         if item.parent() is not None or tree is not self.bookmark.list or path not in bookmarks.load(self._bookmarks_path):
             menu = QMenu(self)
             menu.addAction("Opening in new tab", lambda: self.navigate_new_tab.emit(path))
+            menu.addAction("Opening in terminal", lambda: getattr(self.window(), "open_terminal_at", lambda p: None)(path))
+            from . import shell_ops as _ops
+
+            menu.addAction("Showing in " + _ops.file_manager_name(), lambda: _ops.show_in_file_manager(path))
             if tree is self.recent.list and item.parent() is None:
                 menu.addAction("Removal from Recent", lambda: self._remove_recent(path))
             # Bookmark, as everywhere else in Rill (it was "Pin", and with Bookmark hidden it seemed to do nothing); the path compared in the form bookmarks keep.

@@ -96,7 +96,6 @@ def languages(config_dir: Path | None) -> dict[str, tuple[str, Path | None]]:
                         found[f.stem] = (_name_of(f), f)
                     except Exception:  # a broken file is skipped, not fatal
                         continue
-    # English (US), English (UK), then the rest by code.
     return dict(sorted(found.items(), key=lambda kv: (not kv[0].startswith("en"), kv[0] != BASE, kv[0])))
 
 
@@ -201,7 +200,6 @@ def write_template(path: Path, code: str, name: str) -> Path:
     return path
 
 
-# ---- swapping the words on screen ----
 
 def _swap(obj, get, put, slot: str) -> None:
     src = obj.property(_SRC + slot)

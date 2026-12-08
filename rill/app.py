@@ -746,10 +746,16 @@ class MainWindow(QMainWindow):
             self._show_tab_buttons(obj.tabAt(event.position().toPoint()) if event.type() != QEvent.Leave else -1)
             return False
         if obj is getattr(self, "_new_tab_button", None) and getattr(self, "_one_button", False):
-            if event.type() == QEvent.Enter:
+            kind = event.type()
+            if kind == QEvent.Enter:
                 from PySide6.QtCore import QTimer
 
-                QTimer.singleShot(350, lambda: obj.underMouse() and self._stack_menu())
+                self._stack_wait = token = getattr(self, "_stack_wait", 0) + 1
+                # The menu of the three comes after the pointer has rested on the button; a click or leaving in the meantime cancels it (a menu that came up
+                # right after a click, over the new tab, was the little window that flickered).
+                QTimer.singleShot(350, lambda: token == self._stack_wait and obj.underMouse() and self._stack_menu())
+            elif kind in (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.Leave):
+                self._stack_wait = getattr(self, "_stack_wait", 0) + 1
             return False
         if event.type() in (QEvent.Enter, QEvent.Leave) and obj.property("hover_wired") and self._hover_effect() == "enlarge":
             # Only Enlarge touches the size, measured afresh each time.
@@ -1462,6 +1468,7 @@ class MainWindow(QMainWindow):
         page = self.tabs.widget(i)
         if isinstance(page, FileView):
             m.addAction("Opening in new tab", lambda: self._open_new_tab(page.current_folder_path()))
+            m.addAction("Opening in terminal", lambda: self.open_terminal_at(page.current_folder_path()))
         m.addSeparator()
         m.addAction("Closing this tab\tCtrl+W", lambda: self._close_tab(i))
         m.addAction("Closing all other tab", lambda: self._close_others(i)).setEnabled(self._n_tabs() > 1)
@@ -3203,6 +3210,12 @@ class MainWindow(QMainWindow):
             dock.setVisible(on)
             if on:
                 self._terminal.view.setFocus()
+
+    def open_terminal_at(self, folder: str) -> None:
+        """The terminal pane, shown and taken to the folder."""
+        self._terminal_action.setChecked(True)
+        if getattr(self, "_terminal", None) is not None:
+            self._terminal.go_to(folder)
 
     def _pin_current(self) -> None:
         view = self._active_view()

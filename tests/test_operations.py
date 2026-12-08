@@ -60,4 +60,8 @@ def test_zip_extract_hide_and_lockers(tmp_path):
     with open(folder / "held.txt", "w") as held:
         held.write("x")
         held.flush()
+        import time
+
+        started = time.monotonic()
         assert any(pid for pid, _ in ops.lockers(str(folder / "held.txt")))
+        assert time.monotonic() - started < 5  # the Restart Manager (Windows) or /proc answers quickly; a search of every program's handles took seconds

@@ -2,13 +2,14 @@ Rill in brief. Every key is listed in [KEYS.md](KEYS.md), the names of the parts
 
 # Features
 
-The Windows installer is rill-setup-27.exe and the portable executable rill-portable-27.exe.
+The Windows installer is rill-setup-28.exe and the portable executable rill-portable-28.exe.
 
 - The cascade in three directions (another cascade in the tab: one above another for left to right, side by side for top to bottom). Columns keep one width; the edge after a column drags. Open folders along the path carry one mark (soft band, highlight or edge bar).
 - Tabs and windows as in a web browser: reopen closed ones, the last session at start (Settings > Behavior).
 <!-- edition: remote -->
 - Remote locations over SFTP (File > Remote connection, or an `sftp://user@host/folder` address): a remote folder opens in a tab with a mark in its name and the title, and a band and a faint picture behind the list. Upload by drop or paste, download to a folder or the other tab, open a file (a temporary copy, uploaded again on saving after a question), rename, delete (always asked), make a folder; copies queue, and each is a row of the tab's status line with the server's mark, a bar, speed, Cancel and how many wait. Each saved location keeps its advanced options (port, user, key file, timeout, keep-alive, compression, host-key policy, jump host); a password is kept only in the system keyring, a host key is asked about once and a changed one is refused.
 <!-- edition: end -->
+- Right-click menus with one common set (Opening, Opening with, Opening in new tab, Opening in terminal, Cutting, Copying, Pasting, Copying path, Showing in Explorer or the file manager, Renaming, Moving to Recycle Bin, Properties), each with its key where it has one.
 - Address bar of crumbs, a chevron after each listing its folder; a chosen file shows its folder (right-click: Show file name).
 - Several items chosen at once: Shift+click a range, Ctrl+click a file, Ctrl+A or Search's Choose shown, or right-click Choose (its group, up to here, from here on, by badge, bookmarked or not, matching a pattern, Invert); Esc clears. Nothing is chosen unasked. The status line counts what is chosen by type (1 PDF file; 2 files (1 PDF, 1 PNG)), names only when asked.
 - Copy, move and duplicate in the background, each row naming the file and the folders from and to, with speed, Pause and Cancel; drag the grip for more rows, or double-click it for a window of its own. A name taken is one question (Replace, Skip, Keep both, each also for all). Duplicate names follow a pattern (name (2), name - copy, or a custom pattern). Delete to the recycle bin with undo; Shift+Delete deletes for good; where rights are lacking, it offers to do it again as administrator.

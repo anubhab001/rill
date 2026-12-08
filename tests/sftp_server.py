@@ -145,14 +145,14 @@ class SftpTestServer:
 
     _key = None
 
-    def __init__(self, root, user="tester", password="secret", client_key=None) -> None:
+    def __init__(self, root, user="tester", password="secret", client_key=None, port=0) -> None:
         self.root, self.user, self.password, self.client_key = str(root), user, password, client_key
         if SftpTestServer._key is None:
             SftpTestServer._key = paramiko.RSAKey.generate(2048)
         self.host_key = SftpTestServer._key
         self.sock = socket.socket()
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.sock.bind(("127.0.0.1", 0))
+        self.sock.bind(("127.0.0.1", port))
         self.sock.listen(8)
         self.sock.settimeout(0.2)
         self.port = self.sock.getsockname()[1]

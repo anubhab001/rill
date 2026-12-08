@@ -1,10 +1,11 @@
 #!/bin/sh
 # Builds the .rpm of one edition inside a Fedora container from the folder build/linux/tree made by build-linux.sh.
-#   sh packaging/build-rpm.sh public|remote VERSION OUTPUT_FOLDER
+#   sh packaging/build-rpm.sh public|remote VERSION OUTPUT_FOLDER [amd64|arm64]
 set -eu
-edition=$1; version=$2; out=$(cd "$3" && pwd)
-podman run --rm -v "$out":/out -e EDITION="$edition" -e VERSION="$version" registry.fedoraproject.org/fedora:latest sh -c '
+edition=$1; version=$2; out=$(cd "$3" && pwd); arch=${4:-amd64}
+podman run --rm --platform linux/$arch -v "$out":/out -e EDITION="$edition" -e VERSION="$version" -e DEBARCH="$arch" registry.fedoraproject.org/fedora:latest sh -c '
 set -eu
+if [ "$DEBARCH" = arm64 ]; then RPMARCH=aarch64; else RPMARCH=x86_64; fi
 dnf install -y -q rpm-build > /dev/null
 if [ "$EDITION" = remote ]; then pkg=rill-remote; extra="Conflicts: rill"; else pkg=rill; extra="Conflicts: rill-remote"; fi
 cat > /spec <<SPEC
@@ -20,7 +21,7 @@ Release: 1
 Summary: File browser built around the cascade
 License: MIT
 URL: https://github.com/anubhab001/rill
-BuildArch: x86_64
+BuildArch: $RPMARCH
 AutoReqProv: no
 Requires: mesa-libGL, mesa-libEGL, libxkbcommon, libxkbcommon-x11, fontconfig, dbus-libs, glib2, xcb-util-cursor, xcb-util-wm, xcb-util-image, xcb-util-keysyms, xcb-util-renderutil
 $extra

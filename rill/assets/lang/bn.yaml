@@ -312,6 +312,10 @@ strings:
   open_folder_chevron_color: খোলা ফোল্ডারের শেভরনের রং...
   open_in_new_branch: নতুন শাখায় খোলা
   open_in_new_tab: নতুন ট্যাবে খোলা
+  open_in_terminal: টার্মিনালে খোলা
+  show_in_file_manager: ফাইল ব্যবস্থাপকে দেখানো
+  show_in_explorer: এক্সপ্লোরারে দেখানো
+  show_in_finder: ফাইন্ডারে দেখানো
   open_in_new_window: নতুন উইন্ডোতে খোলা
   open_shortcut_location: সংক্ষিপ্তাকারের অবস্থান খোলা
   open_with: অন্য প্রোগ্রামে খোলা...

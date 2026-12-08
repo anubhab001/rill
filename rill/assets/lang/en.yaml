@@ -312,6 +312,10 @@ strings:
   open_folder_chevron_color: Open folder chevron color...
   open_in_new_branch: Open in new branch
   open_in_new_tab: Opening in new tab
+  open_in_terminal: Opening in terminal
+  show_in_file_manager: Showing in file manager
+  show_in_explorer: Showing in Explorer
+  show_in_finder: Showing in Finder
   open_in_new_window: Opening in new window
   open_shortcut_location: Opening shortcut location
   open_with: Opening with...

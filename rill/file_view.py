@@ -2296,6 +2296,8 @@ class FileView(QWidget):
         if is_dir:
             item("Pasting into\tCtrl+V", lambda: self._paste_into(path), self.clipboard.has_content())
         item("Copying path", lambda: (QGuiApplication.clipboard().setText(QDir.toNativeSeparators(path)), self.say("Copying path")))
+        item("Opening in terminal", lambda: self._open_terminal(path if is_dir else str(Path(path).parent)))
+        item("Showing in " + ops.file_manager_name(), lambda: ops.show_in_file_manager(path))
         item("Duplication", lambda: self.duplicate(self.chosen_paths() if path in self.chosen_paths() else [path]))
         item("Duplication to...", lambda: self.duplicate(self.chosen_paths() if path in self.chosen_paths() else [path], ask_where=True))
         # Choosing, only when asked: by the grouping and sorting in force.
@@ -2395,11 +2397,20 @@ class FileView(QWidget):
         hidden = getattr(self.window(), "hidden_action", None)
         if hidden is not None:
             menu.addAction(hidden)
+        item("Opening in terminal", lambda: self._open_terminal(folder))
+        from . import shell_ops as ops
+
+        item("Showing in " + ops.file_manager_name(), lambda: ops.show_in_file_manager(folder))
         item("Refresh\tF5", self.refresh)
         menu.addSeparator()
         self._more_options(menu, folder)
         item("Properties", lambda: self._show_properties(folder))
         return menu
+
+    def _open_terminal(self, folder: str) -> None:
+        opener = getattr(self.window(), "open_terminal_at", None)
+        if opener:
+            opener(folder)
 
     def _paste_into(self, folder: str) -> None:
         sync = getattr(self.window(), "_outside_copy", None)

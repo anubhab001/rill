@@ -1,59 +1,41 @@
 # Rill
 
-A file browser built around the cascade: each folder opens beside the last (Miller columns, as in macOS Finder), left to right, right to left or top to bottom, with tabs, branches and a pane of places. It runs on Windows and Linux.
+A file browser built around the cascade: each folder opens beside the last (Miller columns, as in macOS Finder). It runs on Windows and Linux, with tabs, branches and a pane of places.
 
 ![Rill](docs/screenshots/rill.png)
 
-<table><tr>
-<td align="center"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="160"></a><br>Dark</td>
-<td align="center"><a href="docs/screenshots/retro-dark.png"><img src="docs/screenshots/retro-dark.png" width="160"></a><br>Retro Dark</td>
-<td align="center"><a href="docs/screenshots/neon.png"><img src="docs/screenshots/neon.png" width="160"></a><br>Neon</td>
-<td align="center"><a href="docs/screenshots/iceberg.png"><img src="docs/screenshots/iceberg.png" width="160"></a><br>Iceberg</td>
-<td align="center"><a href="docs/screenshots/panda.png"><img src="docs/screenshots/panda.png" width="160"></a><br>Panda</td>
-<td align="center"><a href="docs/screenshots/peacock.png"><img src="docs/screenshots/peacock.png" width="160"></a><br>Peacock</td>
-</tr></table>
+<table width="100%">
+<tr>
+<td align="center" width="50%"><a href="docs/screenshots/system.png"><img src="docs/screenshots/system.png" width="400"></a><br>(System)</td>
+<td align="center" width="50%"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="400"></a><br>Basic Light</td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="400"></a><br>Basic Dark</td>
+<td align="center" width="50%"><a href="docs/screenshots/retro-light.png"><img src="docs/screenshots/retro-light.png" width="400"></a><br>Retro Light</td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="docs/screenshots/retro-dark.png"><img src="docs/screenshots/retro-dark.png" width="400"></a><br>Retro Dark</td>
+<td align="center" width="50%"><a href="docs/screenshots/neon.png"><img src="docs/screenshots/neon.png" width="400"></a><br>Neon</td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="docs/screenshots/glass.png"><img src="docs/screenshots/glass.png" width="400"></a><br>Glass</td>
+<td align="center" width="50%"><a href="docs/screenshots/marble.png"><img src="docs/screenshots/marble.png" width="400"></a><br>Marble</td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="docs/screenshots/iceberg.png"><img src="docs/screenshots/iceberg.png" width="400"></a><br>Iceberg</td>
+<td align="center" width="50%"><a href="docs/screenshots/ruby.png"><img src="docs/screenshots/ruby.png" width="400"></a><br>Ruby</td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="docs/screenshots/panda.png"><img src="docs/screenshots/panda.png" width="400"></a><br>Panda</td>
+<td align="center" width="50%"><a href="docs/screenshots/peacock.png"><img src="docs/screenshots/peacock.png" width="400"></a><br>Peacock</td>
+</tr>
+</table>
 
-## Install
-
-Windows, from the [releases](https://github.com/anubhab001/rill/releases):
-
-- Installer: `rill-setup-27.exe`
-- Portable: `rill-portable-27.exe`
-
-Debian and Ubuntu take the package from an apt source, added with these lines:
-
-```bash
-curl -fsSL https://anubhab001.github.io/packages/packages-archive-keyring.gpg | sudo tee /usr/share/keyrings/packages-archive-keyring.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/packages-archive-keyring.gpg] https://anubhab001.github.io/packages/apt stable main" | sudo tee /etc/apt/sources.list.d/packages.list
-sudo apt update && sudo apt install rill
-```
-
-Fedora takes it from a dnf repository, added with these lines:
-
-```bash
-sudo curl -fsSL -o /etc/yum.repos.d/packages.repo https://anubhab001.github.io/packages/packages.repo
-sudo dnf install rill
-```
-
-The releases carry the same as .deb, .rpm and AppImage files. A source installation (Python 3.9 or later) is `pip install .`, after which `rill` starts it.
-
-<!-- edition: remote -->
-Rill Remote (the package rill-remote; the files `rill-remote-setup-27.exe` as installer and `rill-remote-portable-27.exe` as portable) adds remote locations over SFTP; they are described in [docs/REMOTE.md](docs/REMOTE.md). A source installation takes them with `pip install ".[remote]"`.
-
-<!-- edition: end -->
-## Usage
-
-- `rill` opens the window; `rill FOLDER` opens it at a folder; `rill --version` prints the version.
-- A click on a folder opens it beside the last; Enter, Backspace and Alt+Up open, go back and go up.
-- Ctrl+T opens a tab and Ctrl+W closes it; Ctrl+F searches and F2 renames.
-- Ctrl+C, Ctrl+X and Ctrl+V copy, move and paste in the background, each as a row of the status line with its progress.
-- Ctrl+` opens a terminal pane in the folder shown; Settings holds themes, mouse and behavior.
-
-Every key is listed in [docs/KEYS.md](docs/KEYS.md) and under Help > Keyboard shortcut (F1). Features are in [docs/FEATURES.md](docs/FEATURES.md). The manual is [rill-manual-27.pdf](https://github.com/anubhab001/rill/releases/download/Version-27/rill-manual-27.pdf).
+A quick guide to the editions, places, settings and installation is [docs/GUIDE.md](docs/GUIDE.md). The manual is [rill-manual-28.pdf](https://github.com/anubhab001/rill/releases/download/Version-28/rill-manual-28.pdf).
 
 ## License
 
-MIT
+MIT.
 
 ## Acknowledgement
 

@@ -20,6 +20,24 @@ def open_with(path: str) -> None:
         subprocess.Popen(["xdg-open", str(Path(path).parent)])
 
 
+def file_manager_name() -> str:
+    """What the system calls its file manager, as a menu names it."""
+    return "Explorer" if sys.platform.startswith("win") else "Finder" if sys.platform == "darwin" else "file manager"
+
+
+def show_in_file_manager(path: str) -> None:
+    """The system's file manager opened on the item (its folder, with the item chosen where the manager can)."""
+    import subprocess
+
+    p = os.path.normpath(path)
+    if sys.platform.startswith("win"):
+        subprocess.Popen(["explorer", "/select," + p] if os.path.exists(p) else ["explorer", os.path.dirname(p)])
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", "-R", p])
+    else:
+        subprocess.Popen(["xdg-open", p if os.path.isdir(p) else os.path.dirname(p)])
+
+
 def compress(paths: list[str]) -> Path:
     """A zip beside the first item, named after it (free name if taken)."""
     from .operations import free_name
@@ -125,15 +143,92 @@ def shortcut_target(path: str) -> str | None:
     return None
 
 
-def lockers(path: str) -> list[tuple[int, str]]:
-    """Programs holding `path` (or something inside it) open: (pid, name)."""
+def _lockers_windows(path: str) -> list[tuple[int, str]]:
+    """The programs holding one file, from the Restart Manager (it answers in milliseconds, where asking every program for its open files takes seconds)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class _Unique(ctypes.Structure):
+        _fields_ = [("pid", wintypes.DWORD), ("start", wintypes.FILETIME)]
+
+    class _Info(ctypes.Structure):
+        _fields_ = [("process", _Unique), ("app", ctypes.c_wchar * 256), ("service", ctypes.c_wchar * 64), ("kind", ctypes.c_int),
+                    ("status", wintypes.ULONG), ("session", wintypes.DWORD), ("restartable", wintypes.BOOL)]
+
+    rm = ctypes.WinDLL("rstrtmgr")
+    session = wintypes.DWORD()
+    key = ctypes.create_unicode_buffer(33)
+    if rm.RmStartSession(ctypes.byref(session), 0, key) != 0:
+        return []
+    try:
+        files = (ctypes.c_wchar_p * 1)(os.path.abspath(path))
+        if rm.RmRegisterResources(session, 1, files, 0, None, 0, None) != 0:
+            return []
+        needed, have, reasons = wintypes.UINT(0), wintypes.UINT(0), wintypes.DWORD(0)
+        code = rm.RmGetList(session, ctypes.byref(needed), ctypes.byref(have), None, ctypes.byref(reasons))
+        if code == 0 or needed.value == 0:
+            return []
+        if code != 234:  # more data: the list is asked for again with room for it
+            return []
+        rows = (_Info * needed.value)()
+        have = wintypes.UINT(needed.value)
+        if rm.RmGetList(session, ctypes.byref(needed), ctypes.byref(have), rows, ctypes.byref(reasons)) != 0:
+            return []
+        return [(rows[k].process.pid, rows[k].app) for k in range(have.value)]
+    finally:
+        rm.RmEndSession(session)
+
+
+def _lockers_scan(path: str, limit: float) -> list[tuple[int, str]]:
+    """Programs of the current user holding `path` (or something inside it) open, from /proc, within `limit` seconds."""
+    import time
+
+    target = os.path.abspath(path)
+    found: list[tuple[int, str]] = []
+    end = time.monotonic() + limit
+    me = os.getuid() if hasattr(os, "getuid") else None
+    try:
+        entries = [e for e in os.scandir("/proc") if e.name.isdigit()]
+    except OSError:
+        return []
+    for e in entries:
+        if time.monotonic() > end:
+            break
+        try:
+            if me is not None and e.stat().st_uid != me:
+                continue
+            for fd in os.scandir(f"/proc/{e.name}/fd"):
+                fp = os.readlink(fd.path)
+                if fp == target or fp.startswith(target + os.sep):
+                    with open(f"/proc/{e.name}/comm", encoding="utf-8", errors="replace") as c:
+                        found.append((int(e.name), c.read().strip()))
+                    break
+        except OSError:
+            continue
+    return found
+
+
+def lockers(path: str, limit: float = 3.0) -> list[tuple[int, str]]:
+    """Programs holding `path` (or something inside it) open: (pid, name). On Windows a file is asked of the Restart Manager; elsewhere /proc is read for the current user's programs, for at most `limit` seconds."""
+    if sys.platform == "win32" and os.path.isfile(path):
+        try:
+            return _lockers_windows(path)
+        except (OSError, AttributeError):
+            pass
+    if sys.platform.startswith("linux"):
+        return _lockers_scan(path, limit)
     try:
         import psutil
     except ImportError:
         return []
+    import time
+
     target = os.path.normcase(os.path.abspath(path))
-    found = []
+    found: list[tuple[int, str]] = []
+    end = time.monotonic() + max(limit, 8.0)
     for proc in psutil.process_iter(["pid", "name"]):
+        if time.monotonic() > end:
+            break
         try:
             for f in proc.open_files():
                 fp = os.path.normcase(f.path)

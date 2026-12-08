@@ -31,7 +31,7 @@
 
 \subsection*{Installation}
 
-Installer: \texttt{rill-setup-27.exe} puts \rill in Program Files, with a Start menu entry and an uninstaller. Portable: \texttt{rill-portable-27.exe} is one executable that needs no installation and runs from any folder. The Linux packages are \texttt{.deb}, \texttt{.rpm} and AppImage files, served also as an apt and a dnf repository (README).
+Installer: \texttt{rill-setup-28.exe} puts \rill in Program Files, with a Start menu entry and an uninstaller. Portable: \texttt{rill-portable-28.exe} is one executable that needs no installation and runs from any folder. The Linux packages are \texttt{.deb}, \texttt{.rpm} and AppImage files; a package is installed with \texttt{sudo apt install ./file.deb} or \texttt{sudo dnf install ./file.rpm}.
 
 \begin{figure}[ht]
 \centering
@@ -76,6 +76,8 @@ Snap, the button at the right of the toolbar, moves the window to the right half
 \section{Files}\label{sec:files}
 
 Items are chosen as in Explorer: A click chooses one, Shift+click a range, Ctrl+click includes a file, and \key{Ctrl+A} chooses everything shown. A right-click offers more ways to choose (a group, up to the item, from it on, by badge, bookmarked or not, matching a pattern, or the inverse). Nothing is chosen unasked, and \key{Esc} clears the choice.
+
+The right-click menu of a file or folder carries the common set: \ui{Opening} (\key{Enter}), \ui{Opening with...}, \ui{Opening in new tab}, \ui{Opening in terminal}, \ui{Cutting} (\key{Ctrl+X}), \ui{Copying} (\key{Ctrl+C}), \ui{Pasting into} (\key{Ctrl+V}), \ui{Copying path}, \ui{Showing in Explorer} (\ui{Finder} or \ui{file manager} on other systems), \ui{Renaming} (\key{F2}), \ui{Moving to Recycle Bin} (\key{Delete}) and \ui{Properties} (\key{Alt+Enter}). The empty area, a tab and an entry of Place offer the parts that apply to them.
 
 Copy and move run in the background. Each runs in a row of the status line that names the file and the folders it goes from and to, with its speed, Pause and Cancel (Figure~\ref{fig:copy}). A name already taken is asked once as a question with the answers Replace, Keep both and Skip, each also for all the remaining items. A cancelled or finished copy or move can be reverted, so the folders return to how they were; this is asked first. The From and To buttons of a row carry the folders' names, open them, and take files dropped on them; the speed menu gives a copy priority over the others. A finished row stays five seconds and fades (Settings: \texttt{done\_seconds}), the progress bar and fraction can each be hidden, and rows for one destination may be clubbed into one. Paths longer than 260 characters copy and move as well. Closing a window or a tab while copies or moves run does not stop them: they go on in a window of their own, and the window closes for good once they end. \ui{Moving to Recycle Bin} (\key{Delete}) sends items there, where Undo (\key{Ctrl+Z}) brings them back; \key{Shift+Delete} deletes permanently after a question. Where rights are lacking, \rill offers to repeat the operation as administrator. An archive (zip, tar) opened opens as a folder in a new tab, unpacked in a temporary place (a large one is asked about first); a shortcut opened opens where it points, in a new tab, following the target if it has moved and the shortcut was mended. Both can be turned off in \ui{Settings} > \ui{Behavior}. The selection is told in one bracket after the count: \textit{1 selected (3 MB, 12 pages, 21/11/26 9:46)}; several PDFs give their pages in all and the latest change (Settings: \texttt{status\_totals}, preset by the theme).
 
@@ -219,22 +221,22 @@ Key & Values & Default \\
 
 \begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
 \toprule
-To & Do \\
+To & By \\
 \midrule
-Open a folder beside & A click on it in the cascade \\
-Open a branch & Ctrl+Alt+click on a folder \\
-Go up, back in & \key{Alt+Up}, \key{Alt+Down} \\
-Split the tab & \key{Ctrl+\textbackslash} \\
+Opening a folder beside & A click on it in the cascade \\
+Opening a branch & Ctrl+Alt+click on a folder \\
+Going up, back in & \key{Alt+Up}, \key{Alt+Down} \\
+Splitting the tab & \key{Ctrl+\textbackslash} \\
 New tab, window & \key{Ctrl+T}, \key{Ctrl+N} \\
-Reopen a tab, a window & \key{Ctrl+Shift+T}, \key{Ctrl+Alt+T} \\
-Move a tab out & Drag it out of the tab bar; drop on another window to merge \\
-Bookmark & Drop on the pane, or \ui{Bookmark} \\
+Reopening a tab, a window & \key{Ctrl+Shift+T}, \key{Ctrl+Alt+T} \\
+Moving a tab out & Dragging it out of the tab bar; dropping it on another window merges it \\
+Bookmark & Dropping it on the pane, or \ui{Bookmark} \\
 Badge & Item menu > \ui{Badge} \\
 Search, rename many & \key{Ctrl+F}, \key{Ctrl+F2} \\
 Sorting, Grouping & \key{Ctrl+Shift+S}, \key{Ctrl+Shift+G} \\
 Menu bar, toolbar, status line & \key{Ctrl+M}, \key{Ctrl+Shift+M}, \key{Ctrl+Shift+L} \\
 Preview & \key{Space} \\
-Revert a copy or move & Revert button in its row \\
+Reverting a copy or move & Revert button in its row \\
 Own section & Heading menu > \ui{New section...} \\
 Icon size & \key{Ctrl+Wheel} \\
 Every setting & \ui{Settings} > \ui{Configuration file} \\

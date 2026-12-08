@@ -12,7 +12,7 @@ Windows File Explorer, macOS Finder and GNOME Files (Nautilus), as of 2026, set 
 - The terminal in a pane; Windows' own menu entries from other programs.
 - Themes, variants and looks well beyond any of the three.
 
-## Worth adding
+## Missing features
 
 | From | Feature | Note |
 |---|---|---|
