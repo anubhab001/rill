@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import posixpath
+import re
 import socket
 import stat as stat_mod
 import threading
@@ -16,9 +17,13 @@ import paramiko
 from ..i18n import tid
 from .address import Location
 from .hostkeys import HostKeys, fingerprint
+from . import safety
 
 CHUNK = 32768
 PART = ".rill-part"
+MAX_UNSIZED = 1 << 30  # A file that says it is empty (some servers do) is read up to this much
+# SHA-1 signatures with RSA (ssh-rsa) and DSA are not offered; rsa-sha2-256 and -512 stay
+WEAK = {"pubkeys": ["ssh-rsa", "ssh-dss"], "keys": ["ssh-rsa", "ssh-dss"]}
 
 
 class RemoteError(Exception):
@@ -111,6 +116,40 @@ def ssh_config_hosts(path: Path | None = None) -> list[str]:
     return names
 
 
+POST_QUANTUM = ("mlkem", "sntrup")
+CLASSICAL_WARNING = "This server offers no post-quantum key exchange; recorded traffic could be decrypted later."
+
+
+def _remember_exchange() -> None:
+    """Paramiko forgets the exchange it agreed on once it is done: each exchange is wrapped so the transport keeps the name (`rill_kex`)."""
+    try:
+        table = paramiko.Transport._kex_info
+        for name, cls in list(table.items()):
+            if getattr(cls, "rill_wrapped", False):
+                continue
+
+            def make(transport, _name=name, _cls=cls):
+                transport.rill_kex = _name
+                return _cls(transport)
+
+            make.rill_wrapped = True
+            table[name] = make
+    except (AttributeError, TypeError):
+        pass  # another paramiko: the exchange is then not told, and nothing is warned about
+
+
+_remember_exchange()
+
+
+def kex_name(transport) -> str:
+    """The key exchange the transport negotiated ("" when it cannot be told)."""
+    return str(getattr(transport, "rill_kex", "") or "")
+
+
+def is_post_quantum(name: str) -> bool:
+    return any(p in name for p in POST_QUANTUM)
+
+
 class Connection:
     """One logged-in server. Calls may come from several threads; each call holds a lock of its own channel, and a transfer takes a channel of its own."""
 
@@ -128,6 +167,8 @@ class Connection:
 
     # --- connecting ---
     def connect(self) -> None:
+        if not re.fullmatch(r"[A-Za-z0-9._:-]+", self.loc.host) or self.loc.host.startswith("-"):
+            raise RemoteError(f"The host name {self.loc.host!r} is not valid")
         cfg = ssh_config_for(self.loc.host)
         host = cfg.get("hostname", self.loc.host)
         port = self.loc.port if self.loc.port != 22 else int(cfg.get("port", 22))
@@ -145,7 +186,8 @@ class Connection:
             client.connect(host, port=port, username=user or None, password=self.password or None,
                            key_filename=[os.path.expanduser(k) for k in keyfiles] or None, passphrase=self.passphrase or None,
                            timeout=self.timeout, banner_timeout=self.timeout, auth_timeout=self.timeout, sock=sock,
-                           allow_agent=True, look_for_keys=not keyfiles, compress=self.loc.compression)
+                           allow_agent=True, look_for_keys=not keyfiles, compress=self.loc.compression,
+                           disabled_algorithms=WEAK)
         except RemoteError:
             client.close()
             raise
@@ -174,6 +216,10 @@ class Connection:
             if "unable to connect" in str(e).lower() or isinstance(e, OSError) and not isinstance(e, paramiko.SSHException):
                 raise RemoteError(tid("remote_err_unreachable", host=host, port=port)) from None
             raise RemoteError(f"The connection failed: {e}") from None
+        self.kex = kex_name(client.get_transport())
+        if self.loc.require_pq and not is_post_quantum(self.kex):
+            client.close()
+            raise RemoteError(CLASSICAL_WARNING.replace("recorded traffic could be decrypted later.", "the connection is refused."))
         self.client = client
         if self.keepalive:
             client.get_transport().set_keepalive(int(self.keepalive))
@@ -191,7 +237,7 @@ class Connection:
         jc.set_missing_host_key_policy(_Policy(self.known, self.loc.host_key_policy == "strict"))
         try:
             jc.connect(j.host, port=j.port, username=j.user or self.loc.user or None, key_filename=[os.path.expanduser(k) for k in keyfiles] or None,
-                       timeout=self.timeout, banner_timeout=self.timeout, auth_timeout=self.timeout, allow_agent=True, look_for_keys=not keyfiles)
+                       timeout=self.timeout, banner_timeout=self.timeout, auth_timeout=self.timeout, allow_agent=True, look_for_keys=not keyfiles, disabled_algorithms=WEAK)
             self._jump = jc
             return jc.get_transport().open_channel("direct-tcpip", (host, port), ("127.0.0.1", 0), timeout=self.timeout)
         except RemoteError:
@@ -255,7 +301,17 @@ class Connection:
         return self._call(lambda s, *_: s.normalize("."))
 
     def list(self, path: str) -> list[Entry]:
-        return [_entry(a) for a in self._call(lambda s, p: s.listdir_attr(p), path)]
+        def walk(s, p):
+            out = []
+            for a in s.listdir_iter(p):
+                if not safety.valid_remote_name(getattr(a, "filename", "")):
+                    continue  # A name that would walk out of its folder is not shown
+                out.append(_entry(a))
+                if len(out) > safety.MAX_ENTRIES:
+                    raise RemoteError(f"The folder has more than {safety.MAX_ENTRIES} items; the listing was stopped")
+            return out
+
+        return self._call(walk, path)
 
     def stat(self, path: str) -> Entry:
         e = _entry(self._call(lambda s, p: s.stat(p), path))
@@ -304,17 +360,21 @@ class Connection:
         """A channel of its own, for one transfer."""
         with self._lock:
             self.ensure()
-            return self.client.open_sftp()
+            sftp = self.client.open_sftp()
+            sftp.get_channel().settimeout(self.timeout * 4)  # A server that stops answering ends the transfer, it cannot hang it
+            return sftp
 
     # --- size of a tree, for progress ---
-    def tree_size(self, path: str) -> tuple[int, int]:
+    def tree_size(self, path: str, _depth: int = 0) -> tuple[int, int]:
         """(items, bytes) of a file or folder."""
+        if _depth > safety.MAX_DEPTH:
+            raise RemoteError("The folders are nested too deeply; the copy was stopped")
         e = self.stat(path)
         if not e.is_dir:
             return 1, e.size
         n, b = 1, 0
         for c in self.list(path):
-            cn, cb = self.tree_size(posixpath.join(path, c.name)) if c.is_dir else (1, c.size)
+            cn, cb = self.tree_size(posixpath.join(path, c.name), _depth + 1) if c.is_dir else (1, c.size)
             n, b = n + cn, b + cb
         return n, b
 
@@ -333,14 +393,15 @@ class Connection:
                 have = 0
             done = have
             try:
+                limit = size or MAX_UNSIZED  # An endless file stops at the size the server announced
                 with sftp.open(remote, "rb") as r, open(part, "ab" if have else "wb") as w:
                     r.prefetch(size) if size else None
                     if have:
                         r.seek(have)
-                    while True:
+                    while done < limit:
                         if cancel is not None and cancel.is_set():
                             raise Cancelled("Cancelled")
-                        data = r.read(CHUNK)
+                        data = r.read(min(CHUNK, limit - done))
                         if not data:
                             break
                         w.write(data)
@@ -424,22 +485,42 @@ class Connection:
         except Exception:
             pass
 
-    def download_tree(self, remote: str, local_parent: str | Path, progress=None, cancel=None, clash=None, resume=False) -> Path:
-        """A file or folder into a local folder; the new path. `clash(name)` answers "replace", "skip" or "both" when the name exists."""
-        name = posixpath.basename(remote.rstrip("/")) or "root"
-        target = _resolve_local(Path(local_parent) / name, clash)
+    def download_tree(self, remote: str, local_parent: str | Path, progress=None, cancel=None, clash=None, resume=False,
+                      _depth: int = 0, _top: bool = True) -> Path:
+        """A file or folder into a local folder; the new path. `clash(name)` answers "replace", "skip" or "both" when the name exists.
+        The name is made safe first (it cannot leave the folder). The item asked for is followed once when it is a link; links to folders inside a folder are not followed (no loops, no walk to /etc)."""
+        if _depth > safety.MAX_DEPTH:
+            raise RemoteError("The folders are nested too deeply; the copy was stopped")
+        parent = Path(local_parent)
+        name = safety.safe_name(posixpath.basename(remote.rstrip("/")) or "root")
+        target = _resolve_local(parent / name, clash)
         if target is None:
-            return Path(local_parent) / name
+            return parent / name
+        if not safety.inside(parent, target):
+            raise RemoteError(f"The name {name!r} would land outside the target folder; it was not copied")
         if self.stat(remote).is_dir:
             target.mkdir(exist_ok=True)
             for e in self.list(remote):
-                self.download_tree(posixpath.join(remote, e.name), target, progress, cancel, clash, resume)
+                if e.is_link and e.is_dir is False and not self._link_is_file(posixpath.join(remote, e.name)):
+                    continue  # A link to a folder (or to nothing) inside a folder is left alone
+                self.download_tree(posixpath.join(remote, e.name), target, progress, cancel, clash, resume, _depth + 1, False)
         else:
             self.download(remote, target, progress, cancel, resume)
+            if safety.is_risky(target.name):
+                safety.mark_from_internet(target)
         return target
 
-    def upload_tree(self, local: str | Path, remote_parent: str, progress=None, cancel=None, clash=None, resume=False) -> str:
+    def _link_is_file(self, path: str) -> bool:
+        try:
+            return not self.stat(path).is_dir
+        except RemoteError:
+            return False
+
+    def upload_tree(self, local: str | Path, remote_parent: str, progress=None, cancel=None, clash=None, resume=False, _depth: int = 0) -> str:
+        """A file or folder up. A link or junction to a folder inside a folder is not followed (no loops); the item asked for is."""
         local = Path(local)
+        if _depth > safety.MAX_DEPTH:
+            raise RemoteError("The folders are nested too deeply; the copy was stopped")
         target = self._resolve_remote(posixpath.join(remote_parent, local.name), clash)
         if target is None:
             return posixpath.join(remote_parent, local.name)
@@ -447,7 +528,9 @@ class Connection:
             if not self.exists(target):
                 self.mkdir(target)
             for c in sorted(local.iterdir()):
-                self.upload_tree(c, target, progress, cancel, clash, resume)
+                if safety.is_link_or_junction(c) and c.is_dir():
+                    continue
+                self.upload_tree(c, target, progress, cancel, clash, resume, _depth + 1)
         else:
             self.upload(local, target, progress, cancel, resume)
         return target

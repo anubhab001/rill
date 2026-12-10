@@ -6,6 +6,7 @@ Windows File Explorer, macOS Finder and GNOME Files (Nautilus), as of 2026, set 
 
 - A cascade of folders, as Finder's column view, in three directions, with branches.
 - Tabs, windows side by side, reopening closed tabs and windows, and the last session at start.
+- A private window.
 - An address bar of crumbs, each chevron listing its folder (as Explorer).
 - Bookmarks with groups (Finder's tags and Files' starred, for folders), Recent and drives with their fill.
 - Search by name, size, date and type; renaming many at once with the same matching.

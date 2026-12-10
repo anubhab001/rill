@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QDir, QEvent, QPoint, QRect, QSize, Qt
-from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QDockWidget,
@@ -90,15 +90,107 @@ def _sync_pane(win, action, on: bool) -> None:
 _SYSTEM_FONT: list = []
 
 
+_SWITCH: list = []
+
+
+def _install_theme_switch() -> None:
+    """Whichever window is handled or painted makes its own theme the one the program-wide values follow (several windows may wear different themes)."""
+    if _SWITCH:
+        return
+    from PySide6.QtCore import QObject
+
+    watched = frozenset((QEvent.Paint, QEvent.Polish, QEvent.Show, QEvent.FocusIn, QEvent.Enter, QEvent.MouseButtonPress, QEvent.ContextMenu,
+                         QEvent.KeyPress, QEvent.WindowActivate))
+
+    class _Switch(QObject):
+        def eventFilter(self, obj, event):  # noqa: N802 - Qt override
+            if event.type() == QEvent.StyleChange and isinstance(obj, QWidget) and not isinstance(obj, MainWindow) and not obj.property("rill_reapply"):
+                # A new style sheet gives a part back the palette it had before the sheet, and that is an old theme's: it takes its window's.
+                w = obj.parentWidget()
+                for _ in range(40):
+                    if w is None or isinstance(w, MainWindow):
+                        break
+                    w = w.parentWidget()
+                pal = getattr(w, "theme", None) and w.theme.palette
+                if pal is not None and (obj.palette().color(QPalette.Base) != pal.color(QPalette.Base)
+                                        or obj.palette().color(QPalette.Window) != pal.color(QPalette.Window)):
+                    obj.setPalette(pal)
+                    sheet = obj.styleSheet()
+                    if "palette(" in sheet:  # colors read from the palette when the sheet is set: set again, now it is the window's
+                        obj.setProperty("rill_reapply", True)
+                        try:
+                            obj.setStyleSheet("")
+                            obj.setPalette(pal)
+                            obj.setStyleSheet(sheet)
+                        finally:
+                            obj.setProperty("rill_reapply", False)
+                return False
+            if event.type() in watched and isinstance(obj, QWidget):
+                w = obj
+                for _ in range(40):
+                    if isinstance(w, MainWindow):
+                        if theme_module.ACTIVE_WINDOW[0] is not w:
+                            theme_module.activate(w)
+                        pal = w.theme.palette
+                        if event.type() == QEvent.Polish and pal is not None and obj is not w and obj.palette().color(QPalette.Base) != pal.color(QPalette.Base):
+                            obj.setPalette(pal)  # a part made under a sheet of its own comes with the palette of the application, not its window's
+                        break
+                    w = w.parentWidget()
+                    if w is None:
+                        break
+            return False
+
+    f = _Switch(QApplication.instance())
+    QApplication.instance().installEventFilter(f)
+    _SWITCH.append(f)
+
+
+def _own_theme(fn):
+    """A method of one window run with that window's theme in force, the previous one restored after (a loop over windows meets each in its own)."""
+    def wrapper(self, *a, **k):
+        prev = theme_module.ACTIVE_WINDOW[0]
+        if prev is not self:
+            theme_module.activate(self)
+        try:
+            return fn(self, *a, **k)
+        finally:
+            if prev is not None and prev is not self:
+                try:
+                    theme_module.activate(prev)
+                except RuntimeError:  # the other window is gone
+                    pass
+
+    wrapper.__name__ = fn.__name__
+    wrapper.__doc__ = fn.__doc__
+    return wrapper
+
+
+HOVER_SWITCH_MS = 600  # how long a dragged item rests on a tab before the tab comes forward
 _FILTERED = frozenset((QEvent.MouseMove, QEvent.Leave, QEvent.HoverMove, QEvent.Enter, QEvent.KeyPress, QEvent.KeyRelease, QEvent.Resize, QEvent.DragEnter,
-                       QEvent.DragMove, QEvent.Drop, QEvent.MouseButtonPress, QEvent.MouseButtonRelease))
+                       QEvent.DragMove, QEvent.DragLeave, QEvent.Drop, QEvent.MouseButtonPress, QEvent.MouseButtonRelease))
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, start_path: str | None = None, rooted: bool = False) -> None:
+    def __init__(self, start_path: str | None = None, private: bool = False, rooted: bool = False, theme: str | None = None) -> None:
         super().__init__()
+        self.theme = theme_module.Theme(theme or theme_module.last_theme())  # this window's own look; a new window starts with the one chosen last
+        self._arrow_css = self._band_css = self._extra_css = ""
+        from .iconpack import PackIcons
+
+        self.icon_provider = PackIcons()  # the file and folder pictures of this window, in its theme's pack
+        theme_module.ACTIVE[0] = self.theme.name
+        theme_module.ACTIVE_WINDOW[0] = self
+        self.setAttribute(Qt.WA_WindowPropagation, True)  # its menus and dialogs wear its colors
+        theme_module.apply_theme(QApplication.instance(), self.theme.name, defer_sheet=True, window=self)
+        _install_theme_switch()
+        self.private = private
+        if private:
+            from PySide6.QtCore import QTimer as _QT
+
+            _QT.singleShot(0, self._private_watch)
         self._closing = False
-        self.setWindowTitle("Rill - Cascaded File Viewer")
+        self.setWindowTitle("Rill - Cascaded File Viewer - Private" if private else "Rill - Cascaded File Viewer")
+        self._private_closed_tabs: list[str] = []  # a private window's own, gone with it
         self.resize(1000, 640)
 
         self._bookmarks_file = bookmarks_module.ensure_exists(bookmarks_module.default_path())
@@ -129,6 +221,9 @@ class MainWindow(QMainWindow):
         from PySide6.QtCore import QTimer as _QT
 
         _QT.singleShot(0, lambda: self.sidebar.set_folded(self._settings.get("place_folded", [])))
+        self.sidebar.private = private
+        if private:  # no Recent in a private window
+            self.sidebar.recent.setVisible(False)
         self.sidebar.expand_mode = self._settings.get("place_expand", "in place")
         if self._settings.get("tab_buttons_style") == "one":
             from PySide6.QtCore import QTimer as _T1
@@ -163,9 +258,17 @@ class MainWindow(QMainWindow):
         _Marks.badge_motion = theme_module.THEME_BADGE_MOTION.get(theme_module.load_theme(), "pulse") if motion == "theme" else motion
         _Marks.bookmark_place = self._settings.get("bookmark_place", "end")
         self.sidebar._fill_recent()
+        if private:
+            # A violet band across the top tells a private window apart.
+            self._band_css = (
+                "QMenuBar, QToolBar { background: #4a3a78; color: #f3eeff; border: none; }"
+                "QMenuBar::item { background: transparent; color: #f3eeff; }"
+                "QMenuBar::item:selected { background: #6a55a8; }"
+            )
+            self._set_window_sheet()
         self.sidebar.navigate_here.connect(self._open_place)
         self.sidebar.navigate_new_tab.connect(lambda p: self._open_new_tab(p, rooted=True))
-        self.sidebar.navigate_new_window.connect(lambda p: self._open_new_window(paths=[p], rooted=True))
+        self.sidebar.navigate_new_window.connect(lambda p: self._open_new_window(private=self.private, paths=[p], rooted=True))
         self.sidebar.pin_current.connect(self._pin_current)
         self.sidebar.move_out.connect(self._section_out)
         self.sidebar.badges_changed.connect(lambda: [lst.viewport().update() for v in self._each_view() for lst in v._lists()])
@@ -174,8 +277,22 @@ class MainWindow(QMainWindow):
         self.sidebar.properties.connect(lambda p: self._active_view() and self._active_view()._show_properties(p))
 
         self.tabs = QTabWidget()
+        if private:
+            # Every tab name of a private window carries its mark (an emoji, "Private", or both; before or after the name; Settings > Layout > Private mark).
+            plain_set, plain_add, plain_insert = QTabWidget.setTabText, QTabWidget.addTab, QTabWidget.insertTab
+            # Each page keeps its plain name (page._plain_name); the mark is always put on that afresh, never stripped off the shown text.
+            def _named(page, text):
+                if page is not None and isinstance(text, str):
+                    page._plain_name = text
+                return self._private_label(text) if isinstance(text, str) else text
+
+            self.tabs.setTabText = lambda i, text: plain_set(self.tabs, i, _named(self.tabs.widget(i), text))
+            self.tabs.addTab = lambda page, *a: plain_add(self.tabs, page, *a[:-1], _named(page, a[-1])) if a and isinstance(a[-1], str) else plain_add(self.tabs, page, *a)
+            self.tabs.insertTab = lambda i, page, *a: plain_insert(self.tabs, i, page, *a[:-1], _named(page, a[-1])) if a and isinstance(a[-1], str) else plain_insert(self.tabs, i, page, *a)
         self.tabs.setProperty("folder_tabs", True)  # folder names: never translated
         self.tabs.setTabsClosable(False)  # each tab has Move out and Close of its own (_tab_buttons), as a section of Place
+        if private:
+            self.setWindowTitle(self._private_label("Rill - Cascaded File Viewer", "title"))
         self.tabs.setMovable(True)
         self.tabs.tabBar().setMouseTracking(True)
         self.tabs.tabBar().installEventFilter(self)
@@ -190,7 +307,7 @@ class MainWindow(QMainWindow):
         new_tab.clicked.connect(lambda: self._open_new_tab(self._new_tab_place()))
         
         new_win.setToolTip("New window (Ctrl+N)")
-        new_win.clicked.connect(lambda: self._open_new_window())
+        new_win.clicked.connect(lambda: self._open_new_window(private=self.private))
         for b in (new_tab, new_win):
             b.setAutoRaise(True)
             b.setIconSize(QSize(16, 16))
@@ -468,7 +585,7 @@ class MainWindow(QMainWindow):
     def _style_slider(self, sl, theme=None) -> None:
         """The theme's mark for the part done and the handle, a faint groove for the rest."""
         theme = theme or self._settings.get("theme")
-        mark = theme_module.TAB_MARK.get(theme) or QApplication.palette().highlight().color().name()
+        mark = theme_module.TAB_MARK.get(theme) or self.palette().highlight().color().name()
         sl.setStyleSheet(
             "QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: rgba(128,128,128,0.35); }"
             f" QSlider::sub-page:horizontal {{ height: 4px; border-radius: 2px; background: {mark}; }}"
@@ -695,10 +812,10 @@ class MainWindow(QMainWindow):
 
         from . import icons
 
-        ink = icons.ink_for(QApplication.palette())
+        ink = icons.ink_for(self.palette())
         m = QMenu(self)
         m.addAction(icons.icon("new tab", ink), "New tab\tCtrl+T", lambda: self._open_new_tab(self._new_tab_place()))
-        m.addAction(icons.icon("new window", ink), "New window\tCtrl+N", lambda: self._open_new_window())
+        m.addAction(icons.icon("new window", ink), "New window\tCtrl+N", lambda: self._open_new_window(private=self.private))
         view = self._active_view()
         if view is not None:
             m.addAction(icons.icon("clipboard", ink), "Clipboard\tCtrl+Alt+`", view._clipboard_window)
@@ -736,7 +853,66 @@ class MainWindow(QMainWindow):
         except RuntimeError:  # the window is already gone (quitting)
             return False
 
+    def _private_watch(self) -> None:
+        """A private window closes by itself after a longest time open or a time without use (Settings: private_max_minutes, private_idle_minutes; 0: never). A minute before, the status line asks; Keep open gives 30 minutes more."""
+        import time
 
+        from PySide6.QtCore import QObject, QTimer
+
+        self._opened_at = self._used_at = time.monotonic()
+        self._private_extra = 0.0
+        self._private_warned = False
+        win = self
+
+        class _Use(QObject):
+            def eventFilter(self, obj, event):  # noqa: N802 - Qt override
+                if event.type() in (QEvent.KeyPress, QEvent.MouseButtonPress, QEvent.Wheel) and hasattr(obj, "window") and callable(obj.window) and obj.window() is win:
+                    win._used_at = time.monotonic()
+                return False
+
+        self._use_watch = _Use(self)
+        QApplication.instance().installEventFilter(self._use_watch)
+        self._private_timer = QTimer(self)
+        self._private_timer.timeout.connect(self._private_tick)
+        self._private_timer.start(15000)
+
+    def _private_tick(self) -> None:
+        import time
+
+        now = time.monotonic()
+        most = float(self._settings.get("private_max_minutes") or 0) * 60
+        idle = float(self._settings.get("private_idle_minutes") or 0) * 60
+        left = []
+        if most:
+            left.append(self._opened_at + most + self._private_extra - now)
+        if idle:
+            left.append(self._used_at + idle + self._private_extra - now)
+        if not left:
+            return
+        soon = min(left)
+        if soon <= 0:
+            self.close()  # private: no question
+        elif soon <= 60 and not self._private_warned and self._active_view() is not None:
+            self._private_warned = True
+
+            def keep(yes, _all=False):
+                if yes:
+                    self._private_extra += 30 * 60
+                    self._private_warned = False
+
+            self._active_view().status.ask("This private window closes in a minute", keep, ok="Keep open")
+
+    def _hover_switch(self, index: int) -> None:
+        """A dragged item resting on a tab brings that tab forward after a short delay (so it can be dropped there); moving off or dropping cancels."""
+        from PySide6.QtCore import QTimer
+
+        if index == getattr(self, "_hover_index", -1) and index >= 0:
+            return  # still on the same tab: the wait goes on (a drag sends moves all the time)
+        self._hover_index = index
+        self._hover_token = token = getattr(self, "_hover_token", 0) + 1
+        if index < 0 or self.tabs.widget(index) is self._plus_page or index == self.tabs.currentIndex():
+            return
+        QTimer.singleShot(HOVER_SWITCH_MS, lambda: token == self._hover_token and index < self.tabs.count() and self.tabs.setCurrentIndex(index))
 
     def _filter(self, obj, event) -> bool:
         if event.type() not in _FILTERED:  # Paint, timer and layout events are most of the traffic: they are none of this filter's business
@@ -794,18 +970,23 @@ class MainWindow(QMainWindow):
                 from .file_view import droppable
 
                 if droppable(event.mimeData()):
-                    i = bar.tabAt(event.position().toPoint())
-                    if i >= 0 and self.tabs.widget(i) is not self._plus_page and i != self.tabs.currentIndex():
-                        self.tabs.setCurrentIndex(i)
+                    self._hover_switch(bar.tabAt(event.position().toPoint()))
                     event.acceptProposedAction()
                     return True
+            if event.type() == QEvent.DragLeave:
+                self._hover_switch(-1)
             if event.type() == QEvent.Drop:
+                self._hover_switch(-1)
                 i = bar.tabAt(event.position().toPoint())
                 view = self.tabs.widget(i) if i >= 0 else None
                 if isinstance(view, FileView):
                     move = view.drop(event.mimeData(), view.current_folder_path(), event.modifiers())
                     event.setDropAction(Qt.MoveAction if move else Qt.CopyAction)
                     event.accept()
+                # edition: remote
+                elif hasattr(view, "_drop"):
+                    view._drop(event)  # a remote tab takes it as its own list does
+                # edition: end
                 return True
             if event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
                 self._drag_from = bar.tabAt(event.position().toPoint())
@@ -894,6 +1075,10 @@ class MainWindow(QMainWindow):
         if mime is None or not mime.hasUrls():
             return
         paths = [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
+        # Copied in a Rill window: whether that window was private (a paste in the other kind asks first); copied elsewhere: unknown.
+        flag = mime.data("application/x-rill-private")
+        if paths:
+            self.clipboard.private = (bytes(flag) == b"1") if flag else None
         if not paths or paths == self.clipboard.paths:
             return
         # Windows marks a cut with "Preferred DropEffect" = 2 (move).
@@ -990,11 +1175,11 @@ class MainWindow(QMainWindow):
             self._set_icon_pack(folder)
 
     def _set_icon_pack(self, folder: str | None) -> None:
-        from .iconpack import provider, resolve
+        from .iconpack import resolve
 
         self._save_setting("icon_pack", folder)
-        provider().set_pack(*resolve(folder, theme_module.load_theme()))
         for win in all_windows():
+            win.icon_provider.set_pack(*resolve(folder, win.theme.name))
             win.sidebar.reload()
             win._rebuild_all_tabs()
 
@@ -1054,7 +1239,7 @@ class MainWindow(QMainWindow):
         from . import icons
 
         theme = theme_module.load_theme()
-        ink = getattr(self, "_toolbar_ink", None) or icons.ink_for(QApplication.palette())
+        ink = getattr(self, "_toolbar_ink", None) or icons.ink_for(self.palette())
         accent = None if theme in theme_module.TOOLBAR_INK else icons.ACCENTS.get(theme)
         step = self._snap_step
         self._snap_button.setIcon(icons.icon(f"snap {step}", ink, accent, look=icons.LOOKS.get(theme, "plain")))
@@ -1066,7 +1251,64 @@ class MainWindow(QMainWindow):
         if act is not None:
             act.toggle()
 
+    def _private_skin(self) -> None:
+        """A private window wears its theme inside out: the picture behind it inverted (Panda: white spots on black fur), so it is told apart at a glance; the lists keep the theme's colours."""
+        from PySide6.QtGui import QBrush, QPalette
 
+        pal = QPalette(self.palette())
+        br = pal.brush(QPalette.Window)
+        if not br.texture().isNull():
+            img = br.texture().toImage()
+            img.invertPixels()
+            from PySide6.QtGui import QPixmap
+
+            nb = QBrush(QPixmap.fromImage(img))
+            c = br.color()
+            nb.setColor(QColor(255 - c.red(), 255 - c.green(), 255 - c.blue()))
+            pal.setBrush(QPalette.Window, nb)
+        else:
+            c = pal.color(QPalette.Window)
+            pal.setColor(QPalette.Window, QColor(255 - c.red(), 255 - c.green(), 255 - c.blue()))
+        # A picture behind the lists themselves (Peacock's feathers) changes colour too, but keeps its lightness so the names still read: red and blue swapped (teal turns bronze).
+        base = pal.brush(QPalette.Base)
+        if not base.texture().isNull():
+            from PySide6.QtGui import QPixmap
+
+            swapped = QBrush(QPixmap.fromImage(base.texture().toImage().rgbSwapped()))
+            c = base.color()
+            swapped.setColor(QColor(c.blue(), c.green(), c.red()))
+            pal.setBrush(QPalette.Base, swapped)
+        # Text straight on the window (headings) turns over with it.
+        t = pal.color(QPalette.WindowText)
+        pal.setColor(QPalette.WindowText, QColor(255 - t.red(), 255 - t.green(), 255 - t.blue()))
+        self.setPalette(pal)
+        # The tab widget has a style sheet of its own, and that stops a palette passing down: Set it there and on every view (the main panel kept the public window's picture otherwise).
+        self._private_pal = pal
+        self.tabs.setPalette(pal)
+        for view in self._each_view():
+            self._paint_private(view)
+        # Place too: Its headings take the private window's (dark) text, so the private picture must be behind them, not the public one.
+        dock = getattr(self, "_dock", None)
+        if dock is not None:
+            self._paint_private(dock)
+        # Each heading on the private window's own violet band (as its toolbar), light on dark, whatever the theme's picture turned into.
+        self.sidebar.heading_css = "QLabel#placeHeading { background: rgba(52, 36, 96, 0.9); color: #f3eeff; border-radius: 4px; padding: 1px 14px 1px 2px; }"
+        for sec in self.sidebar.findChildren(QWidget):
+            if sec.objectName() == "placeHeading":
+                sec.setStyleSheet(self.sidebar.heading_css)
+
+    def _paint_private(self, view) -> None:
+        """With an application style sheet a palette is not passed down to the view's parts, so the private window's picture did not reach the cascade's area."""
+        from PySide6.QtWidgets import QWidget
+
+        pal = getattr(self, "_private_pal", None)
+        if pal is None:
+            return
+        view.setPalette(pal)
+        # Those parts are made see-through instead (a palette set on them is undone as the style sheet styles them): the window's own, private picture shows behind the cascade.
+        for w in view.findChildren(QWidget):
+            if w.autoFillBackground():
+                w.setAutoFillBackground(False)
 
     def _clip_to_toolbar(self) -> None:
         """Clipboard on the toolbar: a separator after Search, then it."""
@@ -1086,6 +1328,11 @@ class MainWindow(QMainWindow):
             tb.addWidget(clip)
         clip.setIconSize(tb.iconSize())
         self._tint_toolbar()
+        # edition: remote
+        from .remote import window as remote_window
+
+        remote_window.sync_button(self)
+        # edition: end
 
     def _apply_hiding(self) -> None:
         self.model.set_hiding(self._settings.get("hide_names") or [], theme_module.load_show_hidden(self._theme_file))
@@ -1238,6 +1485,7 @@ class MainWindow(QMainWindow):
             self._apply_arrows()
             self._rebuild_all_tabs()
 
+    @_own_theme
     def _apply_app_look(self) -> None:
         """Font and text color for the whole application, from settings."""
         from PySide6.QtGui import QColor, QFont, QPalette
@@ -1274,10 +1522,10 @@ class MainWindow(QMainWindow):
         for win in all_windows():
             QTimer.singleShot(0, win.sidebar.fit_sections)
         if self._settings.get("foreground"):
-            pal = app.palette()
+            pal = QPalette(self.palette())
             for role in (QPalette.WindowText, QPalette.Text, QPalette.ButtonText):
                 pal.setColor(role, QColor(self._settings["foreground"]))
-            app.setPalette(pal)
+            self.setPalette(pal)
 
     def _choose_color(self, key: str, title: str) -> None:
         from PySide6.QtWidgets import QColorDialog
@@ -1288,8 +1536,8 @@ class MainWindow(QMainWindow):
             self._apply_app_look()
             self._rebuild_all_tabs()
 
-    def _open_new_window(self, paths: list[str] | None = None, rooted: bool = False) -> MainWindow:
-        window = MainWindow(paths[0] if paths else None, rooted=rooted)
+    def _open_new_window(self, private: bool = False, paths: list[str] | None = None, rooted: bool = False) -> MainWindow:
+        window = MainWindow(paths[0] if paths else None, private=private, rooted=rooted)
         for extra in (paths or [])[1:]:
             window._open_new_tab(extra, rooted=rooted)
         _open_windows.append(window)
@@ -1301,6 +1549,7 @@ class MainWindow(QMainWindow):
         m = self.menuBar().addMenu("&File")
         for label, keys, fn in (
             ("New window", "Ctrl+N", self._open_new_window),
+            ("New private window", "Ctrl+Shift+P", lambda: self._open_new_window(private=True)),
             ("Same window", "Ctrl+Alt+N", self._side_by_side),
             ("New tab", "Ctrl+T", lambda: self._open_new_tab(self._new_tab_place())),
             # edition: remote
@@ -1343,7 +1592,7 @@ class MainWindow(QMainWindow):
     def _side_by_side(self) -> None:
         """Same window: A second window with the same tabs, each starting its cascade where the first one's does (a place opened as the first column stays so), both snapping to a half: this one to the right, as Snap goes first, the new one to the left (the other way round for right to left)."""
         sources = list(self._each_view(False))
-        win = self._open_new_window(paths=[v.current_folder_path() for v in sources])
+        win = self._open_new_window(private=self.private, paths=[v.current_folder_path() for v in sources])
         for src, view in zip(sources, win._each_view(False)):
             root = getattr(src, "_place_root", None)
             if root:
@@ -1355,10 +1604,17 @@ class MainWindow(QMainWindow):
         win._snap("right" if rtl else "left")
 
     def _reopen_tab(self) -> None:
+        # A private window keeps nothing, so nothing comes back in it.
+        if self.private:
+            self.say_here("A private window does not reopen closed tabs")
+            return
         if _closed_tabs:
             self._open_new_tab(_closed_tabs.pop())
 
     def _reopen_window(self) -> None:
+        if self.private:
+            self.say_here("A private window does not reopen closed windows")
+            return
         if _closed_windows:
             self._open_new_window(paths=_closed_windows.pop())
 
@@ -1369,7 +1625,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:
         # A normal window of several tabs asks first (in the status line or a dialog, as Ask in says).
-        if (self._settings.get("confirm_close") and self._n_tabs() > 1 and not _resetting
+        if (self._settings.get("confirm_close") and self._n_tabs() > 1 and not _resetting and not self.private
                 and not getattr(self, "_close_confirmed", False)):
             event.ignore()
             n = self._n_tabs()
@@ -1404,7 +1660,7 @@ class MainWindow(QMainWindow):
             return
         # A window closed while copies or moves run: it hides, its copies go on, each running status line in a window of its own; the window closes for good once they end and those windows are closed.
         busy = [v for v in self._each_view() if isinstance(v, FileView) and v.busy()]
-        if busy and not getattr(self, "_close_when_apart_done", False):
+        if busy and not self.private and not getattr(self, "_close_when_apart_done", False):
             event.ignore()
             self._close_when_apart_done = True
             for v in busy:
@@ -1417,7 +1673,7 @@ class MainWindow(QMainWindow):
             return
         self._closing = True
         # The last window to close leaves its tabs for the next start (as a web browser does; Settings > Behavior > At start).
-        if not [w for w in _open_windows if w is not self]:
+        if not self.private and not [w for w in _open_windows if w is not self and not w.private]:
             views = list(self._each_view(False))
             active = self.tabs.currentWidget()
             self._save_setting("session", {"tabs": [v.current_folder_path() for v in views],
@@ -1444,7 +1700,7 @@ class MainWindow(QMainWindow):
         if getattr(self, "_glints", None) is not None:
             self._glints.setVisible(False)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        if True:
+        if not self.private:
             _closed_windows.append([v.current_folder_path() for v in self._each_view(False)])
             # Kept across runs too (the last ten), so Reopening closed window works after a restart, as in a web browser.
             theme_module.save_settings({"closed_windows": _closed_windows[-10:]}, self._theme_file)
@@ -1459,7 +1715,8 @@ class MainWindow(QMainWindow):
             # The bar's empty end: a new tab or window, or one closed before.
             m = QMenu(self)
             m.addAction("New tab\tCtrl+T", lambda: self._open_new_tab(self._new_tab_place()))
-            m.addAction("New window\tCtrl+N", lambda: self._open_new_window())
+            m.addAction("New window\tCtrl+N", lambda: self._open_new_window(private=self.private))
+            m.addAction("New private window\tCtrl+Shift+P", lambda: self._open_new_window(private=True))
             m.addSeparator()
             m.addAction("Reopening closed tab\tCtrl+Shift+T", self._reopen_tab)
             m.exec(self.tabs.tabBar().mapToGlobal(pos))
@@ -1496,13 +1753,45 @@ class MainWindow(QMainWindow):
         m.addAction("Reopening closed tab\tCtrl+Shift+T", self._reopen_tab)
         m.exec(self.tabs.tabBar().mapToGlobal(pos))
 
+    def _private_mark(self, where: str = "tab") -> str:
+        """This window's private mark for its tabs or its title, as Settings and the theme say ("" in a public window)."""
+        if not self.private:
+            return ""
+        mark = self._settings.get("private_mark")
+        if mark is None:
+            mark = theme_module.THEME_PRIVATE_MARK.get(theme_module.load_theme(), "🥷")
+        from .i18n import t
 
+        style = self._settings.get("private_style")
+        if style is None:
+            table = theme_module.THEME_PRIVATE_TITLE if where == "title" else theme_module.THEME_PRIVATE_TAB
+            style = table.get(theme_module.load_theme(), "icon")
+        words = t("(Private)") if style in ("text", "both") else ""
+        icon = mark if style in ("icon", "both") else ""
+        return " ".join(x for x in (words, icon) if x)
+
+    def _private_label(self, text: str, where: str = "tab") -> str:
+        """A tab name with the private mark before or after it; the name itself always stays (an old mark is taken off first, so a renamed tab never carries two)."""
+        mark = self._private_mark(where)
+        if not mark or not text:
+            return text  # a tab without a name gets no mark
+        if where == "title":
+            return f"{text} {mark}"  # the title: always after "Rill ..."
+        return f"{text} {mark}" if self._settings.get("private_mark_place", "after") == "after" else f"{mark} {text}"
 
     def _each_window(self, name: str) -> None:
         """A method of every open window, run once each (a setting that every window shows)."""
         for w in _open_windows:
             getattr(w, name)()
 
+    def _apply_private_mark(self) -> None:
+        """Every tab and the title again, after the mark's setting or the theme changed."""
+        if not self.private:
+            return
+        for i in range(self._n_tabs()):
+            page = self.tabs.widget(i)
+            self.tabs.setTabText(i, getattr(page, "_plain_name", self.tabs.tabText(i)))
+        self.setWindowTitle(self._private_label("Rill - Cascaded File Viewer", "title"))
 
     def _move_tab(self, i: int, to: int) -> None:
         """The tab at `i` moved to place `to` among the tabs (the + tab stays last)."""
@@ -1534,7 +1823,7 @@ class MainWindow(QMainWindow):
         path = view.current_folder_path()
         self._close_tab(i, remember=False)
         root = getattr(view, "_place_root", None)
-        win = self._open_new_window(paths=[path] if not root else [])
+        win = self._open_new_window(private=self.private, paths=[path] if not root else [])
         if root:  # the tab keeps its first column in the new window
             first = win.tabs.widget(0)
             first._place_root = root
@@ -1550,6 +1839,13 @@ class MainWindow(QMainWindow):
             target = target.parentWidget()
         if target is None or target is self:
             return False
+        if target.private != self.private:
+            # Between a private and a public window: Allowed, after a question.
+            from PySide6.QtWidgets import QMessageBox
+
+            into = "a private window" if target.private else "a public window"
+            if QMessageBox.question(self, "Move tab", f"Moving this tab into {into}") != QMessageBox.Yes:
+                return False
         view = self.tabs.widget(i)
         target._open_new_tab(view.current_folder_path(), root=getattr(view, "_place_root", None))
         target.raise_()
@@ -1775,11 +2071,12 @@ class MainWindow(QMainWindow):
                 b.setProperty("hover_wired", True)
                 b.installEventFilter(self)
 
+    @_own_theme
     def _tint_toolbar(self) -> None:
         """Every icon of the window from one set (rill/icons.py), in the theme's ink; or the system's own icons (Settings > Options > Icon style)."""
         from . import icons
 
-        pal = QApplication.palette()
+        pal = self.palette()
         ink = icons.ink_for(pal)
         theme = theme_module.load_theme()
         look = icons.LOOKS.get(theme, "plain")
@@ -1788,6 +2085,9 @@ class MainWindow(QMainWindow):
             ink = QColor(236, 246, 240)
         if theme in theme_module.TOOLBAR_INK:
             ink = QColor(theme_module.TOOLBAR_INK[theme])
+        if self.private:
+            ink = QColor("#f3eeff")  # light on the private window's violet band
+            self._private_skin()
         # One ink for every toolbar icon (no accent colour on some only).
         accent = None if theme in theme_module.TOOLBAR_INK else accent
         self._toolbar_ink = ink
@@ -1856,7 +2156,7 @@ class MainWindow(QMainWindow):
             status.set_icons(lambda n: icons.icon(n, ink, accent, look=look))
         for view in self._each_view():
             view.address_bar.set_icons(lambda n: icons.icon(n, ink, accent, look=look))
-            view.address_bar.set_look(theme)
+            view.address_bar.set_look(theme, self.theme.palette)
         # The same arrow in the Place trees, and in menus.
         arrow = QColor(self._settings.get("chevron_color") or ink.name())
         right, down = icons.png("arrow right", arrow, 12), icons.png("arrow down", arrow, 12)
@@ -1885,12 +2185,7 @@ class MainWindow(QMainWindow):
         self._close_css = (f"QTabBar::close-button {{ image: url({icons.png('tab close', ink, 18)}); subcontrol-position: right;"
                            " width: 18px; height: 18px; }"
                            f"QTabBar::close-button:hover {{ image: url({icons.png('tab close hover', mark, 18)}); }}")
-        app = QApplication.instance()
-        pending = app.property("rill_theme_sheet")  # a new theme's sheet held back to be set with the arrows
-        base = pending if pending is not None else app.styleSheet().split("/*arrows*/")[0]
-        app.setProperty("rill_theme_sheet", None)
-        if base + "/*arrows*/" + self._arrow_css != app.styleSheet():
-            app.setStyleSheet(base + "/*arrows*/" + self._arrow_css)
+        self._set_window_sheet()
         self._tab_style = ""
         self._fit_tabs()
 
@@ -1949,20 +2244,18 @@ class MainWindow(QMainWindow):
         theme_menu = view_menu.addMenu("Theme")
         group = QActionGroup(self)
         current = theme_module.load_theme()
-        # No separate (System) entry: Basic Light or Basic Dark, whichever the computer uses, says so, and choosing it follows the computer from then on.
-        system = "Basic Dark" if QApplication.instance().styleHints().colorScheme() == Qt.ColorScheme.Dark else "Basic Light"
         from . import i18n
 
-        for name in i18n.by_name([n for n in theme_module.THEMES if n != "(System)"]):
-            label = f"{name} (System)" if name == system else name
-            value = "(System)" if name == system else name
+        for name in i18n.by_name(list(theme_module.THEMES)):
+            label = name
+            value = name
             # Each theme with its variants: Theme > Panda > Regular.
             sub = theme_menu.addMenu(label)
             own = theme_module.THEME_VARIANT.get(name, "Regular")
             for v in ("Compact", "Regular", "Spacious"):
                 a = sub.addAction(v + (" (Recommended)" if v == own else ""))
                 a.setCheckable(True)
-                is_now = (value == current or (current == name and name != system)) and                     (self._settings.get("variant") or own) == v
+                is_now = value == current and                     (self._settings.get("variant") or own) == v
                 a.setChecked(is_now)
                 a.triggered.connect(lambda checked, n=value, vv=v, o=own: (self._set_theme(n),
                                                                             self._set_variant(None if vv == o else vv)))
@@ -2054,7 +2347,7 @@ class MainWindow(QMainWindow):
         self._section_actions = {}
         for sec in self.sidebar.sections():
             shown = self._settings.get("show_" + sec.name.lower().replace(" ", "_"), True)
-            sec.setVisible(shown)
+            sec.setVisible(shown and not (self.private and sec is self.sidebar.recent))
         self._place_menu = panes_menu.addMenu(self._pane_name())
         self._place_menu.aboutToShow.connect(self._fill_place_menu)
         self._place_menu.aboutToHide.connect(lambda: setattr(self, "_place_menu_at", self._place_menu.pos()))
@@ -2064,7 +2357,7 @@ class MainWindow(QMainWindow):
         shown.setToolTip("Brings back a status line closed with its own close button")
         status_menu.addSeparator()
         group = QActionGroup(status_menu)
-        for label, value in (("In the window", "attached"), ("Own window", "window"), ("Own window without title bar", "headless")):
+        for label, value in (("In window", "attached"), ("Own window", "window"), ("Own window without title bar", "headless")):
             act = status_menu.addAction(label, lambda v=value: self._place_status_window(v))
             act.setCheckable(True)
             act.setChecked(self._settings.get("status_window", "attached") == value)
@@ -2184,6 +2477,31 @@ class MainWindow(QMainWindow):
         if self._settings.get("opacity"):
             self.setWindowOpacity(int(self._settings["opacity"]) / 100)
 
+    def _set_window_sheet(self) -> None:
+        """The window's style sheet: its theme's, then the arrows and the parts of its own (a band for a window of its own kind), in that order."""
+        sheet = self.theme.sheet + "/*arrows*/" + self._arrow_css + self._band_css + self._extra_css
+        if sheet != self.styleSheet():
+            self.setStyleSheet(sheet)
+        if self.theme.palette is not None:
+            self.setPalette(self.theme.palette)  # after the sheet: a new sheet puts back the palette the window had before it
+
+    def _theme_globals(self) -> None:
+        """The program-wide values that depend on the theme, set for this window's: the bookmark mark, the chevron and its motion, the badge motion, the progress and the trail."""
+        from . import icons, progress
+        from .file_view import _DirectoryArrowDelegate, _Marks, set_arrow_motion
+
+        name = self.theme.name
+        theme_module._CURRENT[0] = name
+        icons.THEME_KEY = name.replace(" ", "-")
+        icons.BOOKMARK_MARK = icons.THEME_BOOKMARK.get(name, "ribbon")
+        icons.ARROW_SHAPE = self._settings.get("arrow_shape") or theme_module.THEME_CHEVRON.get(name, "triangle")
+        set_arrow_motion(self._settings.get("chevron_motion") or theme_module.THEME_MOTION.get(name, "still"))
+        motion = self._settings.get("badge_motion", "theme")
+        _Marks.badge_motion = theme_module.THEME_BADGE_MOTION.get(name, "pulse") if motion == "theme" else motion
+        progress.THEME = name
+        _DirectoryArrowDelegate.trail = self._settings.get("trail") or theme_module.THEME_TRAIL.get(name, "soft")
+
+    @_own_theme
     def _apply_arrows(self) -> None:
         from . import icons
         from .file_view import _DirectoryArrowDelegate, set_arrow_motion
@@ -2279,6 +2597,18 @@ class MainWindow(QMainWindow):
             ("Spacing", "density", (("Compact (most at once)", "compact"), ("Comfortable", "comfortable"), ("Spacious", "spacious")),
              lambda v: (self._rebuild_all_tabs(), self._apply_density())),
         ))
+        marks = (("Theme's", None),) + tuple((m, m) for m in theme_module.PRIVATE_MARKS) + (("(None)", ""),)
+        group("Private window", (
+            ("Private icon", "private_mark", marks, lambda v: self._each_window("_apply_private_mark")),
+            ("Closes after (open)", "private_max_minutes", (("Never", 0), ("30 minutes", 30), ("1 hour", 60), ("2 hours", 120)), lambda v: None),
+            ("Closes after (unused)", "private_idle_minutes", (("Never", 0), ("5 minutes", 5), ("15 minutes", 15), ("30 minutes", 30)), lambda v: None),
+            ("Mark placed", "private_mark_place", (("Before name", "before"), ("After name", "after")), lambda v: self._each_window("_apply_private_mark")),
+            ("Dates of a copy", "private_dates", (("Theme's", None), ("Unspecified (1 January 1980)", "unspecified"), ("Fixed", "fixed"), ("Random in range", "random"), ("Time of copy", "copy"), ("Keep original time", "keep")), lambda v: None),
+            ("Fixed date", "private_date_fixed", (("1 January 1980", "1980-01-01 00:00"), ("15 June 1985", "1985-06-15 12:00"), ("1 January 1990", "1990-01-01 00:00"), ("1 January 2000", "2000-01-01 00:00")), lambda v: None),
+            ("Random range", "private_date_range", (("1980s", "1980s"), ("1990s", "1990s"), ("2000s", "2000s"), ("Past year", "year")), lambda v: None),
+            ("Private shown as", "private_style", (("Theme's", None), ("Icon: 🤐", "icon"), ("Text: (Private)", "text"), ("Text and icon: (Private) 🤐", "both")),
+             lambda v: self._each_window("_apply_private_mark")),
+        ))
         # edition: remote
         from .remote import marks as remote_marks
 
@@ -2286,10 +2616,15 @@ class MainWindow(QMainWindow):
             ("Remote icon", "remote_mark", (("Usual", None),) + tuple((m, m) for m in remote_marks.MARKS) + (("(None)", ""),),
              lambda v: self._each_window("_apply_remote_mark")),
             ("Opens in", "remote_open_in", (("Tab", "tab"), ("Window", "window")), lambda v: None),
-            ("Mark placed", "remote_mark_place", (("Before the name", "before"), ("After the name", "after")),
+            ("Mark placed", "remote_mark_place", (("Before name", "before"), ("After name", "after")),
              lambda v: self._each_window("_apply_remote_mark")),
             ("Remote shown as", "remote_style", (("Usual", None), ("Icon: 🌐", "icon"), ("Text: (Remote)", "text"), ("Text and icon: (Remote) 🌐", "both")),
              lambda v: self._each_window("_apply_remote_mark")),
+            ("Server number behind the list", "number_background", (("Theme's", None), ("On", "on"), ("Off", "off")), lambda v: self._each_window("_apply_remote_mark")),
+            ("Server number on the clipboard", "number_on_clip", (("On", "on"), ("Off", "off")), lambda v: self._each_window("_apply_remote_mark")),
+            ("Server number placed", "number_place", (("Above arrow", "above"), ("Beside clipboard", "beside")), lambda v: self._each_window("_apply_remote_mark")),
+            ("Local place shows", "local_number", (("Theme's", None), ("Nothing", "none"), ("0", "zero")), lambda v: self._each_window("_apply_remote_mark")),
+            ("Server number size", "number_size", (("Small", "small"), ("Medium", "medium"), ("Large", "large")), lambda v: self._each_window("_apply_remote_mark")),
         ))
         # edition: end
         group("Columns", (
@@ -2332,7 +2667,7 @@ class MainWindow(QMainWindow):
     def _choose_progress_colors(self) -> None:
         from PySide6.QtWidgets import QColorDialog
 
-        a = QColorDialog.getColor(QColor(self._settings.get("progress_color_a") or QApplication.palette().highlight().color().lighter(150)), self, "Progress: Start color")
+        a = QColorDialog.getColor(QColor(self._settings.get("progress_color_a") or self.palette().highlight().color().lighter(150)), self, "Progress: Start color")
         if not a.isValid():
             return
         b = QColorDialog.getColor(QColor(self._settings.get("progress_color_b") or a.name()), self, "Progress: End color (the same for a plain fill)")
@@ -2364,6 +2699,7 @@ class MainWindow(QMainWindow):
         for sec in self.sidebar.sections():
             sec.list.setIndentation(10 + pad * 2)
 
+    @_own_theme
     def _apply_progress(self) -> None:
         from . import progress
 
@@ -2558,6 +2894,7 @@ class MainWindow(QMainWindow):
             for view in self._each_view():
                 view.columns.setLayoutDirection(Qt.RightToLeft if direction == "rtl" else Qt.LeftToRight)
 
+    @_own_theme
     def _rebuild_all_tabs(self) -> None:
         __import__("rill.file_view", fromlist=["x"])._DirectoryArrowDelegate.sizes_changed()  # rows measured again for the new look
         paths = [view.current_folder_path() for view in self._each_view(False)]
@@ -2602,6 +2939,7 @@ class MainWindow(QMainWindow):
             action.setText(f"{value} (Recommended)" if value == own else value)
             action.setChecked(value == used)
 
+    @_own_theme
     def _apply_trail(self) -> None:
         from .file_view import _DirectoryArrowDelegate
 
@@ -2629,13 +2967,13 @@ class MainWindow(QMainWindow):
     def _set_theme_now(self, name: str) -> None:
         __import__("rill.file_view", fromlist=["x"])._DirectoryArrowDelegate.sizes_changed()  # rows measured again for the new look
         app = QApplication.instance()
-        theme_module.apply_theme(app, name, defer_sheet=True)  # its sheet set once, with the arrows, by _tint_toolbar below
-        changed = name != theme_module.load_theme()
-        theme_module.save_theme(name)
-        if self._settings.get("badge_motion", "theme") == "theme":  # the badge moves as the new theme's own
-            from .file_view import _Marks
-
-            _Marks.badge_motion = theme_module.THEME_BADGE_MOTION.get(name, "pulse")
+        before = self.theme.name
+        theme_module.ACTIVE_WINDOW[0] = self
+        theme_module.ACTIVE[0] = name
+        theme_module.apply_theme(app, name, defer_sheet=True, window=self)  # this window alone; its sheet is set once, with the arrows, below
+        changed = name != before
+        theme_module.save_theme(name)  # the last chosen, for a new window
+        self._theme_globals()
         if changed and not self._settings.get("variant"):
             self._set_variant(None, name)
         self._apply_trail()
@@ -2646,24 +2984,24 @@ class MainWindow(QMainWindow):
             before = (provider().pack(), getattr(provider(), "_tint", None))
             provider().set_pack(*resolve(None, name))
             if (provider().pack(), getattr(provider(), "_tint", None)) != before:
-                for win in all_windows():
+                for win in [self]:
                     win.sidebar.reload()
                     win._rebuild_all_tabs()
         for win in all_windows():
             win._label_variants()
         self._apply_app_look()
-        for win in all_windows():
+        for win in [self]:
             win._apply_arrows()  # the theme's own chevron, unless one is chosen
             win._tint_toolbar()
             win._set_glass(name == "Glass")
             win._set_glints(name in ("Glass", "Iceberg", "Ruby"))
+            win._apply_remote_mark()  # edition: remote
             win._set_wave(name == "Peacock")
         # Widgets that already exist keep the old colors unless told again;
         # repaint every one of them in every open window.
-        from PySide6.QtGui import QPalette
-
-        for w in QApplication.allWidgets():
-            w.setPalette(QPalette())  # Back to following the application's colors
+        
+        for w in self.findChildren(QWidget):
+            w.setPalette(QPalette())  # Back to following the window's colors
             # A widget's own style sheet keeps the colours it was given (the tabs kept the last theme's text): set it again to take the new. Only a sheet that names the palette changes with it (re-setting all of them cost seconds on every theme change).
             sheet = w.styleSheet()
             if sheet and "palette(" in sheet:
@@ -2671,7 +3009,7 @@ class MainWindow(QMainWindow):
                 w.setStyleSheet(sheet)
             w.update()
         # Columns are made afresh, so every one takes the new colors; the tab bar's own sheet (its divider is the theme's) is made again, and the whole window drawn anew.
-        for win in all_windows():
+        for win in [self]:
             win._rebuild_all_tabs()
             win._tab_style = ""
             win._fit_tabs()
@@ -2693,6 +3031,30 @@ class MainWindow(QMainWindow):
 
             QTimer.singleShot(80, _redraw)
             QTimer.singleShot(400, _redraw)
+        self._reset_child_palettes()
+        QTimer.singleShot(0, self._reset_child_palettes)
+
+    def _reset_child_palettes(self) -> None:
+        """Every part follows the window's palette again (a style sheet that was set puts back the palette a part had before it, and that was the old theme's)."""
+        try:
+            pal = self.theme.palette
+            for w in self.findChildren(QWidget):
+                # A style sheet stops the window's palette passing down: every part is given the palette itself.
+                w.setPalette(pal)
+            self.setPalette(pal)
+            for w in self.findChildren(QWidget):
+                sheet = w.styleSheet()
+                if "palette(" in sheet:  # its colors are read from the palette when the sheet is set: again, now the palette is the window's
+                    w.setStyleSheet("")
+                    w.setPalette(pal)
+                    w.setStyleSheet(sheet)
+                if w.metaObject().className() == "QScrollBar":
+                    w.style().unpolish(w)
+                    w.style().polish(w)
+                w.update()
+            self._tint_toolbar()
+        except RuntimeError:
+            pass  # the window closed meanwhile
 
     def _corner_radius(self) -> int:
         """How round corners are (pixels): Settings: corner_radius, else the theme's own, else from the older corners setting."""
@@ -2708,7 +3070,7 @@ class MainWindow(QMainWindow):
     THEME_FILE_KEYS = ("theme", "variant", "font", "font_size", "background", "foreground", "chevron_color", "chevron_open_color",
                        "chevron_by_depth", "chevron_motion", "arrow_shape", "trail", "tab_divider", "hover_effect", "icon_style",
                        "icon_pack", "corner_radius", "background_strength", "background_effects", "badge_motion", "clipboard_effect",
-                       "progress_style", "progress_fill", "progress_effect", "progress_number", "sound_for")
+                       "progress_style", "progress_fill", "progress_effect", "progress_number", "sound_for", "number_background", "number_on_clip", "number_place", "local_number", "number_size")
 
     def _save_theme_file(self) -> None:
         """Settings > Theme file > Save: The theme with one's own changes to it, in one YAML file to keep or share."""
@@ -2835,7 +3197,7 @@ class MainWindow(QMainWindow):
         row = QHBoxLayout(holder)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
-        ink = getattr(self, "_toolbar_ink", None) or icons.ink_for(QApplication.palette())
+        ink = getattr(self, "_toolbar_ink", None) or icons.ink_for(self.palette())
         for name, tip, act in (("detach", "Move out (a window of its own)", lambda: self._detach(self.tabs.indexOf(page))),
                                ("close", "Close tab", lambda: self._close_tab(self.tabs.indexOf(page)))):
             b = QToolButton()
@@ -2961,11 +3323,12 @@ class MainWindow(QMainWindow):
         self.setup_status(view.status)
         from . import icons as _icons
 
-        _ink = _icons.ink_for(QApplication.palette())
+        _ink = _icons.ink_for(self.palette())
         _theme = theme_module.load_theme()
         _look, _accent = _icons.LOOKS.get(_theme, "plain"), _icons.ACCENTS.get(_theme)
         view.address_bar.set_icons(lambda n: _icons.icon(n, _ink, _accent, look=_look))
-        view.address_bar.set_look(_theme)
+        view.address_bar.set_look(_theme, self.theme.palette)
+        self._paint_private(view)
         view.address_bar.overflow = self._settings.get("address_overflow", "scroll")
         view.path_changed.connect(lambda p, v=view: self._on_tab_path_changed(v, p))
         view.history_changed.connect(lambda v=view: self._remember_recent(v))
@@ -2974,7 +3337,29 @@ class MainWindow(QMainWindow):
         view.bookmark_requested.connect(self.sidebar.add_bookmark)
         view.unbookmark_requested.connect(lambda p: self.sidebar.remove_bookmark(QDir.toNativeSeparators(p)))
         view.open_new_tab_requested.connect(lambda p: self._open_new_tab(p, rooted=True))
+        self._wear_theme(view)
         return view
+
+    def _wear_theme(self, part) -> None:
+        """A part made now wears the window's palette, and a sheet of its own that reads colors from the palette is set again after it."""
+        pal = self.theme.palette
+        if pal is None:
+            return
+        for w in [part] + part.findChildren(QWidget):
+            w.setPalette(pal)
+        bar = getattr(part, "address_bar", None)
+        if bar is not None:
+            bar.set_look(self.theme.name, pal)
+        for w in [part] + part.findChildren(QWidget):
+            sheet = w.styleSheet()
+            if "palette(" in sheet:
+                w.setProperty("rill_reapply", True)
+                try:
+                    w.setStyleSheet("")
+                    w.setPalette(pal)
+                    w.setStyleSheet(sheet)
+                finally:
+                    w.setProperty("rill_reapply", False)
 
     def setup_status(self, status) -> None:
         """A status line as the window wants it (mode, the shared clipboard button, the theme's icons and backing, buttons, hidden or not): for the line of every tab."""
@@ -2985,11 +3370,12 @@ class MainWindow(QMainWindow):
         status.detach_btn.hide()
         status.clip_btn = self._clip_button  # copies shimmer there, menus open there
         # The theme's icons from the start (Peacock: the nest for the clipboard).
-        _ink = _icons.ink_for(QApplication.palette())
+        _ink = _icons.ink_for(self.palette())
         _theme = theme_module.load_theme()
         _look, _accent = _icons.LOOKS.get(_theme, "plain"), _icons.ACCENTS.get(_theme)
         status.set_icons(lambda n: _icons.icon(n, _ink, _accent, look=_look))
         status.setStyleSheet(theme_module.backing_css(_theme))
+        status.private = getattr(self, "private", False)
         if not self._settings.get("show_status_line", True):
             status.hide_line()
         status.button_style = self._settings.get("button_style", "icon")
@@ -3032,9 +3418,9 @@ class MainWindow(QMainWindow):
             return
         view = self.tabs.widget(index)
         if remember and isinstance(view, FileView):
-            _closed_tabs.append(view.current_folder_path())
+            (self._private_closed_tabs if self.private else _closed_tabs).append(view.current_folder_path())
         # A tab closed while it copies or moves: the tab goes, its copies go on in a window of their own (the view kept, hidden, until they end and that window is closed).
-        keep_going = isinstance(view, FileView) and view.busy()
+        keep_going = isinstance(view, FileView) and not self.private and view.busy()
         if isinstance(view, FileView) and not keep_going:
             view.stop_work()
         # edition: remote
@@ -3352,6 +3738,10 @@ def main(argv: list[str] | None = None) -> None:
             pass
 
     argv = sys.argv if argv is None else [sys.argv[0], *argv]
+    if "--elevated" in argv[1:]:  # the helper that runs one operation with rights (rill/elevate.py): no window
+        from . import elevate
+
+        sys.exit(elevate.main(argv[argv.index("--elevated") + 1:]))
     if "--version" in argv[1:]:
         from . import __version__
 

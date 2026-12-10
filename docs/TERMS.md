@@ -5,6 +5,7 @@ The names used in the interface, the code and the documentation.
 | Term | What it is |
 |---|---|
 | Window | One top-level window |
+| Private window | A window that keeps no Recent and has a violet band |
 | Menu bar | File, Edit, View, Settings, Help (Ctrl+M hides it; ☰ on the toolbar then holds the menus) |
 | Toolbar | The row of icons under the menu bar |
 | Tab bar, tab | One tab per folder being browsed; the last tab holds New tab and New window |
@@ -18,7 +19,7 @@ The names used in the interface, the code and the documentation.
 | Place | The pane of places; its sections are Library, Bookmark, Recent, Disk Drive and Window |
 | Section | One part of Place, with a heading; it can be moved out into a pane of its own or closed |
 | Bookmark group | Bookmarks gathered under one name, with a shape, a fill (solid, gradient, rainbow) or a picture |
-| Theme | Colours and drawing (System, Light, Dark, Retro, Neon, Glass, Marble, Iceberg, Peacock) |
+| Theme | Colours and drawing (System, Light, Dark, Retro, Neon, Glass, Marble, Iceberg, Peacock, Temple) |
 | Variant | Spacing, letters and column width of a theme: Compact, Regular, Spacious |
 | Look | One-by-one changes on top of a theme: font, colours, chevron color, transparency |
 | Dialog | A window that asks before anything happens; its command ends in "..." |

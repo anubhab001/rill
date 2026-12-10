@@ -41,6 +41,7 @@ BEHAVIOR = {
     "on_clash": "ask",
     "confirm_delete": False,
     "confirm_permanent": True,
+    "admin_rights": "ask",
     "confirm_close": True,
     "rename_keeps_extension": True,
     "place_expand": "in place",
@@ -278,6 +279,7 @@ class BehaviorDialog(_Dialog):
         ask = QGroupBox("Question and confirmation")
         f2 = QFormLayout(ask)
         f2.addRow("Asking in", self.combo("ask_in", (("Status line", "status line"), ("Dialog boxes", "dialogs"))))
+        f2.addRow("Administrator rights", self.combo("admin_rights", (("Ask each time", "ask"), ("Never offer", "never"))))
         for key, text in (("confirm_delete", "Move to Recycle Bin confirmation"), ("confirm_permanent", "Permanent delete confirmation"),
                           ("confirm_close", "Confirmation on closing a multi-tab window"),
                           ("rename_keeps_extension", "Renaming of name only, not extension")):

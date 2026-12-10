@@ -44,7 +44,7 @@ TONES = {
     "Ping": lambda: _tone([(1760, 0.12, 0.2)]),
 }
 
-# A theme's own sounds (what one chose for an action still comes first): Retro beeps, Iceberg and Glass clink, Panda knocks like bamboo, Peacock and Marble ring.
+# A theme's own sounds (what one chose for an action still comes first): Retro beeps, Iceberg and Glass clink, Panda knocks like bamboo, Peacock, Marble and Temple ring.
 THEME_SOUNDS = {
     "Retro Light": {"done": "Beep-beep", "ask": "Beep-beep", "new": "Beep-beep"},
     "Retro Dark": {"done": "Beep-beep", "ask": "Beep-beep", "new": "Beep-beep"},
@@ -54,6 +54,7 @@ THEME_SOUNDS = {
     "Panda": {"done": "Knock-knock", "new": "Knock-knock", "pin": "Knock-knock"},
     "Peacock": {"done": "Ring-ring", "ask": "Ring-ring"},
     "Marble": {"done": "Ring-ring"},
+    "Temple": {"done": "Ring-ring", "ask": "Ring-ring"},
 }
 # Each action, its name, and its tone unless one chose another ("(None)": silent).
 ACTIONS = {

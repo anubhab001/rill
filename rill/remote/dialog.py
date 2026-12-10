@@ -71,6 +71,7 @@ class RemoteDialog(QDialog):
         self.keepalive.setValue(-1)
         self.keepalive.setSuffix(" s")
         self.compression = QCheckBox(t("Compression"))
+        self.require_pq = QCheckBox(t("Require post-quantum key exchange"))
         self.policy, self.jump = QComboBox(), QLineEdit()
         self.policy.addItem(t("Ask about unknown hosts"), "ask")
         self.policy.addItem(t("Refuse unknown hosts"), "strict")
@@ -79,6 +80,7 @@ class RemoteDialog(QDialog):
                          ("Keep-alive", self.keepalive), ("Host key", self.policy), ("Jump host", self.jump)):
             adv.addRow(t(label), w)
         adv.addRow("", self.compression)
+        adv.addRow("", self.require_pq)
         self.more.setVisible(False)
         self.more_btn.toggled.connect(self.more.setVisible)
         col.addWidget(self.more)
@@ -119,6 +121,7 @@ class RemoteDialog(QDialog):
         self.timeout.setValue(loc.timeout)
         self.keepalive.setValue(loc.keepalive)
         self.compression.setChecked(loc.compression)
+        self.require_pq.setChecked(loc.require_pq)
         self.policy.setCurrentIndex(max(0, self.policy.findData(loc.host_key_policy)))
         self.jump.setText(loc.jump)
 
@@ -153,7 +156,7 @@ class RemoteDialog(QDialog):
         return address.Location(host=host, user=user, port=port, folder=self.folder.text().strip(), name=self.name.text().strip(),
                                 key_file=self.key.text().strip(), timeout=self.timeout.value(), keepalive=self.keepalive.value(),
                                 compression=self.compression.isChecked(), host_key_policy=self.policy.currentData(),
-                                jump=self.jump.text().strip())
+                                jump=self.jump.text().strip(), require_pq=self.require_pq.isChecked())
 
     def _quick_connect(self) -> None:
         loc = address.parse(self.quick.text())

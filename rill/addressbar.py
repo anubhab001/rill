@@ -143,9 +143,18 @@ class AddressBar(QStackedWidget):
         self._segments: list[list[QToolButton]] = []
         self._more: QToolButton | None = None
 
-    def set_look(self, theme: str) -> None:
-        """The crumbs in the theme's manner: Retro's are raised grey keys that sink when pressed; the others, soft modern buttons."""
-        self.crumbs.setStyleSheet(CRUMB_CSS.get(theme, CRUMB_CSS[""]) + _CHEVRON_CSS)
+    def set_look(self, theme: str, palette=None) -> None:
+        """The crumbs in the theme's manner: Retro's are raised grey keys that sink when pressed; the others, soft modern buttons. With a palette (the window's), its colors are written into the sheet, which would otherwise read the palette this part had when it was made."""
+        css = CRUMB_CSS.get(theme, CRUMB_CSS[""]) + _CHEVRON_CSS
+        if palette is not None:
+            import re
+
+            from PySide6.QtGui import QPalette
+
+            roles = {"base": QPalette.Base, "highlight": QPalette.Highlight, "window": QPalette.Window, "text": QPalette.Text, "mid": QPalette.Mid,
+                     "button": QPalette.Button}
+            css = re.sub(r"palette\((\w+)\)", lambda m: palette.color(roles[m.group(1)]).name() if m.group(1) in roles else m.group(0), css)
+        self.crumbs.setStyleSheet(css)
 
     # The QLineEdit-like interface FileView uses.
     def setText(self, path: str) -> None:

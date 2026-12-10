@@ -89,3 +89,34 @@ def icon(color: QColor = BAND, size: int = 32, num: int | None = None, arrow: st
         p.drawText(QRectF(size * 0.92, 0, width - size * 0.92, size), Qt.AlignVCenter | Qt.AlignLeft, str(num))
     p.end()
     return QIcon(pm)
+
+
+# The server number, shown in three places: on the clipboard mark of the toolbar, beside it, and large and faint behind the list. A theme says whether
+# the number belongs behind the list (a plain background carries it; a picture or a busy one does not) and what the local place shows.
+PLAIN_THEMES = ("Basic Light", "Basic Dark", "Retro Light", "Retro Dark")
+THEME_NUMBER_BACKGROUND = {name: True for name in PLAIN_THEMES}  # the other themes: False
+THEME_LOCAL_NUMBER = {name: "zero" for name in PLAIN_THEMES}  # the other themes: "none"
+SIZES = {"small": 0.8, "medium": 1.0, "large": 1.3}
+
+
+def number_look(setting, theme_name: str) -> dict:
+    """How the server number is shown, from the settings (None: the theme's own) and the theme named. `setting(key, default)` reads a setting.
+    Keys: number_background (None, "on", "off"), number_on_clip ("on", "off"), number_place ("above" the arrow on the mark, or "beside" it),
+    local_number (None, "none", "zero"), number_size ("small", "medium", "large")."""
+    bg = setting("number_background", None)
+    local = setting("local_number", None)
+    size = setting("number_size", None) or "medium"
+    return {
+        "background": THEME_NUMBER_BACKGROUND.get(theme_name, False) if bg is None else bg == "on",
+        "on_clip": (setting("number_on_clip", None) or "on") == "on",
+        "place": setting("number_place", None) or "above",
+        "local": THEME_LOCAL_NUMBER.get(theme_name, "none") if local is None else local,
+        "size": SIZES.get(size, 1.0),
+    }
+
+
+def look_for(win) -> dict:
+    """`number_look` for a window (its settings and its own theme); the theme's defaults for a widget outside any window."""
+    settings = getattr(win, "_settings", None)
+    theme = getattr(getattr(win, "theme", None), "name", "Basic Light")
+    return number_look((lambda k, d=None: settings.get(k, d)) if settings is not None else (lambda k, d=None: d), theme)

@@ -146,7 +146,7 @@ def test_operation_marks_are_one_set_for_local_and_remote():
 
     seen = [render(k, 0.4) for k in opmark.KINDS]
     assert all(any(i.pixelColor(x, y).alpha() for x in range(48) for y in range(48)) for i in seen)
-    assert all(seen[a] != seen[b] for a in range(3) for b in range(a + 1, 3))
+    assert all(seen[a] != seen[b] for a in range(len(seen)) for b in range(a + 1, len(seen)))
     assert render("down", 0.1) != render("down", 0.6)
 
 

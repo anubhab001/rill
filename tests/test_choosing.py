@@ -61,8 +61,74 @@ def test_rightmost_tab_closes() -> None:
     w.close()
 
 
+def test_move_tab_along_and_private_tab_out(tmp_path) -> None:
+    from PySide6.QtWidgets import QApplication
+
+    QStandardPaths.setTestModeEnabled(True)
+    app = QApplication.instance() or QApplication(sys.argv)
+    from rill.app import _SYSTEM_FONT, MainWindow, _open_windows
+
+    if not _SYSTEM_FONT:
+        _SYSTEM_FONT.append(app.font())
+    for name in ("one", "two", "three"):
+        (tmp_path / name).mkdir()
+    w = MainWindow(str(tmp_path / "one"), private=True)
+    w.show()
+    w._open_new_tab(str(tmp_path / "two"))
+    w._open_new_tab(str(tmp_path / "three"))
+    for _ in range(40):
+        app.processEvents()
+        time.sleep(0.02)
+    names = lambda: [w.tabs.tabText(i).split()[-1] if w.tabs.tabText(i).split()[-1] in ("one", "two", "three") else w.tabs.tabText(i).split()[0] for i in range(w._n_tabs())]  # noqa: E731 - the name without its private mark
+    assert names() == ["one", "two", "three"]
+    w._move_tab(2, 0)  # Move to first
+    assert names() == ["three", "one", "two"]
+    w._move_tab(0, 1)  # Move to next
+    assert names() == ["one", "three", "two"]
+    w._move_tab(1, w._n_tabs() - 1)  # Move to last
+    assert names() == ["one", "two", "three"]
+    # Dragged out of a private window, a tab opens in a new private window.
+    before = list(_open_windows)
+    w._detach(2)
+    for _ in range(20):
+        app.processEvents()
+    new = [x for x in _open_windows if x not in before]
+    assert new and new[0].private and w._n_tabs() == 2
+    for x in new + [w]:
+        x._closing = True
+        x.close()
 
 
+def test_private_mark_on_tabs(tmp_path) -> None:
+    from PySide6.QtWidgets import QApplication
+
+    QStandardPaths.setTestModeEnabled(True)
+    app = QApplication.instance() or QApplication(sys.argv)
+    from rill import theme as theme_module
+    from rill.app import _SYSTEM_FONT, MainWindow
+
+    if not _SYSTEM_FONT:
+        _SYSTEM_FONT.append(app.font())
+    (tmp_path / "docs").mkdir()
+    w = MainWindow(str(tmp_path / "docs"), private=True)
+    for _ in range(20):
+        app.processEvents()
+    w._settings.update({"private_mark": None, "private_style": None, "private_mark_place": "after"})  # the defaults (a test's own settings may keep older choices)
+    w._apply_private_mark()
+    name = theme_module.load_theme()
+    shown = "(Private)" if theme_module.THEME_PRIVATE_TAB.get(name) == "text" else theme_module.THEME_PRIVATE_MARK.get(name, "🥷")
+    assert w.tabs.tabText(0) == f"docs {shown}"  # after the name, one or the other
+    w._settings.update({"private_mark": "🤐", "private_mark_place": "after", "private_style": "icon"})
+    w._apply_private_mark()
+    assert w.tabs.tabText(0) == "docs 🤐"
+    w._settings.update({"private_style": "text", "private_mark_place": "before"})
+    w._apply_private_mark()
+    assert w.tabs.tabText(0) == "(Private) docs"
+    public = MainWindow(str(tmp_path / "docs"))
+    assert public.tabs.tabText(0) == "docs"
+    for x in (w, public):
+        x._closing = True
+        x.close()
 
 
 def test_choosing_folders_opens_no_branch(tmp_path) -> None:
@@ -135,8 +201,8 @@ def test_closing_a_busy_tab_keeps_copies_going(tmp_path) -> None:
             app.processEvents()
             time.sleep(0.02)
 
-    for _ in (0,):
-        w = MainWindow(str(tmp_path / "one"))
+    for private in (False, True):
+        w = MainWindow(str(tmp_path / "one"), private=private)
         w.show()
         w._open_new_tab(str(tmp_path / "two"))
         pump()
@@ -148,11 +214,14 @@ def test_closing_a_busy_tab_keeps_copies_going(tmp_path) -> None:
         w._close_tab(1)
         pump()
         assert w._n_tabs() == 1
-        assert not stopped and view.status._window is not None and view.status._window.isVisible()  # goes on in a window of its own
-        running["on"] = False
-        view.status._window.reject()  # the copy ended; its window closed
-        pump(1.5)
-        assert stopped and (not shiboken6.isValid(view) or view not in w.__dict__.get("_apart", []))
+        if private:
+            assert stopped and getattr(view.status, "_window", None) is None  # a private tab cancels at once
+        else:
+            assert not stopped and view.status._window is not None and view.status._window.isVisible()  # goes on in a window of its own
+            running["on"] = False
+            view.status._window.reject()  # the copy ended; its window closed
+            pump(1.5)
+            assert stopped and (not shiboken6.isValid(view) or view not in w.__dict__.get("_apart", []))
         w._closing = True
         w.close()
 
@@ -271,3 +340,26 @@ def test_new_tab_place(tmp_path):
     w.close()
     assert theme.load_settings().get("closed_windows"), "closed window remembered for after a restart"
 
+
+def test_private_window_closes_when_unused(tmp_path):
+    import time
+
+    from PySide6.QtCore import QStandardPaths
+    from PySide6.QtWidgets import QApplication
+
+    QStandardPaths.setTestModeEnabled(True)
+    app = QApplication.instance() or QApplication([])
+    from rill.app import _SYSTEM_FONT, MainWindow
+
+    if not _SYSTEM_FONT:
+        _SYSTEM_FONT.append(app.font())
+    w = MainWindow(str(tmp_path), private=True, rooted=True)
+    w.show()
+    app.processEvents()
+    w._settings["private_idle_minutes"] = 1
+    w._used_at = time.monotonic() - 61  # unused for over a minute
+    w._private_tick()
+    app.processEvents()
+    import shiboken6
+
+    assert not shiboken6.isValid(w) or not w.isVisible()  # closed (a private window is deleted at once)

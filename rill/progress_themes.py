@@ -109,8 +109,9 @@ def _panda_side(p: QPainter, s: float, cycle: float) -> None:
     w = int(h * 1548 / 1067)
     dpr = 2  # drawn at twice the size, for sharp edges
     img = _panda_sprite(w * dpr, h * dpr)
-    swing = math.sin(cycle * math.tau)
-    bob = -abs(math.cos(cycle * math.tau)) * s * 0.025
+    pose = int(cycle * 4) % 4  # four frames of the walk: hind leg forward, both under, fore leg forward, both under
+    swing = (0.0, 1.0, 0.0, -1.0)[pose]
+    bob = -(0.0, 1.0, 0.0, 1.0)[pose] * s * 0.025
     target = QRectF(-w * 0.55, -h + bob, w, h)
 
     def part(poly, angle, hip):
@@ -138,8 +139,8 @@ def _panda_side(p: QPainter, s: float, cycle: float) -> None:
     p.drawEllipse(QPointF(0, 0), w * 0.5, w * 0.5)
     p.restore()
     # The legs first (each pair turned about its hip, the two pairs in turn), then the body over the tops of the legs.
-    part(_PANDA_HIND_LEGS, swing * 9, _PANDA_HIPS["hind"])
-    part(_PANDA_FORE_LEGS, -swing * 9, _PANDA_HIPS["fore"])
+    part(_PANDA_HIND_LEGS, swing * 12, _PANDA_HIPS["hind"])
+    part(_PANDA_FORE_LEGS, -swing * 12, _PANDA_HIPS["fore"])
     body = [(-0.02, -0.02), (1.02, -0.02), (1.02, 0.6), (0.6, 0.63), (0.5, 0.68), (-0.02, 0.68)]
     part(body, 0, (0, 0))
 
@@ -164,7 +165,8 @@ def _panda(p: QPainter, r: QRectF, frac: float, phase: float) -> None:
     size = max(6.0, (track.top() - r.top()) * 0.95)
     w = size * 1548 / 1067
     pos = r.x() + w * 0.55 + (r.width() - w) * frac
-    cycle = (phase * 1.6) % 1.0
+    stride = size * 0.62  # the legs go through one cycle of four frames for each stride of the way: a panda that stands still does not walk
+    cycle = (((r.width() - w) * frac) / stride) % 1.0
     p.save()
     p.translate(pos, track.top() + 1)
     _panda_side(p, size, cycle)

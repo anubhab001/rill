@@ -56,6 +56,15 @@ def item_matcher(q: Query):
     if not q.active():
         return None
     by_name = matcher(q) if q.text.strip() else None
+    # A value typed in any language ("(Unspecified)", "(অনির্দিষ্ট)", with or without its brackets) matches the value, not a name: items written without a date (in a private window).
+    from .i18n import every_text
+
+    typed = q.text.strip().lower()
+    unspecified = typed and typed.strip("()") in {v.strip("()") for v in every_text("unspecified")}
+    if unspecified:
+        from .operations import is_unspecified
+
+        by_name = None
     exts = {e.lower().lstrip(".") for e in q.types.replace(",", " ").split()}
 
     def ok(path: str) -> bool:
@@ -64,6 +73,12 @@ def item_matcher(q: Query):
             return False
         if exts and p.suffix.lower().lstrip(".") not in exts:
             return False
+        if unspecified:
+            try:
+                if not is_unspecified(os.stat(path).st_mtime):
+                    return False
+            except OSError:
+                return False
         if q.min_size or q.max_size or q.within_days:
             try:
                 st = os.stat(path)

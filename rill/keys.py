@@ -45,6 +45,7 @@ KEYS = (
         ("Ctrl+1 ... Ctrl+9", "Tab by number"),
         ("Ctrl+N", "New window"),
         ("Ctrl+Alt+N", "Same window (both snap to half)"),
+        ("Ctrl+Shift+P", "New private window"),
         # edition: remote
         ("Ctrl+Shift+R", "Remote connection"),
         # edition: end

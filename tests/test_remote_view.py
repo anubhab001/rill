@@ -220,6 +220,19 @@ def test_remote_mark_on_tab_and_title_and_background(setup):
     assert not pm.isNull()
 
 
+def test_private_and_remote_show_both_marks(setup):
+    from rill.app import MainWindow
+    from rill.remote.address import Location
+
+    w, server, root, local, mgr = setup
+    p = MainWindow(str(local), private=True)
+    p.show()
+    view = p._open_remote(Location(host="127.0.0.1", user=server.user, port=server.port, folder="/"))
+    assert pump(lambda: view.state == "online")
+    text = p.tabs.tabText(p.tabs.indexOf(view))
+    assert "(Remote)" in text and "(Private)" in text, text
+    assert "(Remote)" in p.windowTitle() and "(Private)" in p.windowTitle(), p.windowTitle()
+    p._settings["confirm_close"] = False
 
 
 def test_advanced_options_are_kept_per_location(tmp_path):
@@ -263,3 +276,25 @@ def test_strict_policy_refuses_unknown_and_bad_jump_is_plain(tmp_path):
         assert "not an address" in str(e.value)
     finally:
         server.stop()
+
+
+def test_a_program_from_the_server_is_not_run_unasked(setup, monkeypatch):
+    from PySide6.QtGui import QDesktopServices
+
+    w, server, root, local, mgr = setup
+    (root / "tool.bat").write_text("echo hi")
+    (root / "note.txt").write_text("hi")
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toLocalFile()) or True)
+    view = _open(w, server)
+    monkeypatch.setattr(view, "_allow_run", lambda name: False)
+    view.open_file(next(e for e in view._entries if e.name == "tool.bat"))
+    assert pump(lambda: view._opened)
+    pump(seconds=0.5)
+    assert opened == []  # Refused: nothing ran
+    view._opened.clear()
+    view.open_file(next(e for e in view._entries if e.name == "note.txt"))
+    assert pump(lambda: opened)  # A text file opens without a question
+    monkeypatch.setattr(view, "_allow_run", lambda name: True)
+    view.open_file(next(e for e in view._entries if e.name == "tool.bat"))
+    assert pump(lambda: len(opened) == 2)

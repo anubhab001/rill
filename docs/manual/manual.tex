@@ -31,7 +31,7 @@
 
 \subsection*{Installation}
 
-Installer: \texttt{rill-setup-28.exe} puts \rill in Program Files, with a Start menu entry and an uninstaller. Portable: \texttt{rill-portable-28.exe} is one executable that needs no installation and runs from any folder. The Linux packages are \texttt{.deb}, \texttt{.rpm} and AppImage files; a package is installed with \texttt{sudo apt install ./file.deb} or \texttt{sudo dnf install ./file.rpm}.
+Installer: \texttt{rill-setup-29.exe} puts \rill in Program Files, with a Start menu entry and an uninstaller. Portable: \texttt{rill-portable-29.exe} is one executable that needs no installation and runs from any folder. The Linux packages are \texttt{.deb}, \texttt{.rpm} and AppImage files; a package is installed with \texttt{sudo apt install ./file.deb} or \texttt{sudo dnf install ./file.rpm}.
 
 \begin{figure}[ht]
 \centering
@@ -60,8 +60,26 @@ A folder opened from elsewhere starts the cascade by itself. This holds for a pl
 \caption{Folder opened from the pane as first column}\label{fig:placeroot}
 \end{figure}
 
-Tabs and windows behave as in a web browser. A right-click on a tab offers \ui{Opening in new tab}, \ui{Closing this tab}, \ui{Closing all other tab}, and \ui{Moving to first}, \ui{previous}, \ui{next} or \ui{last} (in reading order, so a right-to-left layout turns them round), and \ui{Moving to new window}; a tab dragged out of the tab bar opens in a window of its own. A closed tab comes back with \key{Ctrl+Shift+T} and a closed window with \key{Ctrl+Alt+T}; a tab can be moved out into a window of its own and merged into another window again. Back and Forward belong to each tab, which keeps its own history; Up (\key{Alt+Up}) goes to the parent folder, and Down (\key{Alt+Down}) goes back into the folder Up left. The \ui{Go} menu (Figure~\ref{fig:go}) also jumps to the last tab and the last window used.
+Tabs and windows behave as in a web browser. A right-click on a tab offers \ui{Opening in new tab}, \ui{Closing this tab}, \ui{Closing all other tab}, and \ui{Moving to first}, \ui{previous}, \ui{next} or \ui{last} (in reading order, so a right-to-left layout turns them round), and \ui{Moving to new window}; a tab dragged out of the tab bar opens in a window of its own, private again if it came from a private window. A closed tab comes back with \key{Ctrl+Shift+T} and a closed window with \key{Ctrl+Alt+T}; a tab can be moved out into a window of its own and merged into another window again. Back and Forward belong to each tab, which keeps its own history; Up (\key{Alt+Up}) goes to the parent folder, and Down (\key{Alt+Down}) goes back into the folder Up left. The \ui{Go} menu (Figure~\ref{fig:go}) also jumps to the last tab and the last window used.
 
+A private window (\key{Ctrl+Shift+P}, Figure~\ref{fig:private}) leaves nothing behind. It keeps no Recent, no message log and no last operation, and it closes without asking. A cancelled copy or move in it puts everything back at once, and it has no Move to Recycle Bin: key{Delete} deletes permanently, after a question. The window wears its theme turned over, with a violet band across the top, and its title and tabs carry a mark after the names: (Private), or the theme's emoji (a mask, a hush), as the theme has it or \ui{Settings} > \ui{Layout} > \ui{Private window} says. A copy or move made in a private window carries no dates over: What it writes shows its date as (Unspecified), which sorts, groups and is searched for like any other date. A tab moved, or files copied, pasted or dragged, between a private and a public window is asked about first.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{private.png}
+\caption{Private window (Peacock theme)}\label{fig:private}
+\end{figure}
+
+Files leaving a private window lose their metadata. A copy, a move, a drag out and a transfer to or from a server remove it from the copy that arrives (from the item itself in a move, which leaves no other); the original of a copy is never changed.
+\begin{itemize}
+\item Pictures: Exif, XMP and IPTC, comments, text and time chunks (JPEG, PNG, WebP).
+\item Documents: the properties of PDF, Word, Excel and PowerPoint files (author, company, custom properties, thumbnail).
+\item Sound: the tags and cover pictures of MP3 and FLAC files.
+\item Every file: the dates of the copy are set as chosen, and on Windows the mark of the download source (Zone.Identifier) goes.
+\end{itemize}
+The status line ends a finished copy with what was done, for example \ui{metadata removed from 3 files: Exif, XMP}. A format not known is copied as it is, and the line says so. The program's log (not kept by the window) names each file and what was taken out of it.
+
+Settings > Private > \ui{Dates of a copy} chooses the dates of the copy. \ui{Theme's} gives the unspecified date (1 January 1980), and the Retro themes a date in the 1980s (15 June 1985). \ui{Unspecified} is 1 January 1980 for every theme. \ui{Fixed} gives every file the date and time of \ui{Fixed date} (a list of four, any other written as \texttt{2001-02-03 04:05} in the \texttt{private\_date\_fixed} line of the settings file). \ui{Random in range} draws a date and time within \ui{Random range} (the 1980s, the 1990s, the 2000s or the past year; a range written as \texttt{2001-01-01..2001-12-31} in \texttt{private\_date\_range}) for each file separately. \ui{Time of copy} gives the time of the copy. \ui{Keep original time} gives each file the date and time of the file it was copied from.
 
 Ctrl+click chooses several folders or files, for copying and the like, and opens nothing.
 
@@ -79,7 +97,7 @@ Items are chosen as in Explorer: A click chooses one, Shift+click a range, Ctrl+
 
 The right-click menu of a file or folder carries the common set: \ui{Opening} (\key{Enter}), \ui{Opening with...}, \ui{Opening in new tab}, \ui{Opening in terminal}, \ui{Cutting} (\key{Ctrl+X}), \ui{Copying} (\key{Ctrl+C}), \ui{Pasting into} (\key{Ctrl+V}), \ui{Copying path}, \ui{Showing in Explorer} (\ui{Finder} or \ui{file manager} on other systems), \ui{Renaming} (\key{F2}), \ui{Moving to Recycle Bin} (\key{Delete}) and \ui{Properties} (\key{Alt+Enter}). The empty area, a tab and an entry of Place offer the parts that apply to them.
 
-Copy and move run in the background. Each runs in a row of the status line that names the file and the folders it goes from and to, with its speed, Pause and Cancel (Figure~\ref{fig:copy}). A name already taken is asked once as a question with the answers Replace, Keep both and Skip, each also for all the remaining items. A cancelled or finished copy or move can be reverted, so the folders return to how they were; this is asked first. The From and To buttons of a row carry the folders' names, open them, and take files dropped on them; the speed menu gives a copy priority over the others. A finished row stays five seconds and fades (Settings: \texttt{done\_seconds}), the progress bar and fraction can each be hidden, and rows for one destination may be clubbed into one. Paths longer than 260 characters copy and move as well. Closing a window or a tab while copies or moves run does not stop them: they go on in a window of their own, and the window closes for good once they end. \ui{Moving to Recycle Bin} (\key{Delete}) sends items there, where Undo (\key{Ctrl+Z}) brings them back; \key{Shift+Delete} deletes permanently after a question. Where rights are lacking, \rill offers to repeat the operation as administrator. An archive (zip, tar) opened opens as a folder in a new tab, unpacked in a temporary place (a large one is asked about first); a shortcut opened opens where it points, in a new tab, following the target if it has moved and the shortcut was mended. Both can be turned off in \ui{Settings} > \ui{Behavior}. The selection is told in one bracket after the count: \textit{1 selected (3 MB, 12 pages, 21/11/26 9:46)}; several PDFs give their pages in all and the latest change (Settings: \texttt{status\_totals}, preset by the theme).
+Copy and move run in the background. Each runs in a row of the status line that names the file and the folders it goes from and to, with its speed, Pause and Cancel (Figure~\ref{fig:copy}). A name already taken is asked once as a question with the answers Replace, Keep both and Skip, each also for all the remaining items. A cancelled or finished copy or move can be reverted, so the folders return to how they were; in a public window this is asked first. The From and To buttons of a row carry the folders' names, open them, and take files dropped on them; the speed menu gives a copy priority over the others. A finished row stays five seconds and fades (Settings: \texttt{done\_seconds}), the progress bar and fraction can each be hidden, and rows for one destination may be clubbed into one. Paths longer than 260 characters copy and move as well. Closing a window or a tab while copies or moves run does not stop them: they go on in a window of their own, and the window closes for good once they end (a private window stops them at once instead). \ui{Moving to Recycle Bin} (\key{Delete}) sends items there, where Undo (\key{Ctrl+Z}) brings them back; \key{Shift+Delete} deletes permanently after a question. Where rights are lacking, \rill offers to repeat the operation as administrator. An archive (zip, tar) opened opens as a folder in a new tab, unpacked in a temporary place (a large one is asked about first); a shortcut opened opens where it points, in a new tab, following the target if it has moved and the shortcut was mended. Both can be turned off in \ui{Settings} > \ui{Behavior}. The selection is told in one bracket after the count: \textit{1 selected (3 MB, 12 pages, 21/11/26 9:46)}; several PDFs give their pages in all and the latest change (Settings: \texttt{status\_totals}, preset by the theme).
 
 \begin{figure}[ht]
 \centering
@@ -102,6 +120,18 @@ Search (\key{Ctrl+F}, Figure~\ref{fig:search}) finds items by name, with several
 \includegraphics[width=0.55\textwidth]{search.png}
 \caption{Search}\label{fig:search}
 \end{figure}
+
+\section{Administrator Rights}\label{sec:admin}
+
+Rill never runs as administrator. When a copy, a move, a delete (to the Recycle Bin or permanent), a rename, a new folder, a read-only change or an extraction fails for lack of rights, the status line offers that one operation again with rights. The question names what runs and where, for example \ui{Delete 3 items in C:\textbackslash Program Files\textbackslash X as administrator}, and \ui{Cancel} is the default: Enter cancels.
+
+While the operation runs, its row in the status line carries a shield and the word \ui{administrator}. When it ends, a note says that it is done, failed, was refused or was not done because the prompt of the system was dismissed.
+
+\begin{itemize}
+\item Windows asks with its own prompt (UAC). Linux asks through pkexec (polkit) when it is installed; without it a sentence says that rights are missing and that pkexec is needed. On macOS a sentence says that rights are not offered.
+\item The helper that runs with rights is Rill itself, started with one operation. It takes the operation and its paths as separate values (no command line is built from names), runs nothing else, and runs the operation only when the question it received is the one shown.
+\item Settings > Behavior > Questions > \ui{Administrator rights}: \ui{Ask each time} (the default) or \ui{Never offer}. With \ui{Never offer} a failure is only said.
+\end{itemize}
 
 \section{The Pane}\label{sec:place}
 
@@ -141,8 +171,19 @@ Progress is drawn in the theme's own manner unless another style is chosen (bar,
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\textwidth]{panda-walk.png}
-\caption{Panda's walk, one step in eight frames}\label{fig:panda}
+\caption{Panda's walk, four frames to a stride}\label{fig:panda}
 \end{figure}
+
+The panda walks with the way it has gone: its legs pass through the four frames of Figure~\ref{fig:panda} for each stride along the scroll, so a panda that stands still, while a copy waits, does not walk.
+
+The clipboard in the toolbar shows what the program does with files while it does it (Figure~\ref{fig:clipstates}): an arrow down for work coming in, an arrow up for work going out, an arrow up into a bin for a move to the Recycle Bin, an arrow up into a bin with its lid open for an erase, and a cross for a delete on a server. The mark lasts as long as a copy or move runs and a moment after a delete.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{clipboard-states.png}
+\caption{States of the clipboard}\label{fig:clipstates}
+\end{figure}
+
 
 Figure~\ref{fig:real} shows a real copy of a large file, slowed down, half-way through in each of these themes, and in Light and Dark, which draw a plain bar. With a scene, the row is taller, so the scene can be seen. Recordings of the whole copy, one per theme, are kept as GIF files beside the figures of the manual (\texttt{progress-panda.gif} and the like).
 
@@ -160,9 +201,7 @@ Figure~\ref{fig:real} shows a real copy of a large file, slowed down, half-way t
 
 \section{Appearance}\label{sec:look}
 
-Whichever of Basic Light and Basic Dark the computer itself uses is marked (System) in the list; choosing it follows the computer from then on.
-
-A theme decides colors, icons and the manner of drawing: Basic Light, Basic Dark, Retro Light, Retro Dark, Neon, Glass, Marble, Iceberg, Ruby, Panda and Peacock (Figure~\ref{fig:themes}). Each theme comes in a variant, namely Compact, Regular or Spacious, which sets the spacing, the letters and the column width. A look on top changes the font, the colors, the chevron color and the transparency one by one. Every toolbar icon comes from one set, drawn in the theme's ink and manner. Some themes move as well: In Glass, Iceberg and Ruby, light catches the window's corners and glints now and then, with a slow sheen across, drawn over everything but never in the way of the mouse. Theme pictures behind the window are kept faint (Settings: \texttt{background\_strength}), and the effects, as well as the shimmer of items on the clipboard, can be turned off. A theme also brings its own rounded corners (window, tabs, panes, status line; Layout > Corners, where 0 is square) and its own sounds (Retro beeps, Iceberg clinks, Panda knocks, Peacock rings). The chevron of an open folder may be still, pulse, turn or glitter, in three sizes. Its shape is the theme's, or one of eight chosen in \ui{Settings} > \ui{Layout} (Figure~\ref{fig:chevrons}).
+A theme decides colors, icons and the manner of drawing: Basic Light, Basic Dark, Retro Light, Retro Dark, Neon, Glass, Marble, Iceberg, Ruby, Panda, Peacock and Temple (Figure~\ref{fig:themes}). Temple has a carved temple tower (a photograph) behind ivory lists with dark letters, and nothing drawn over the picture. Each theme comes in a variant, namely Compact, Regular or Spacious, which sets the spacing, the letters and the column width. A look on top changes the font, the colors, the chevron color and the transparency one by one. Every toolbar icon comes from one set, drawn in the theme's ink and manner. Some themes move as well: In Glass, Iceberg and Ruby, light catches the window's corners and glints now and then, with a slow sheen across, drawn over everything but never in the way of the mouse. Theme pictures behind the window are kept faint (Settings: \texttt{background\_strength}), and the effects, as well as the shimmer of items on the clipboard, can be turned off. A theme also brings its own rounded corners (window, tabs, panes, status line; Layout > Corners, where 0 is square) and its own sounds (Retro beeps, Iceberg clinks, Panda knocks, Peacock and Temple ring). The chevron of an open folder may be still, pulse, turn or glitter, in three sizes. Its shape is the theme's, or one of eight chosen in \ui{Settings} > \ui{Layout} (Figure~\ref{fig:chevrons}).
 
 \begin{figure}[ht]
 \centering
@@ -216,6 +255,24 @@ Key & Values & Default \\
 \end{tabular}
 \end{table}
 
+% edition: remote
+\section{Remote Locations}\label{sec:remote}
+
+A remote location opens in a tab of its own (Figure~\ref{fig:remote}); every server has its own number, shown in the tab, in the title of the window and on the clipboard mark of the toolbar, above the arrow that shows a transfer, where the tooltip gives the name, the host and the user. Its name carries a mark, and a band and a faint picture of the clipboard with a square stand behind the list. A transfer to or from the server is a row of the status line, with the mark of the server.
+
+Settings > Remote chooses how the number shows. \ui{Server number behind the list} is on in the plain themes (System, Basic and Retro) and off in the others, whose backgrounds are pictures; \ui{On} and \ui{Off} override the theme. \ui{Server number on the clipboard} turns the number on the mark on or off, \ui{Server number placed} puts it above the arrow or in a button beside the clipboard, and \ui{Server number size} is small, medium or large. \ui{Local place shows} chooses what a local tab shows where a server shows its number: nothing or 0, by default 0 in the plain themes and nothing in the others. Each window keeps its own choices, as it keeps its theme.
+
+Key exchange: Rill needs paramiko 5.1 or later, which prefers the post-quantum exchange \texttt{mlkem768x25519-sha256}. After connecting, the exchange agreed on is read. When it is classical, the status line and the tooltip of the remote mark say: \textit{This server offers no post-quantum key exchange; recorded traffic could be decrypted later.} A saved location may set \ui{Require post-quantum key exchange} (off by default), and such a server is then refused.
+
+Downloads stay inside the chosen folder; names that could point elsewhere are made safe. Programs and scripts from a server open only after a question. Folder links on a server are not followed. Downloads stop at the announced size, and a folder listing is cut off at 200\,000 entries with a message. Old SHA-1 RSA and DSS keys are not accepted.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{remote.png}
+\caption{Two servers, numbered 1 and 2; the second one is shown}\label{fig:remote}
+\end{figure}
+% edition: end
+
 \appendix
 \section{Quick Reference}\label{app:quick}
 
@@ -227,7 +284,7 @@ Opening a folder beside & A click on it in the cascade \\
 Opening a branch & Ctrl+Alt+click on a folder \\
 Going up, back in & \key{Alt+Up}, \key{Alt+Down} \\
 Splitting the tab & \key{Ctrl+\textbackslash} \\
-New tab, window & \key{Ctrl+T}, \key{Ctrl+N} \\
+New tab, window, private window & \key{Ctrl+T}, \key{Ctrl+N}, \key{Ctrl+Shift+P} \\
 Reopening a tab, a window & \key{Ctrl+Shift+T}, \key{Ctrl+Alt+T} \\
 Moving a tab out & Dragging it out of the tab bar; dropping it on another window merges it \\
 Bookmark & Dropping it on the pane, or \ui{Bookmark} \\

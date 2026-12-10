@@ -10,7 +10,7 @@ import yaml
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # libyaml's reader where there is one
 from PySide6.QtGui import QColor, QPalette
 
-THEMES = ("(System)", "Basic Light", "Basic Dark", "Retro Light", "Retro Dark", "Neon", "Glass", "Marble", "Iceberg", "Ruby", "Panda", "Peacock")
+THEMES = ("Basic Light", "Basic Dark", "Retro Light", "Retro Dark", "Neon", "Glass", "Marble", "Iceberg", "Ruby", "Panda", "Peacock", "Temple")
 CASCADE_DIRECTIONS = ("ltr", "rtl", "ttb")
 # Sort key -> QFileSystemModel column
 SORT_COLUMNS = {"name": 0, "size": 1, "type": 2, "modified": 3}
@@ -32,21 +32,21 @@ THEME_DONE_STAY = {"Retro Light": "inf", "Retro Dark": "inf", "Neon": 2, "Iceber
 THEME_STATUS_TOTALS = {"Retro Light": ["pages"], "Retro Dark": ["pages"]}
 # A theme's own file and folder pictures: a shipped pack, and a colour it is tinted toward (None: as drawn). A theme not named here uses the system's.
 THEME_ICONS = {"Retro Light": ("flat", None), "Retro Dark": ("flat", None), "Ruby": ("flat", "#b0213b"), "Peacock": ("flat", "#0f6e6e"),
-               "Iceberg": ("flat", "#3d7fc4"), "Panda": ("flat", "#3a3a3c"), "Neon": ("flat", "#ff2bd6")}
+               "Iceberg": ("flat", "#3d7fc4"), "Panda": ("flat", "#3a3a3c"), "Neon": ("flat", "#ff2bd6"), "Temple": ("flat", "#7a4a22")}
 # How round a theme's corners are (windows, tabs, panels), in pixels; Settings: corner_radius overrides it.
-THEME_CORNERS = {"Retro Light": 0, "Retro Dark": 0, "Neon": 4, "Glass": 12, "Iceberg": 10, "Peacock": 10, "Marble": 6, "Ruby": 8, "Panda": 10}
+THEME_CORNERS = {"Retro Light": 0, "Retro Dark": 0, "Neon": 4, "Glass": 12, "Iceberg": 10, "Peacock": 10, "Marble": 6, "Ruby": 8, "Panda": 10, "Temple": 6}
 # A badge's motion under "Theme's own" (Settings > badge_motion): It tells a badge from a name's letters.
-THEME_BADGE_MOTION = {"(System)": "pulse", "Basic Light": "pulse", "Basic Dark": "pulse", "Retro": "bounce", "Neon": "glow", "Glass": "glow",
-                      "Marble": "pulse", "Iceberg": "glow", "Ruby": "glow", "Panda": "bounce", "Peacock": "glow"}
+THEME_BADGE_MOTION = {"Basic Light": "pulse", "Basic Dark": "pulse", "Retro": "bounce", "Neon": "glow", "Glass": "glow",
+                      "Marble": "pulse", "Iceberg": "glow", "Ruby": "glow", "Panda": "bounce", "Peacock": "glow", "Temple": "pulse"}
 # The chevron each theme draws by default (Layout can choose another).
 # The line between tabs: none where the tab's mark shows where it ends, faint where tabs are boxes.
-THEME_DIVIDER = {"(System)": "faint", "Basic Light": "faint", "Basic Dark": "faint", "Retro": "line", "Neon": "none", "Glass": "none",
+THEME_DIVIDER = {"Basic Light": "faint", "Basic Dark": "faint", "Retro": "line", "Neon": "none", "Glass": "none",
                  "Marble": "faint", "Iceberg": "none", "Ruby": "faint", 
-                 "Panda": "faint", "Peacock": "faint"}
+                 "Panda": "faint", "Peacock": "faint", "Temple": "faint"}
 # The backing of New tab, New window and Clipboard (the tabs' own colour), where the bar behind them is a picture.
 TAB_CHIP = {"Peacock": "rgba(14,70,90,0.85)", "Marble": "rgba(255,255,255,0.7)",
             "Iceberg": "rgba(255,255,255,0.75)", "Glass": "rgba(255,255,255,0.45)", "Ruby": "rgba(70,10,22,0.85)",
-            "Panda": "rgba(250,250,248,0.9)"}
+            "Panda": "rgba(250,250,248,0.9)", "Temple": "rgba(250,244,230,0.92)"}
 # A rule for every theme: the part of a list with nothing in it looks unused (washed toward the window's colour, lighter in dark themes), so the items read as the live part.
 def empty_wash(palette):
     from PySide6.QtGui import QColor
@@ -128,14 +128,22 @@ HOVER_CSS = {
 
 # How an open folder's chevron moves, by theme (still, pulse or turn).
 THEME_MOTION = {"Neon": "pulse", "Peacock": "turn", "Ruby": "glitter", "Glass": "turn", "Iceberg": "turn"}
+# The mark of a private window on its tabs and title, by theme (Settings > Layout > Private mark changes it): a mask or a hush.
+THEME_PRIVATE_MARK = {"Basic Light": "🥷", "Basic Dark": "🥷", "Neon": "🥷", "Glass": "🤫", "Iceberg": "😷", "Ruby": "🤐", "Marble": "🎭", "Peacock": "🎭",
+                      "Panda": "🙈", "Temple": "🤫", "Retro Light": "🕶", "Retro Dark": "🕶"}
+# How a private window says so, by theme, in its title and on its tabs: "text" writes (Private), "icon" shows the emoji. Simple by default: one or the other, never both, always after the name. The basic and retro themes write it; the rest show the emoji (Peacock and Ruby write it on tabs, as their colours are already many).
+_TEXT_THEMES = ("Basic Light", "Basic Dark", "Retro Light", "Retro Dark")
+THEME_PRIVATE_TITLE = {name: "text" for name in _TEXT_THEMES}
+THEME_PRIVATE_TAB = {name: "text" for name in _TEXT_THEMES + ("Peacock", "Ruby")}
+PRIVATE_MARKS = ("🥷", "🎭", "😷", "🤫", "🤐", "🙈", "🕶", "🔒", "👁‍🗨")
 # What "Theme's default" clears: every choice a theme makes unless told.
 THEME_OWNED = ("variant", "arrow_shape", "trail", "chevron_motion", "tab_divider", "hover_effect", "folder_name_fit", "icon_pack")
 
 
-THEME_CHEVRON = {"Peacock": "dot", "Retro": "triangle", "Neon": "chevron", "Glass": "chevron", "Iceberg": "chevron", "Ruby": "rounded", "Panda": "dot"}
-THEME_VARIANT = {"Neon": "Compact", "Marble": "Spacious", "Iceberg": "Spacious", "Ruby": "Spacious", "Panda": "Spacious", "Peacock": "Spacious"}
+THEME_CHEVRON = {"Peacock": "dot", "Retro": "triangle", "Neon": "chevron", "Glass": "chevron", "Iceberg": "chevron", "Ruby": "rounded", "Panda": "dot", "Temple": "rounded"}
+THEME_VARIANT = {"Neon": "Compact", "Marble": "Spacious", "Iceberg": "Spacious", "Ruby": "Spacious", "Panda": "Spacious", "Peacock": "Spacious", "Temple": "Spacious"}
 DEFAULTS: dict = {
-    "theme": "(System)",
+    "theme": "Basic Light",
     "show_hidden": False,
     "cascade_direction": "ltr",
     "folder_icon_path": None,
@@ -196,10 +204,21 @@ DEFAULTS: dict = {
     "folder_name_fit": None,
     "folder_name_length": 22,
     "chevron_size": 1.0,
+    "private_mark": None,        # a private window's mark on its tabs and title (None: the theme's; "" for none)
+    "private_mark_place": "after",  # before or after the tab's name
+    "private_style": None,       # beside the name: icon (the emoji), text ("(Private)") or both (None: the theme's, for the title and the tabs)
+    "private_dates": None,       # the dates of a copy from a private window: None (the theme's), "unspecified", "fixed", "random", "copy"
+    "private_date_fixed": "1985-06-15 12:00",  # "fixed": the date and time given (2001-02-03 04:05)
+    "private_date_range": "1980s",  # "random": 1980s, 1990s, 2000s, year (the past 365 days) or from..to (2001-01-01..2001-12-31)
     # edition: remote
     "remote_mark": None,         # a remote tab's mark on its name and the title (None: the usual one; "" for none)
     "remote_mark_place": "after",  # before or after the tab's name
     "remote_style": None,        # text ("(Remote)"), icon (the emoji) or both (None: text)
+    "number_background": None,   # the server number large and faint behind a list: None (the theme's: plain backgrounds only), "on", "off"
+    "number_on_clip": "on",      # the server number on the clipboard mark of the toolbar, "on" or "off"
+    "number_place": "above",     # on the mark "above" the arrow, or "beside" it in a button of its own
+    "local_number": None,        # what a local place shows where a server shows its number: None (the theme's), "none", "zero"
+    "number_size": "medium",     # "small", "medium" or "large", for the number on the mark and behind the list
     # edition: end
     "icon_style": "line",
     "arrow_shape": None,
@@ -261,6 +280,7 @@ DEFAULTS: dict = {
     "preview_document": None,
     "preview_other": "say",
     "detail_fields": ["size", "modified"],
+    "admin_rights": "ask",       # administrator rights for one operation that failed for lack of rights: "ask" (each time) or "never" (no offer)
     "hover_effect": None,
     "tab_divider": None,
     "place_folded": [],
@@ -272,6 +292,8 @@ DEFAULTS: dict = {
     "status_totals": None,
     "done_stay": None,
     "count_cap": None,
+    "private_max_minutes": 0,
+    "private_idle_minutes": 0,
     "shortcut_opens_target": True,
     "archive_opens_as_folder": True,
     "archive_ask_mb": 20,
@@ -320,6 +342,8 @@ SECTIONS: tuple = (
         ("shortcut_opens_target", "a shortcut opened: where it points, in a new tab (false: its own program)"),
         ("archive_ask_mb", "an archive larger than this (MB) is asked about before it is unpacked"),
         ("archive_opens_as_folder", "an archive opened: unpacked in a temporary place and shown as a folder in a new tab"),
+        ("private_max_minutes", "a private window closes after this many minutes open (0: never); a minute before, it asks"),
+        ("private_idle_minutes", "a private window closes after this many minutes without use (0: never)"),
         ("count_cap", "a count past its limit (9999 status line, 999999 copies): plus (9999+) or extend (whole number); null: The theme's"),
         ("done_stay", "a finished copy's row stays: seconds, inf (until closed) or 0 (gone at once); null: The theme's"),
         ("status_totals", "several files chosen: [pages, latest] (pages in all, the latest change); empty list: none; null: The theme's"),
@@ -346,6 +370,7 @@ SECTIONS: tuple = (
         ("sort_descending", "Z to A, newest or largest first"),
         ("tab_divider", "the line between tabs: None, faint or line (empty: The theme's)"),
         ("hover_effect", "toolbar buttons under pointer: Tint, enlarge or none (empty: Theme's)"),
+        ("admin_rights", "administrator rights for one operation that failed for lack of rights: Ask each time or never offer"),
         ("detail_fields", "what Details shows: Size, modified, created, type, pages, author"),
         ("folder_sizes", "folder size in Details (reads everything inside)"),
         ("preview_picture", "types File preview shows as picture (empty: Png jpg gif ...)"),
@@ -455,14 +480,14 @@ def _dark_palette() -> QPalette:
     window = QColor(45, 45, 48)
     base = QColor(24, 24, 24)
     text = QColor(245, 245, 245)
-    highlight = QColor(42, 130, 218)
+    highlight = QColor(32, 112, 200)
 
     palette.setColor(QPalette.Window, window)
     palette.setColor(QPalette.WindowText, text)
     palette.setColor(QPalette.Base, base)
     palette.setColor(QPalette.AlternateBase, window)
     palette.setColor(QPalette.ToolTipBase, text)
-    palette.setColor(QPalette.ToolTipText, text)
+    palette.setColor(QPalette.ToolTipText, base)  # dark letters on the light tip
     palette.setColor(QPalette.Text, text)
     palette.setColor(QPalette.Button, window)
     palette.setColor(QPalette.ButtonText, text)
@@ -501,7 +526,7 @@ def _retro_dark_palette() -> QPalette:
 
 def _neon_palette() -> QPalette:
     """Neon: Near black, with magenta selection and cyan links."""
-    p = _palette((16, 14, 28), (8, 6, 18), (232, 230, 255), (255, 43, 214), dim=(120, 110, 150))
+    p = _palette((16, 14, 28), (8, 6, 18), (232, 230, 255), (190, 24, 160), dim=(160, 150, 195))
     p.setColor(QPalette.Link, QColor(0, 240, 255))
     p.setColor(QPalette.Mid, QColor(90, 60, 140))
     return p
@@ -555,7 +580,7 @@ def _stone(name: str, fade: float, under: QColor):
 
 def _iceberg_palette() -> QPalette:
     """Iceberg: Blue-white ice, broken in jagged planes; glints at the corners."""
-    p = _palette((214, 230, 248), (250, 253, 255), (16, 30, 52), (60, 130, 215), dim=(110, 128, 150))
+    p = _palette((214, 230, 248), (250, 253, 255), (16, 30, 52), (40, 105, 190), dim=(110, 128, 150))
     brush = _stone("iceberg.png", 0.9, QColor(214, 230, 248))
     if brush:
         p.setBrush(QPalette.Window, brush)
@@ -566,7 +591,7 @@ def _iceberg_palette() -> QPalette:
 
 def _ruby_palette() -> QPalette:
     """Ruby: Deep red cut crystal behind wine-dark lists; rose selection."""
-    p = _palette((96, 14, 28), (40, 8, 14), (248, 232, 234), (224, 64, 96), dim=(190, 150, 156))
+    p = _palette((96, 14, 28), (40, 8, 14), (248, 232, 234), (200, 40, 78), dim=(190, 150, 156))
     brush = _stone("ruby.png", 0.9, QColor(90, 12, 26))
     if brush:
         p.setBrush(QPalette.Window, brush)
@@ -599,10 +624,21 @@ def _peacock_palette() -> QPalette:
     return p
 
 
+def _temple_palette() -> QPalette:
+    """Temple: A carved temple tower (photograph, toned down); ivory lists with dark text, a terracotta selection."""
+    p = _palette((222, 188, 140), (251, 246, 234), (46, 32, 20), (150, 74, 38), dim=(130, 112, 92))
+    brush = _stone("temple.png", 1.0, QColor(222, 188, 140))
+    if brush:
+        p.setBrush(QPalette.Window, brush)
+        p.setBrush(QPalette.Button, brush)
+    p.setColor(QPalette.Base, QColor(251, 246, 234))  # solid ivory: no picture behind the names
+    return p
+
+
 def _glass_palette() -> QPalette:
     """Glass: Pale and see-through, over the system's blurred backdrop."""
     # Frosted: Pale blue-white panes (the window itself is made a little see-through when this theme is chosen).
-    return _palette((222, 233, 245), (246, 250, 255), (16, 24, 36), (40, 120, 220), dim=(110, 120, 135))
+    return _palette((222, 233, 245), (246, 250, 255), (16, 24, 36), (30, 100, 200), dim=(110, 120, 135))
 
 
 # Extra drawing for a theme beyond its colors.
@@ -678,6 +714,17 @@ THEME_CSS = {
         "QMenu::item:selected { background: #1a1a1c; color: #fafaf8; }"
         + _STONE_SCROLL.format(groove="rgba(250,250,248,0.5)", handle="rgba(20,20,22,0.45)", hover="rgba(20,20,22,0.8)")
     ),
+    "Temple": (
+        "QListView, QTreeView { background: #fbf6ea; border: 1px solid rgba(110,78,44,0.7); border-radius: 3px; color: #2e2014; }"
+        "QToolBar, QMenuBar { border: none; background: rgba(251,246,234,0.88); }"
+        "QMenuBar::item { background: transparent; color: #2e2014; }"
+        "QTabBar::tab { background: rgba(251,246,234,0.88); color: #2e2014; border: 1px solid rgba(110,78,44,0.7); border-bottom: none;"
+        " border-top-left-radius: 5px; border-top-right-radius: 5px; padding: 5px 10px; }"
+        "QTabBar::tab:selected { background: #fffaf0; }"
+        "QMenu { background: #fbf6ea; color: #2e2014; border: 1px solid rgba(110,78,44,0.7); }"
+        "QMenu::item:selected { background: #964a26; color: #fffaf0; }"
+        + _STONE_SCROLL.format(groove="rgba(251,246,234,0.6)", handle="rgba(110,78,44,0.55)", hover="rgba(150,74,38,0.85)")
+    ),
     "Iceberg": (
         "QListView, QTreeView { background: rgba(255,255,255,0.88); border: 1px solid rgba(120,170,225,0.9); border-radius: 3px; }"
         "QToolBar, QMenuBar { border: none; background: qlineargradient(x1:0, y1:0, x2:1, y2:1,"
@@ -706,7 +753,7 @@ def _light_palette() -> QPalette:
     window = QColor(240, 240, 240)
     base = QColor(255, 255, 255)
     text = QColor(20, 20, 20)
-    highlight = QColor(42, 130, 218)
+    highlight = QColor(32, 112, 200)
 
     palette.setColor(QPalette.Window, window)
     palette.setColor(QPalette.WindowText, text)
@@ -768,11 +815,11 @@ for _d in (THEME_TRAIL, THEME_BADGE_MOTION, THEME_DIVIDER, THEME_CHEVRON, THEME_
         _d["Retro Light"] = _d["Retro Dark"] = _d["Retro"]
 
 # The selected tab's mark: A bar in the theme's accent along its open edge.
-TAB_MARK = {"Ruby": "#ff6f8a", "Panda": "#1a1a1c", "Peacock": "#e0b62e", "Neon": "#ff2bd6", "Glass": "#2878dc", "Iceberg": "#5aa0e6",
+TAB_MARK = {"Ruby": "#ff6f8a", "Panda": "#1a1a1c", "Peacock": "#e0b62e", "Temple": "#a0522d", "Neon": "#ff2bd6", "Glass": "#2878dc", "Iceberg": "#5aa0e6",
             "Marble": "#786e64", "Retro": "#0a246a", "Retro Light": "#0a246a", "Retro Dark": "#5b86ff", "Basic Light": "#2a82da", "Basic Dark": "#2a82da", "(System)": "#2a82da"}
 
 
-_CURRENT = ["(System)"]
+_CURRENT = ["Basic Light"]
 _MENU_FILTER: list = []
 
 
@@ -785,7 +832,7 @@ def _glass_menus(app) -> None:
 
     class _Filter(QObject):
         def eventFilter(self, obj, event):
-            if event.type() == QEvent.Polish and isinstance(obj, QMenu) and _CURRENT[0] == "Glass" and not obj.property("glass"):
+            if event.type() == QEvent.Polish and isinstance(obj, QMenu) and load_theme() == "Glass" and not obj.property("glass"):
                 obj.setProperty("glass", True)
                 obj.setAttribute(Qt.WA_TranslucentBackground, True)
                 obj.setWindowFlags(obj.windowFlags() | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
@@ -811,7 +858,35 @@ def done_stay(setting) -> object:
     return THEME_DONE_STAY.get(load_theme(), 5)
 
 
-def apply_theme(app, name: str, defer_sheet: bool = False) -> None:
+class Theme:
+    """The look one window wears: its name, palette and style sheet (a window holds its own, so windows may differ)."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.palette = None
+        self.sheet = ""
+
+
+ACTIVE: list = [None]  # the name of the theme of the window being handled or painted (None: no window yet, the saved one)
+ACTIVE_WINDOW: list = [None]
+
+
+def activate(win) -> None:
+    """The theme-bound state of the program (chevron, bookmark mark, badge motion, progress, trail) set for `win`, until another window is handled."""
+    if ACTIVE_WINDOW[0] is win:
+        return
+    ACTIVE_WINDOW[0] = win
+    ACTIVE[0] = win.theme.name
+    win._theme_globals()
+
+
+def last_theme(path: Path | None = None) -> str:
+    """The theme chosen last, which a new window starts with."""
+    return load_settings(path)["theme"]
+
+
+def apply_theme(app, name: str, defer_sheet: bool = False, window=None) -> None:
+    """The theme on the application (no window yet) or on `window` alone: its sheet and palette are the window's own."""
     _CURRENT[0] = name
     _glass_menus(app)
     mark = TAB_MARK.get(name, "#2a82da")
@@ -822,6 +897,9 @@ def apply_theme(app, name: str, defer_sheet: bool = False) -> None:
              f" QTabBar::tab:selected:bottom {{ border-top: 3px solid {mark}; }}"
              f" QTabBar::tab:selected:left {{ border-right: 3px solid {mark}; }}"
              f" QTabBar::tab:selected:right {{ border-left: 3px solid {mark}; }}")
+    if window is not None:
+        _apply_to_window(app, window, name, sheet, defer_sheet)
+        return
     # The window's own part (its arrows) stays; each change of the sheet restyles every widget, so an unchanged one is not set again.
     old = app.styleSheet()
     if "/*arrows*/" in old:
@@ -831,19 +909,32 @@ def apply_theme(app, name: str, defer_sheet: bool = False) -> None:
         app.setProperty("rill_theme_sheet", sheet.split("/*arrows*/")[0])
     elif sheet != old:
         app.setStyleSheet(sheet)
-    # One style for every mode, so scrollbars and spacing look the same in each; "(System)" follows the operating system's light or dark setting. (Windows' native style ignores custom colors, so it is not used.)
+    # One style for every mode, so scrollbars and spacing look the same in each; (Windows' native style ignores custom colors, so it is not used.)
     # Once only: Setting the style again restyles every widget (seconds), and with a style sheet on, the style reports another name.
     if not app.property("rill_fusion"):
         app.setStyle("Fusion")
         app.setProperty("rill_fusion", True)
-    if name == "(System)":
-        from PySide6.QtCore import Qt
-
-        name = "Basic Dark" if app.styleHints().colorScheme() == Qt.ColorScheme.Dark else "Basic Light"
     palettes = {"Basic Dark": _dark_palette, "Retro": _retro_palette, "Retro Light": _retro_palette, "Retro Dark": _retro_dark_palette, "Neon": _neon_palette,
                 "Glass": _glass_palette, "Marble": _marble_palette, "Iceberg": _iceberg_palette, "Ruby": _ruby_palette, "Panda": _panda_palette,
-                "Peacock": _peacock_palette}
+                "Peacock": _peacock_palette, "Temple": _temple_palette}
     app.setPalette(_solid_controls(_keep_selection_visible(palettes.get(name, _light_palette)())))
+
+
+def _apply_to_window(app, window, name: str, sheet: str, defer_sheet: bool) -> None:
+    if not app.property("rill_fusion"):
+        app.setStyle("Fusion")
+        app.setProperty("rill_fusion", True)
+    shown = name
+    palettes = {"Basic Dark": _dark_palette, "Retro": _retro_palette, "Retro Light": _retro_palette, "Retro Dark": _retro_dark_palette, "Neon": _neon_palette,
+                "Glass": _glass_palette, "Marble": _marble_palette, "Iceberg": _iceberg_palette, "Ruby": _ruby_palette, "Panda": _panda_palette,
+                "Peacock": _peacock_palette, "Temple": _temple_palette}
+    pal = _solid_controls(_keep_selection_visible(palettes.get(shown, _light_palette)()))
+    window.theme.name, window.theme.palette, window.theme.sheet = name, pal, sheet
+    ACTIVE[0] = name
+    window.setPalette(pal)
+    if defer_sheet:
+        return  # the window sets it with its own parts (arrows, bands) right after
+    window._set_window_sheet()
 
 
 def _solid_controls(p: QPalette) -> QPalette:
@@ -942,7 +1033,7 @@ def _load_settings(path: Path) -> dict:
     if merged["theme"] == "Leaf":  # removed (its progress hard to read)
         merged["theme"] = "Basic Light"
     # Renamed: Light and Dark are Basic Light and Basic Dark; System, which follows the computer between them, is (System).
-    merged["theme"] = {"Light": "Basic Light", "Dark": "Basic Dark", "System": "(System)"}.get(merged["theme"], merged["theme"])
+    merged["theme"] = {"Light": "Basic Light", "Dark": "Basic Dark", "System": "Basic Light", "(System)": "Basic Light", "system": "Basic Light"}.get(merged["theme"], merged["theme"])
     if merged["theme"] == "Diamond":  # renamed
         merged["theme"] = "Iceberg"
     if merged["theme"] not in THEMES:
@@ -981,6 +1072,16 @@ def save_settings(data: dict, path: Path | None = None) -> None:
 
 
 def load_theme(path: Path | None = None) -> str:
+    """The theme of the window being handled or painted; the saved one before any window is."""
+    if path is None and ACTIVE[0]:
+        win = ACTIVE_WINDOW[0]
+        if win is None:
+            return ACTIVE[0]
+        try:
+            win.objectName()
+            return ACTIVE[0]
+        except RuntimeError:  # that window is gone: the saved theme again
+            ACTIVE[0] = ACTIVE_WINDOW[0] = None
     return load_settings(path)["theme"]
 
 

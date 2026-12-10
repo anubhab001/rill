@@ -19,6 +19,7 @@ from ..i18n import t, tid
 from ..names import count
 from . import address, between, marks, secrets
 from .manager import Manager, manager
+from .safety import is_risky, mark_from_internet, safe_name
 from .sftp import Cancelled, Connection, Entry, HostKeyChanged, HostKeyUnknown, NeedSecret, RemoteError
 
 
@@ -74,10 +75,11 @@ class _MarkedTree(QTreeView):
             r = QRectF(0, 0, side, side)
             r.moveCenter(QPointF(self.viewport().width() / 2, self.viewport().height() / 2))
             marks.draw(p, r, color, self.owner.transfer_dir, self.owner.phase)
-            if self.owner.number:  # the server's number beside the picture
+            look = marks.look_for(self.owner.window())
+            if self.owner.number and look["background"]:  # the server's number beside the picture (a plain background only, as the theme or Settings say)
                 f = p.font()
                 f.setBold(True)
-                f.setPixelSize(int(side * 0.4))
+                f.setPixelSize(int(side * 0.4 * look["size"]))
                 p.setFont(f)
                 p.setPen(color)
                 p.drawText(QRectF(r.right() - side * 0.05, r.top(), side * 0.6, side), Qt.AlignVCenter | Qt.AlignLeft, str(self.owner.number))
@@ -247,9 +249,19 @@ class RemoteView(QWidget):
         job.done.connect(self._connected)
         job.failed.connect(self._connect_failed)
 
+    def pq_note(self) -> str:
+        """One plain sentence when the key exchange is classical (empty when post-quantum or not known)."""
+        from .sftp import CLASSICAL_WARNING, is_post_quantum
+
+        kex = getattr(self.conn, "kex", "")
+        return CLASSICAL_WARNING if kex and not is_post_quantum(kex) else ""
+
     def _connected(self, path: str) -> None:
         self.path = path
         self.state = "online"
+        note = self.pq_note()
+        if note:
+            self.say(t(note))
         self._clear_message()
         self._show_state()
         self.load(self.path, record=True)
@@ -300,7 +312,7 @@ class RemoteView(QWidget):
         field = QLineEdit()
         field.setEchoMode(QLineEdit.Password)
         col.addWidget(field)
-        keep = QCheckBox(t("Keep the password in the system keyring"))
+        keep = QCheckBox(t("Keep password in system keyring"))
         keep.setVisible(secrets.available() and e.kind == "password")
         col.addWidget(keep)
         box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -498,14 +510,30 @@ class RemoteView(QWidget):
         remote = self._join(e.name)
         folder = self._temp / str(abs(hash(remote)))
         folder.mkdir(exist_ok=True)
-        local = folder / e.name
+        local = folder / safe_name(e.name)  # The name download_tree gives it
         self._transfer_job(lambda j: self._do_download([remote], folder, j, single=True), f"{t('Downloading')} {e.name}", e.size,
                            lambda _r, lp=str(local), rp=remote: self._opened_copy(lp, rp), direction="down")
 
     def _opened_copy(self, local: str, remote: str) -> None:
         self._opened[local] = remote
         self._watch.addPath(local)
+        mark_from_internet(local)
+        if is_risky(local) and not self._allow_run(Path(local).name):
+            self.say(tid("remote_not_opened"))
+            return
         QDesktopServices.openUrl(QUrl.fromLocalFile(local))
+
+    def _allow_run(self, name: str) -> bool:
+        """A program or script from a server runs only after a plain question, with Cancel as the default."""
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Warning)
+        box.setWindowTitle(t("Open"))
+        box.setText(tid("remote_open_risky", name=name, host=self.loc.host))
+        go = box.addButton(t("Open"), QMessageBox.AcceptRole)
+        box.addButton(t("Cancel"), QMessageBox.RejectRole)
+        box.setDefaultButton(box.buttons()[-1])
+        box.exec()
+        return box.clickedButton() is go
 
     def _copy_changed(self, local: str) -> None:
         # Editors replace the file; watch again, and wait a moment for the writes to end
@@ -675,7 +703,9 @@ class RemoteView(QWidget):
             job.progress.emit(done[0], total)
 
         for r in remotes:
-            self.conn.download_tree(r, folder, prog, job.cancel, self._resume_clash() if self._resume else None if single else self._clash_fn(False), self._resume)
+            arrived = self.conn.download_tree(r, folder, prog, job.cancel, self._resume_clash() if self._resume else None if single else self._clash_fn(False), self._resume)
+            if self._in_private_window() and not job.cancel.is_set():
+                self._scrub_arrived(arrived)
         return str(folder)
 
     def _local_size(self, p: Path) -> int:
@@ -691,9 +721,40 @@ class RemoteView(QWidget):
             done[0] += n
             job.progress.emit(done[0], total)
 
-        for p in locals_:
-            self.conn.upload_tree(p, folder, prog, job.cancel, self._resume_clash() if self._resume else self._clash_fn(replace), self._resume)
+        temp_copies = None
+        if self._in_private_window():
+            temp_copies = Path(tempfile.mkdtemp(prefix="rill-copy-"))
+            locals_ = self._scrubbed_copies(locals_, temp_copies)
+        try:
+            for p in locals_:
+                self.conn.upload_tree(p, folder, prog, job.cancel, self._resume_clash() if self._resume else self._clash_fn(replace), self._resume)
+        finally:
+            if temp_copies is not None:
+                shutil.rmtree(temp_copies, ignore_errors=True)
         return folder
+
+    def _in_private_window(self) -> bool:
+        win = self.window()
+        return bool(getattr(win, "private", False))
+
+    def _scrub_arrived(self, path: Path) -> None:
+        """A file that came from a server into a private window loses its metadata (the local copy only)."""
+        from .. import scrub
+
+        scrub.scrub_tree(path)
+
+    def _scrubbed_copies(self, paths: list[str], temp: Path) -> list[str]:
+        """What goes to a server from a private window: copies with the metadata out, in a temporary folder (the originals stay as they are)."""
+        from .. import scrub
+
+        out = []
+        for k, p in enumerate(paths):
+            dest = temp / str(k) / Path(p).name
+            dest.parent.mkdir(parents=True)
+            shutil.copytree(p, dest) if Path(p).is_dir() else shutil.copy2(p, dest)
+            scrub.scrub_tree(dest)
+            out.append(str(dest))
+        return out
 
     def download(self, entries: list[Entry], folder: str, move: bool = False) -> None:
         """To a local folder; moved: the items are removed on the server once all of them have arrived."""

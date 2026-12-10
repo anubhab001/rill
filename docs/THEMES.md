@@ -4,7 +4,6 @@ A theme sets colours and drawing (and its default chevron and open-folder mark);
 
 | Theme | Variant | Icons | Selected tab | Notes |
 |---|---|---|---|---|
-| System | Regular | line | blue bar | Light or Dark, as the system is |
 | Light, Dark | Regular | line | blue bar | |
 | Retro Light | Regular | pixel | navy blocks, sunken field | Grey keys that sink when pressed; square crumbs |
 | Retro Dark | Regular | pixel | light blue blocks, sunken field | The same keys in charcoal |
@@ -14,6 +13,7 @@ A theme sets colours and drawing (and its default chevron and open-folder mark);
 | Iceberg | Spacious | gloss | blue bar | Blue-white ice in jagged planes, glints |
 | Ruby | Spacious | gloss | rose bar | Deep red cut crystal, wine-dark lists, glints; rounded chevrons |
 | Peacock | Spacious | iridescent | gold bar | Feather-eye mosaic; Home a nest, Sorting a beak (opens when pressed), Grouping a talon, Search an eye (blinks) |
+| Temple | Spacious | engraved | terracotta bar | A carved temple tower (Ellora, photograph) behind solid ivory lists with dark text; nothing over the picture; the server number is on the clipboard mark |
 
 | Variant | Spacing | Letters | Column |
 |---|---|---|---|

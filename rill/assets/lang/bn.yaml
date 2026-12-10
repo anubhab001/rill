@@ -1,5 +1,7 @@
 name: বাংলা
 strings:
+  a_private_window_does_not_reopen_closed_tabs: গুপ্ত উইন্ডো বন্ধ ট্যাব ফিরিয়ে আনে না
+  a_private_window_does_not_reopen_closed_windows: গুপ্ত উইন্ডো বন্ধ উইন্ডো ফিরিয়ে আনে না
   all: সব
   all_shown: দেখানো সব
   alright: ঠিক আছে
@@ -282,6 +284,7 @@ strings:
   new_file_named: নতুন ফাইলের নাম
   new_folder: নতুন ফোল্ডার
   new_item: নতুন দ্রব্য
+  new_private_window: নতুন ব্যক্তিগত উইন্ডো
   new_tab: নতুন ট্যাব
   new_tab_ctrl_t: নতুন ট্যাব (Ctrl+T)
   new_window: নতুন উইন্ডো
@@ -401,6 +404,7 @@ strings:
   right_of_name: নামের ডানে
   right_to_left: ডান থেকে বাঁয়ে
   rill_cascaded_file_viewer: রীল - সোপানযুক্ত ফাইল প্রদর্শক
+  rill_cascaded_file_viewer_private: রীল - সোপানযুক্ত ফাইল প্রদর্শক - গুপ্ত
   ring: বলয়
   rise: উত্থান
   rounded_triangle: গোলাকার ত্রিভুজ
@@ -455,6 +459,7 @@ strings:
   tag: ট্যাগ
   teal: তুঁতে
   terminal: টার্মিনাল
+  temple: মন্দির
   test: পরখ
   text: লেখা
   text_color: লেখার রং
@@ -491,6 +496,7 @@ strings:
   unfold_in_place: সেখানেই ছড়িয়ে
   unhide: দেখানো
   unpin: পিন সরানো
+  unspecified: (অনির্দিষ্ট)
   up: উপরে
   up_alt_up: উপরে (Alt+Up)
   up_to_10_items: ১০টি দ্রব্য পর্যন্ত
@@ -513,6 +519,7 @@ strings:
   move_to_previous: পূর্ববর্তীতে স্থানান্তর
   move_to_next: পরবর্তীতে স্থানান্তর
   move_to_last: শেষে স্থানান্তর
+  private_paren: (গুপ্ত)
   basic_light: সাধারণ লঘু
   basic_dark: সাধারণ গাঢ়
   basic_light_system: সাধারণ লঘু (সিস্টেম)
@@ -678,6 +685,7 @@ strings:
   moving_to_menu: সরানো
   closes_after_open: বন্ধ হয় (খোলা থাকার পর)
   closes_after_unused: বন্ধ হয় (অব্যবহৃত থাকার পর)
+  this_private_window_closes_in_a_minute: এই গুপ্ত উইন্ডো এক মিনিটে বন্ধ হবে
   address_and_back_to_the_list: 'ঠিকানায় যাওয়া, আবার তালিকায় ফেরা'
   last_tab_used: 'সর্বশেষ ব্যবহৃত ট্যাব'
   last_window_used: 'সর্বশেষ ব্যবহৃত উইন্ডো'
@@ -751,12 +759,17 @@ strings:
   remote_style_text: "লেখা: (দূরবর্তী)"
   remote_style_both: "লেখা ও চিহ্ন: (দূরবর্তী) 🌐"
   remote_delete_asks: "{host}-এ {what} স্থায়ীভাবে মোছা হবে। ফেরানো যাবে না"
+  remote_server_tip: "আমন্ত্রক {name}\nআমন্ত্রক: {host}\nব্যবহারকারী: {user}"
   remote_downloaded: "{n} {folder}-এ নিম্নবোঝাই হয়েছে"
   remote_key_changed: "{host}-এর চাবি বদলেছে (আগে {old}, এখন {new}); সংযোগ প্রত্যাখ্যাত। অন্য কোনো যন্ত্র তার জায়গায় উত্তর দিতে পারে। সার্ভার নতুন করে বসানো হলে দূরবর্তী সংযোগে আমন্ত্রকের চাবি বিস্মরণ করে আবার সংযোগ করা হবে"
   remote_name_taken: "{name} এখানে আগেই আছে"
   remote_queued: "আগের স্থানান্তরের পরে অপেক্ষায়: {n}"
+  remote_require_pq: "কোয়ান্টাম-পরবর্তী কী-বিনিময় আবশ্যক"
+  remote_pq_warning: "এই সার্ভার কোয়ান্টাম-পরবর্তী কী-বিনিময় দেয় না; রেকর্ড করা যোগাযোগ পরে ডিক্রিপ্ট করা যেতে পারে।"
   remote_unknown_host: "{host} আমন্ত্রক রিলের কাছে নতুন ({kind} {fingerprint})। বিশ্বাস করে এগোনো হবে"
   remote_upload_changes: "{name} সংরক্ষিত হয়েছে। পরিবর্তন {host}-এ ঊর্ধ্ববোঝাই করা হবে"
+  remote_open_risky: "{name} {host} আমন্ত্রক থেকে আসা একটি প্রোগ্রাম বা লিপি; খুললে তা চলতে পারে। তবুও খোলা হবে"
+  remote_not_opened: "খোলা হয়নি"
   remote_uploaded: "{n} {host}-এ ঊর্ধ্ববোঝাই হয়েছে"
   remote_err_unreachable: "{host}-এর {port} দ্বারে সংযোগ প্রত্যাখ্যাত বা উত্তরহীন। সার্ভার হয়তো চলছে না, অথবা ঠিকানা ভুল।"
   remote_removed: "{name} অপসারিত হয়েছে"

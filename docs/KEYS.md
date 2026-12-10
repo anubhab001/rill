@@ -63,6 +63,8 @@ The **remote tab** keys work in the list of a remote tab.
 | Ctrl+N | New window |
 | Ctrl+Alt+N | Same window (both snap to half) |
 
+| Ctrl+Shift+P | New private window |
+
 
 <!-- edition: remote -->
 | Ctrl+Shift+R | Remote connection |

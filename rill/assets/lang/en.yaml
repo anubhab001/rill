@@ -1,5 +1,7 @@
 name: English (US)
 strings:
+  a_private_window_does_not_reopen_closed_tabs: A private window does not reopen closed tabs
+  a_private_window_does_not_reopen_closed_windows: A private window does not reopen closed windows
   all: All
   all_shown: All shown
   alright: Alright
@@ -196,7 +198,7 @@ strings:
   icon_size_ctrl_wheel_and_set: 'Icon: Size (Ctrl+Wheel) and set'
   icons_beside_names_off_names_only: 'Icons beside names (Off: Names only)'
   ignore_space: Ignore space
-  in_the_window: In the window
+  in_the_window: In window
   including_parent_folder: Including parent folder
   indigo: Indigo
   invert: Invert
@@ -282,6 +284,7 @@ strings:
   new_file_named: New file named
   new_folder: New folder
   new_item: New item
+  new_private_window: New private window
   new_tab: New tab
   new_tab_ctrl_t: New tab (Ctrl+T)
   new_window: New window
@@ -401,6 +404,7 @@ strings:
   right_of_name: Right of name
   right_to_left: Right to left
   rill_cascaded_file_viewer: Rill - Cascaded File Viewer
+  rill_cascaded_file_viewer_private: Rill - Cascaded File Viewer - Private
   ring: Ring
   rise: Rise
   rounded_triangle: Rounded triangle
@@ -455,6 +459,7 @@ strings:
   tag: Tag
   teal: Teal
   terminal: Terminal
+  temple: Temple
   test: Test
   text: Text
   text_color: Text color
@@ -491,6 +496,7 @@ strings:
   unfold_in_place: Unfold in place
   unhide: Unhiding
   unpin: Unpinning
+  unspecified: (Unspecified)
   up: Up
   up_alt_up: Up (Alt+Up)
   up_to_10_items: Up to 10 items
@@ -513,6 +519,7 @@ strings:
   move_to_previous: Moving to previous
   move_to_next: Moving to next
   move_to_last: Moving to last
+  private_paren: (Private)
   basic_light: Basic Light
   basic_dark: Basic Dark
   basic_light_system: Basic Light (System)
@@ -678,6 +685,7 @@ strings:
   moving_to_menu: Moving to
   closes_after_open: Closes after (open)
   closes_after_unused: Closes after (unused)
+  this_private_window_closes_in_a_minute: This private window closes in a minute
   address_and_back_to_the_list: 'Into the address, and back to the list'
   last_tab_used: 'Last tab used'
   last_window_used: 'Last window used'
@@ -709,7 +717,7 @@ strings:
   remote_jump_host: "Jump host"
   remote_keep: "Keep"
   remote_keep_local_copy: "Keep local copy"
-  remote_keep_password: "Keep the password in the system keyring"
+  remote_keep_password: "Keep password in system keyring"
   remote_keep_alive: "Keep-alive"
   remote_key_file: "Key file"
   remote_loading: "Loading"
@@ -751,12 +759,17 @@ strings:
   remote_style_text: "Text: (Remote)"
   remote_style_both: "Text and icon: (Remote) 🌐"
   remote_delete_asks: "Delete {what} on {host} for good. It cannot be undone"
+  remote_server_tip: "Server {name}\nHost: {host}\nUser: {user}"
   remote_downloaded: "{n} downloaded to {folder}"
   remote_key_changed: "The key of {host} changed (was {old}, now {new}); the connection is refused. Another machine may be answering in its place. If the server was reinstalled, use Forget host key in Remote connection, then connect again"
   remote_name_taken: "{name} already exists here"
   remote_queued: "Waiting behind the transfers before it: {n}"
+  remote_require_pq: "Require post-quantum key exchange"
+  remote_pq_warning: "This server offers no post-quantum key exchange; recorded traffic could be decrypted later."
   remote_unknown_host: "The host {host} is new to Rill ({kind} {fingerprint}). Trust it and continue"
   remote_upload_changes: "{name} was saved. Upload the changes to {host}"
+  remote_open_risky: "{name} is a program or script from {host}, and opening it may run it. Open it anyway"
+  remote_not_opened: "Not opened"
   remote_uploaded: "{n} uploaded to {host}"
   remote_err_unreachable: "Cannot connect to {host} on port {port}: refused, or no answer. The server may not be running, or the address may be wrong."
   remote_removed: "Removed {name}"

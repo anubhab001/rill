@@ -737,6 +737,10 @@ def group_key(model, index, by: str) -> str:
             if n <= limit:
                 return name
         return "Huge (1 GB or more)"
+    from .operations import is_unspecified
+
+    if is_unspecified(model.lastModified(index).toSecsSinceEpoch()):
+        return "(Unspecified)"  # written in a private window: a group of its own
     age = time.time() - model.lastModified(index).toSecsSinceEpoch()
     for limit, name in ((86400, "Today"), (2 * 86400, "Yesterday"), (7 * 86400, "This week"),
                         (31 * 86400, "This month"), (365 * 86400, "This year")):
@@ -2141,7 +2145,7 @@ class FileView(QWidget):
         self._main_layout.removeWidget(self._halves)
         # The other half closed while it copies or moves: they go on in a window of their own (as for a closed tab).
         win = self.window()
-        if twin.busy() and hasattr(win, "_finish_apart"):
+        if twin.busy() and not getattr(win, "private", False) and hasattr(win, "_finish_apart"):
             win._finish_apart(twin)
         else:
             twin.stop_work()
@@ -2315,7 +2319,8 @@ class FileView(QWidget):
         many = self.chosen_paths()
         several = len(many) > 1 and path in many
         item("Renaming\tF2", lambda: self._rename(path))
-        item("Moving to Recycle Bin\tDelete", lambda: self._delete_many(many, False) if several else self._delete(path))
+        if not getattr(self.status, "private", False):  # a private window has no Recycle Bin: Delete there is permanent
+            item("Moving to Recycle Bin\tDelete", lambda: self._delete_many(many, False) if several else self._delete(path))
         item("Permanent deletion\tShift+Delete", lambda: self._delete_many(many, True) if several else self._delete(path, permanent=True))
         menu.addSeparator()
         from . import tools
@@ -2325,7 +2330,7 @@ class FileView(QWidget):
         for label, _ext in tools.FORMATS:
             pack.addAction(label, lambda f=label: self.say(f"Compress {tools.compress(chosen, f).name}"))
         if not is_dir and ops.is_archive(path):
-            item("Extraction here", lambda: self.say(f"Extract {ops.extract(path).name}"))
+            item("Extraction here", lambda: self._extract_here(path))
         files = [p for p in chosen if Path(p).is_file()]
         if len(files) > 1:
             sums = menu.addMenu(f"Checksum ({len(files)} files)")
@@ -2361,7 +2366,7 @@ class FileView(QWidget):
     def _open_in_window(self, path: str) -> None:
         win = self.window()
         if hasattr(win, "_open_new_window"):
-            win._open_new_window(paths=[path], rooted=True)
+            win._open_new_window(private=getattr(win, "private", False), paths=[path], rooted=True)
 
     def _space_menu(self, folder: str) -> QMenu:
 
@@ -2419,7 +2424,7 @@ class FileView(QWidget):
         if not self.clipboard.has_content():
             return
         self._transfer_paths(self.clipboard.paths, folder, self.clipboard.cut)
-        if self.clipboard.cut:
+        if self.clipboard.cut or getattr(self.window(), "private", False):
             self.clipboard.clear()
 
     def _new_folder_in(self, folder: str) -> None:
@@ -2500,7 +2505,12 @@ class FileView(QWidget):
                 self.history.push(Step("rename", [(str(old), str(new_path))]))
                 self.say(f"Rename {old.name} to {new_name}")
             else:
-                self.say(f"Rename {old.name} failed: {qfile.errorString()}")
+                from . import adminui, elevate
+
+                if not os.access(str(old.parent), os.W_OK) or "denied" in qfile.errorString().lower():
+                    adminui.offer(self, elevate.Request("rename", (str(old.absolute()),), new_name), f"Rename {old.name} failed: {qfile.errorString()}")
+                else:
+                    self.say(f"Rename {old.name} failed: {qfile.errorString()}")
 
         self.status.ask("New name" + (f" ({old.suffix} kept)" if keep_ext else ""), done, edit=shown, ok="Rename")
 
@@ -2552,27 +2562,28 @@ class FileView(QWidget):
                     p = Path(path)
                     remove_tree(p) if p.is_dir() else p.unlink()
                     self.say(f"Erase {name}")
+                    self.status.flash_mark("erase")
                 except OSError as exc:
-                    from .operations import as_administrator, needs_admin
+                    from . import adminui, elevate
+                    from .operations import needs_admin
 
                     if needs_admin(str(exc)):
-                        self.status.ask(f"{name}: Administrator rights needed for deletion",
-                                        lambda yes, _all: yes and as_administrator("delete", [path]), ok="As administrator")
+                        adminui.offer(self, elevate.Request("delete", (str(Path(path).absolute()),)), f"Erase {name} failed: {exc}")
                     else:
-                        self.say(f"Move {name} to Recycle Bin failed: {exc}")
+                        self.say(f"Erase {name} failed: {exc}")
                 return
             qfile = QFile(path)
             if qfile.moveToTrash():
                 self.history.push(Step("trash", [(path, qfile.fileName())]))
                 self.say(f"Move {name} to Recycle Bin")
+                self.status.flash_mark("trash")
             else:
                 self.say(f"Move {name} to Recycle Bin failed")
                 # Often a matter of rights: offer to try as administrator.
                 if not os.access(str(Path(path).parent), os.W_OK) or "denied" in qfile.errorString().lower():
-                    from .operations import as_administrator
+                    from . import adminui, elevate
 
-                    self.status.ask(f"{name}: Administrator rights needed for permanent deletion",
-                                    lambda yes, _all: yes and as_administrator("delete", [path]), ok="As administrator")
+                    adminui.offer(self, elevate.Request("delete", (str(Path(path).absolute()),)), f"Move {name} to Recycle Bin failed")
 
         key = "confirm_permanent" if permanent else "confirm_delete"
         if self.setting(key, permanent) and not getattr(self, "_asked_already", False):
@@ -2774,6 +2785,22 @@ class FileView(QWidget):
 
     def _delete_current(self, permanent: bool = False) -> None:
         paths = self.chosen_paths()
+        if paths and not permanent and getattr(self.status, "private", False):
+            from .names import count
+
+            what = Path(paths[0]).name if len(paths) == 1 else count(len(paths), "item", where="transfer")
+
+            def answer(yes, _all=False):
+                if yes:
+                    self._asked_already = True
+                    try:
+                        self._delete_current(permanent=True)
+                    finally:
+                        self._asked_already = False
+
+            self.status.ask(f"Permanent deletion of {what} (a private window has no Recycle Bin)",
+                            answer, ok="Delete permanently")
+            return
         if len(paths) == 1:
             self._delete(paths[0], permanent)
         elif paths:
@@ -2800,6 +2827,8 @@ class FileView(QWidget):
                         done.append(p)
             from .names import count
 
+            if done:
+                self.status.flash_mark("erase" if permanent else "trash")
             self.say(("Erase " + count(len(done), "item")) if permanent else f"Move {count(len(done), 'item')} to Recycle Bin")
 
         key = "confirm_permanent" if permanent else "confirm_delete"
@@ -2825,15 +2854,35 @@ class FileView(QWidget):
         self._copy_current(cut=True)
 
     def _set_clipboard(self, paths: list[str], *, cut: bool, remember: bool = True) -> None:
-        self.clipboard.set(paths, cut=cut, remember=remember)
+        self.clipboard.set(paths, cut=cut, remember=remember and not getattr(self.window(), "private", False))
+        self.clipboard.private = bool(getattr(self.window(), "private", False))
         self.status.shimmer()
         # Also placed on the real OS clipboard as file URLs, so a copy made here can be pasted into the system's own file manager too.
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(p) for p in paths])
+        mime.setData("application/x-rill-private", b"1" if getattr(self.window(), "private", False) else b"0")
         QGuiApplication.clipboard().setMimeData(mime)
 
     def drop(self, mime, target: str, mods) -> bool:
         """Something dropped into `target`: Files are moved or copied (Ctrl copies, Shift moves; otherwise a move on the same drive), links from a browser are downloaded, a picture or text becomes a new file. Returns whether it was a move."""
+        # Dragged from another Rill window of the other kind (private or public): Asked first.
+        if mime.hasFormat("application/x-rill-private") and not getattr(self, "_crossing_ok", False):
+            source = bytes(mime.data("application/x-rill-private")) == b"1"
+            if bool(getattr(self.window(), "private", False)) != source:
+                from PySide6.QtCore import QMimeData
+
+                keep = QMimeData()
+                keep.setUrls(mime.urls())
+
+                def go():
+                    self._crossing_ok = True
+                    try:
+                        self.drop(keep, target, mods)
+                    finally:
+                        self._crossing_ok = False
+
+                self._crossing(source, go)
+                return False
         # edition: remote
         if mime.hasFormat("application/x-rill-remote"):
             from .remote import between
@@ -2986,8 +3035,10 @@ class FileView(QWidget):
         target_dir = Path(self.current_path())
         if index.isValid() and not self.model.isDir(index):
             target_dir = target_dir.parent
+        if self._crossing(getattr(self.clipboard, "private", None), lambda: self._transfer_paths(self.clipboard.paths, str(target_dir), self.clipboard.cut)):
+            return
         self._transfer_paths(self.clipboard.paths, str(target_dir), self.clipboard.cut)
-        if self.clipboard.cut:
+        if self.clipboard.cut or getattr(self.window(), "private", False):
             self.clipboard.clear()
 
     def duplicate(self, paths: list[str], ask_where: bool = False) -> None:
@@ -3019,6 +3070,12 @@ class FileView(QWidget):
         if not paths:
             return
         t = Transfer(paths, target, move=move, clash_choice=self.setting("on_clash", "ask"))
+        t.strip_meta = bool(getattr(self.window(), "private", False))  # a private window carries no dates over
+        if t.strip_meta:
+            from . import scrub
+
+            win = self.window()
+            t.date_choice = scrub.date_choice(lambda k, d=None: win._settings.get(k, d), win.theme.name)
         title = ("Move " if move else "Paste ") + (Path(paths[0]).name if len(paths) == 1 else f"{len(paths)} items")
         row = self.status.add_transfer(t, title)
         self._rows[t] = row
@@ -3030,10 +3087,16 @@ class FileView(QWidget):
         t.start()
 
     def _after_cancel(self, t, step) -> None:
-        """A cancelled copy or move: Asked whether to put everything back."""
+        """A cancelled copy or move: A private window puts everything back at once (it leaves nothing behind); a public one asks whether to."""
         from .operations import revert_transfer
 
         verb = "move" if t.move else "copy"
+        if getattr(self.status, "private", False):
+            try:
+                revert_transfer(t, step)
+            except OSError:
+                pass
+            return
         if step is None and t.partial is None:
             return
         n = len(step.pairs) if step is not None else 0
@@ -3052,6 +3115,9 @@ class FileView(QWidget):
         self.status.ask(f"Revert of the cancelled {verb} ({done})", answer, ok="Revert")
 
     def _on_clash(self, t, name: str) -> None:
+        if getattr(self.status, "closed", False) and getattr(self.window(), "private", False):
+            t.cancel()  # a private window, its status line closed: no question; the copy is cancelled (and so put back)
+            return
         if getattr(self.status, "closed", False):
             self.status.setVisible(True)  # a question shows even when the line was closed
         # The situation first, then the question.
@@ -3095,15 +3161,13 @@ class FileView(QWidget):
                     _T.singleShot(int(float(stay) * 1000), lambda r=row: self._fade_row(r))
             else:
                 self.status.remove_transfer(row)
-        from .operations import as_administrator, needs_admin
+        from . import adminui, elevate
+        from .operations import needs_admin
 
         if step is None and needs_admin(text):
             verb = "move" if t.move else "copy"
-            sources = [str(s) for s in t.sources]
-            self.status.ask(f"{QDir.toNativeSeparators(__import__('rill.operations', fromlist=['short_form']).short_form(t.target))}: Administrator rights needed for the {verb}",
-                            lambda yes, _all: yes and as_administrator(verb, sources, str(t.target)) and self.say(f"{verb.title()} as administrator"),
-                            ok="As administrator")
-            self.say(("Move " if t.move else "Paste ") + (t.sources[0].name if len(t.sources) == 1 else f"{len(t.sources)} items") + " needs administrator rights")
+            adminui.offer(self, elevate.Request(verb, tuple(str(Path(x).absolute()) for x in t.sources), str(Path(t.target).absolute())),
+                          ("Move " if t.move else "Paste ") + (t.sources[0].name if len(t.sources) == 1 else f"{len(t.sources)} items") + " needs administrator rights")
             return
         if step is not None:
             self.history.push(step)
@@ -3144,9 +3208,20 @@ class FileView(QWidget):
         except RuntimeError:
             pass
 
+    def _crossing(self, source_private, go) -> bool:
+        """From a private window into a public one, or the other way: Asked first (a private window writes no dates; a public one keeps them). True when asked (go() runs on yes)."""
+        here = bool(getattr(self.window(), "private", False))
+        if source_private is None or bool(source_private) == here:
+            return False
+        what = "into a private window (no dates kept)" if here else "from a private window into a public one"
+        self.status.ask(f"Copy or move {what}", lambda yes, _all: yes and go(), ok="Go on")
+        return True
 
     def _ask_revert(self, t, step, row, snap) -> None:
-        """Revert asks first (a click by accident)."""
+        """Revert in a public window asks first (a click by accident); a private one keeps nothing, so it reverts at once."""
+        if getattr(self.window(), "private", False):
+            self._revert_done(t, step, row, snap)
+            return
         what = "move" if t.move else "copy"
         self.status.ask(f"Revert of the {what}: everything back as it was before", lambda yes, _all: yes and self._revert_done(t, step, row, snap),
                         ok="Revert", ok_icon="revert")
@@ -3227,7 +3302,13 @@ class FileView(QWidget):
                 self.history.push(Step("new_folder", [("", str(new_dir))]))
                 self.say(f"New folder {name}")
             except OSError as exc:
-                self.say(f"New folder {name} failed: {exc}")
+                from . import adminui, elevate
+                from .operations import needs_admin
+
+                if needs_admin(str(exc)):
+                    adminui.offer(self, elevate.Request("mkdir", (str(target_dir.absolute()),), name), f"New folder {name} failed: {exc}")
+                else:
+                    self.say(f"New folder {name} failed: {exc}")
 
         self.status.ask("New folder", done, edit="New folder", ok="Create")
 
@@ -3290,8 +3371,27 @@ class FileView(QWidget):
             self.say(("Hide " if hidden.isChecked() else "Unhide ") + Path(current).name)
         if readonly.isChecked() == os.access(current, os.W_OK):
             mode = os.stat(current).st_mode
-            os.chmod(current, (mode & ~stat.S_IWRITE) if readonly.isChecked() else (mode | stat.S_IWRITE))
-            self.say(("Read-only " if readonly.isChecked() else "Writable ") + Path(current).name)
+            try:
+                os.chmod(current, (mode & ~stat.S_IWRITE) if readonly.isChecked() else (mode | stat.S_IWRITE))
+                self.say(("Read-only " if readonly.isChecked() else "Writable ") + Path(current).name)
+            except PermissionError as exc:
+                from . import adminui, elevate
+
+                adminui.offer(self, elevate.Request("readonly", (str(Path(current).absolute()),), "", "on" if readonly.isChecked() else "off"),
+                              f"{Path(current).name}: {exc}")
+
+    def _extract_here(self, path: str) -> None:
+        """Extraction next to the archive; a protected place (a zip only) offers administrator rights."""
+        try:
+            self.say(f"Extract {ops.extract(path).name}")
+        except PermissionError as exc:
+            from . import adminui, elevate
+
+            where = str(Path(path).absolute().parent)
+            if Path(path).suffix.lower() == ".zip":
+                adminui.offer(self, elevate.Request("extract", (str(Path(path).absolute()),), where), f"Extract {Path(path).name} failed: {exc}")
+            else:
+                self.say(f"Extract {Path(path).name} failed: {exc}")
 
     def _set_address(self, path: str) -> None:
         if hasattr(self, "setting"):

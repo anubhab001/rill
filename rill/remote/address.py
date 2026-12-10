@@ -25,6 +25,7 @@ class Location:
     compression: bool = False
     host_key_policy: str = "ask"  # ask: unknown hosts are asked about; strict: refused
     jump: str = ""  # A host to go through: user@host:port
+    require_pq: bool = False  # Refuse a server that offers no post-quantum key exchange
 
     def label(self) -> str:
         return self.name or (f"{self.user}@{self.host}" if self.user else self.host)
@@ -37,14 +38,14 @@ class Location:
         return {"name": self.name, "host": self.host, "port": self.port, "user": self.user,
                 "key_file": self.key_file, "folder": self.folder, "timeout": self.timeout,
                 "keepalive": self.keepalive, "compression": self.compression, "host_key_policy": self.host_key_policy,
-                "jump": self.jump}
+                "jump": self.jump, "require_pq": self.require_pq}
 
     @staticmethod
     def from_json(d: dict) -> "Location":
         return Location(host=str(d.get("host", "")), user=str(d.get("user", "")), port=int(d.get("port") or 22),
                         folder=str(d.get("folder") or ""), name=str(d.get("name", "")), key_file=str(d.get("key_file", "")),
                         timeout=int(d.get("timeout") or 0), keepalive=int(d.get("keepalive", -1)), compression=bool(d.get("compression", False)),
-                        host_key_policy=str(d.get("host_key_policy") or "ask"), jump=str(d.get("jump", "")))
+                        host_key_policy=str(d.get("host_key_policy") or "ask"), jump=str(d.get("jump", "")), require_pq=bool(d.get("require_pq", False)))
 
 
 def is_remote(text: str) -> bool:

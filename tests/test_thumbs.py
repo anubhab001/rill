@@ -28,10 +28,10 @@ def test_list_paints_before_thumbnails_are_done(tmp_path) -> None:
 
     app = QApplication.instance() or QApplication([])
     _pictures(tmp_path, 120)
-    prov = iconpack.provider()
+    w = MainWindow(str(tmp_path))
+    prov = w.icon_provider  # each window has its own provider
     prov.disk_cache = False
     prov._thumbs.clear()
-    w = MainWindow(str(tmp_path))
     w.resize(900, 500)
     w.show()
     app.processEvents()

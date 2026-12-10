@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rill"
-version = "28"
+version = "29"
 description = "A file browser built around the cascade (Miller columns), for Windows and Linux."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -20,7 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 build = ["pyinstaller>=6.10"]
-remote = ["paramiko>=3.4", "keyring>=24"]  # edition: remote
+remote = ["paramiko>=5.1", "keyring>=24"]  # edition: remote
 
 [project.gui-scripts]
 rill = "rill.app:main"

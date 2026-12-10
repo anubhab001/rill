@@ -360,7 +360,17 @@ _PROVIDER: list = []
 
 
 def provider() -> PackIcons:
-    """The one provider every list and the Place pane use (made once the application exists)."""
+    """The provider of the window handled or painted (each window has its own, as its theme may differ from another's); a default one before any window."""
+    from . import theme as _theme
+
+    win = _theme.ACTIVE_WINDOW[0]
+    if win is not None:
+        try:
+            own = win.icon_provider
+        except (AttributeError, RuntimeError):
+            own = None
+        if own is not None:
+            return own
     if not _PROVIDER:
         _PROVIDER.append(PackIcons())
     return _PROVIDER[0]

@@ -26,12 +26,17 @@ A remote location is a folder on another machine, reached over SFTP (SSH). It op
 - Order tried: the ssh-agent (or Pageant on Windows), the key file named in the saved location or in `~/.ssh/config`, the default keys (`id_ed25519`, `id_rsa`), then a password.
 - A password or a key passphrase is never written to the settings file. It is kept in the system's keyring (Windows Credential Manager, macOS Keychain, Secret Service) only when Remember is ticked, and asked for otherwise. Without a usable keyring nothing is remembered and the password is asked for each time; Rill says so.
 - The saved locations file (`remote.json` beside the settings) holds name, host, port, user, key file, start folder and nothing secret.
+- A private window (where it exists) never remembers a password and never writes a location.
 
 ## Host keys
 
 - Known hosts are kept in Rill's own file beside the settings, and the user's `~/.ssh/known_hosts` is read as well (never written).
 - On the first connection to a host the fingerprint (SHA256) is shown with the host name and the question: Trust and continue, or Cancel. Trusting writes it to Rill's file.
 - A changed key is refused with a plain warning that names the old and the new fingerprint, and no one-click override: the entry has to be removed in Remote connection first (Forget host key).
+
+## Key exchange
+
+- Paramiko 5.1 or later is required; it prefers the post-quantum exchange `mlkem768x25519-sha256`. After connecting, Rill reads the exchange agreed on. A classical one gives one sentence in the status line and in the tooltip of the remote mark: "This server offers no post-quantum key exchange; recorded traffic could be decrypted later." A saved location may set Require post-quantum key exchange (off by default), and then such a server is refused.
 
 ## Time, errors and reconnecting
 
@@ -43,7 +48,7 @@ A remote location is a folder on another machine, reached over SFTP (SSH). It op
 ## Transfers
 
 - A transfer is a job with a name, a size, a state and Cancel, run by a worker. It shows as a row of the status line of its tab (rill/remote/row.py), beside the rows of copies and moves: the server's mark with its number, what moves, a bar, how far and how fast, Cancel, and "and N waiting" when more are queued; the clipboard's arrow goes up or down with it. A tab without a status line uses its own bar. Copy chunks are 32 KiB (SFTP's usual limit), pipelined; progress is reported per chunk, never per file only.
-- Directories are walked first (the number of items and the bytes are counted), then moved item by item. Symbolic links are copied as links when both sides can, otherwise followed once.
+- Directories are walked first (the number of items and the bytes are counted), then moved item by item. Folder links on a server are not followed; a link to a file is copied as the file.
 - Clash: a name that already exists asks as for a local copy: Replace, Skip, Keep both (a name with a number).
 - Dates are kept where the target allows it (SFTP sets the modification time after a copy); permissions are kept as far as the target takes them.
 - A bandwidth limit per connection is planned (the same word, Speed, as the local copy limit).
@@ -56,12 +61,14 @@ Remote is an optional part. Each edition holds only its parts: `scripts/make_edi
 
 A remote tab is told apart from a local one: the tab name and the window title carry a mark (text `(Remote)`, an icon or both; Settings > Layout > Remote), a thin teal band runs across the top of the tab, and a large faint picture of the mark shows behind the list.
 
+A private window with a remote tab shows both marks.
 
 The mark is one picture for tab, window and background: a clipboard with a small square at its bottom right corner, and beside it the number (1 to 99) of the server. Every distinct server has its own number for the session; the same server shows the same number in every tab and window. Where the mark is text, the number follows it (`(Remote) 3`). During a transfer the mark carries the operation, in the set the status line's clipboard uses for local work (`rill/opmark.py`): an arrow up for an upload or a move out, an arrow down for a download, and a cross for a delete; the arrow moves a little in its direction. The clock behind it runs only while something is moving, so a tab at rest costs nothing.
 
 ## Windows
 
 - A remote window is a Rill window made for one location: its title carries the mark and the number, its icon is the mark, a teal band runs under its title, and its remote tabs have the faint picture.
+- A private window gives a private remote window (both marks).
 - Two windows side by side: one local and one remote; two remotes of the same host (they share one connection and one number); two remotes of different hosts (two numbers).
 - Drag and drop and copy or move between windows (and between tabs): local to remote and remote to local; remote to remote goes through this machine (a temporary folder) with one progress bar for both halves; on one connection a move is a rename on the server and nothing travels. A drag copies; Shift moves (the source is removed once everything has arrived). Remote items carry a small note (`application/x-rill-remote`) that only Rill reads.
 - The same marks show local work: while copies or moves run in a local tab, the clipboard button in the status line shows a down arrow (work coming in) or an up arrow (work going out) in the lower right of the board, moving in the same way. A local delete has no row, so it shows no mark.
@@ -91,6 +98,7 @@ Kept with each saved location: port, user, key file, timeout, keep-alive, compre
 
 Chosen by the developer on the user's request, for the user to confirm.
 
+1. Edition names stay public, private, remote and private-remote; files are named `rill-<edition>` (exe, installer, source folder), and the program shows "Rill" with the edition in the About window only.
 2. Remote delete always asks, with Cancel as the default. A recycle folder on the server is not used: other programs on the server would not know it, and it fills the user's quota unseen.
 3. Remote passwords: the system keyring when it exists. Where none exists, an encrypted file sealed by an app lock (a lock password, or the system's biometric check where available: Windows Hello, Touch ID), never plain text. The encrypted file and the app lock are still to be built.
 4. Remote opens in a tab or in a window, the user's choice (Settings > Layout > Remote > Opens in; the connection window has Connect and, beside it, Connect in the other). A tab keeps local and remote folders side by side in one window; windows put two views side by side on the screen, and files move between them by drag. Decided 2026-11-29 on the user's request, replacing "remote stays a tab".
@@ -110,4 +118,4 @@ Chosen by the developer for now; the user will revise later.
 3. printtool keeps the old fixed-corner signature for old settings; new settings use the placed signature.
 4. One style for the operation marks (arrows); no theme choice between arrows and a shimmer for now.
 5. A local delete gets a progress row when it is long (more than 50 items or more than half a second), so the cross shows; a short delete stays silent. (To build.)
-6. A server number in the toolbar with a tooltip (name, host, user) is built next. (To build.)
+6. A server number in the toolbar with a tooltip (name, host, user): built (2026-12-09). The mark with the server's number sits beside the clipboard while a remote tab is shown, and hides where a local tab is.

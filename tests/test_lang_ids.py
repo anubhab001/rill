@@ -16,6 +16,19 @@ def test_bengali_ids_and_lookup() -> None:
     assert list(i18n.languages(None)) == ["en-US", "bn"]
 
 
+def test_unspecified_found_in_any_language(tmp_path) -> None:
+    import os
+
+    from rill.operations import UNSPECIFIED
+    from rill.search import Query, item_matcher
+
+    plain, private = tmp_path / "a.txt", tmp_path / "b.txt"
+    plain.write_text("x")
+    private.write_text("y")
+    os.utime(private, (UNSPECIFIED, UNSPECIFIED))  # as a private window writes it
+    for typed in ("(Unspecified)", "unspecified", "(অনির্দিষ্ট)", "অনির্দিষ্ট"):
+        ok = item_matcher(Query(text=typed))
+        assert ok(str(private)) and not ok(str(plain)), typed
 
 
 def test_i18n_module_is_the_shared_one():

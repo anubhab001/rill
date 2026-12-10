@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 from pathlib import Path
 
 import paramiko
@@ -48,13 +49,25 @@ class HostKeys:
     def trust(self, host: str, port: int, key: paramiko.PKey) -> None:
         self.keys.add(entry_name(host, port), key.get_name(), key)
         self.own_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.own_file, "a", encoding="utf-8") as f:
-            f.write(f"{entry_name(host, port)} {key.get_name()} {key.get_base64()}\n")
+        lead = ""
+        if self.own_file.exists():
+            try:
+                lead = "" if self.own_file.read_bytes()[-1:] in (b"\n", b"") else "\n"  # A last line without its newline must not swallow this one
+            except OSError:
+                pass
+        # Owner only where the system has such a thing (on Windows the folder's rights apply)
+        fd = os.open(self.own_file, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8", newline="\n") as f:
+            f.write(f"{lead}{entry_name(host, port)} {key.get_name()} {key.get_base64()}\n")
 
     def forget(self, host: str, port: int) -> None:
         """Remove the host from Rill's own file (the user's file is never changed)."""
         name = entry_name(host, port)
         if self.own_file.is_file():
             keep = [ln for ln in self.own_file.read_text(encoding="utf-8").splitlines() if ln.split(" ", 1)[0] != name]
-            self.own_file.write_text("\n".join(keep) + ("\n" if keep else ""), encoding="utf-8")
+            tmp = self.own_file.with_name(self.own_file.name + ".tmp")
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                f.write("\n".join(keep) + ("\n" if keep else ""))
+            os.replace(tmp, self.own_file)
         self.__init__(self.own_file, self.user_file)

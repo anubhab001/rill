@@ -41,12 +41,12 @@ TITLES = {"public": "Rill", "remote": "Rill Remote"}
 
 # What each part owns, as paths under ROOT (glob patterns); removed from an edition without it.
 PARTS = {
-    "remote": ["rill/remote", "tests/test_remote_*.py", "tests/sftp_server.py", "docs/REMOTE.md"],
+    "remote": ["rill/remote", "tests/test_remote_*.py", "tests/test_private_remote_*.py", "tests/sftp_server.py", "docs/REMOTE.md"],
 }
 # Words that must not appear anywhere in an edition without the part (a test looks for them).
 WORDS = {"remote": ["remote", "sftp", "paramiko", "(?<![a-z-])keyring(?!s/|[.]gpg)"]}
 # Dependencies a part adds.
-REQUIRES = {"remote": ["paramiko>=3.4", "keyring>=24"]}
+REQUIRES = {"remote": ["paramiko>=5.1", "keyring>=24"]}
 BASE_REQUIRES = ["PySide6>=6.6", "pyyaml>=6.0", "pywinpty; sys_platform == 'win32'", "pyte", "psutil>=5.9"]
 
 _OPEN = re.compile(r"^\s*(?:#|%|<!--)\s*edition:\s*(not\s+)?(\w+)\s*(?:-->)?\s*$")
@@ -195,7 +195,7 @@ def build_source(edition: str, out: Path = OUT) -> Path:
             text = _readme(strip_text(text, parts), edition, parts)
         (dst / name).write_text(text, encoding="utf-8", newline="\n")
     for f in sorted((ROOT / "docs").glob("*.md")):
-        if f.name.startswith("BETA-"):  # a report of the development, not part of an edition
+        if f.name.startswith(("BETA-", "SECURITY-REVIEW")):  # a report of the development, not part of any edition
             continue
         if not _removed(f.relative_to(ROOT).as_posix(), parts):
             (dst / "docs").mkdir(exist_ok=True)
@@ -219,8 +219,8 @@ def _pyproject(text: str, edition: str, parts: tuple[str, ...]) -> str:
 
 
 def _readme(text: str, edition: str, parts: tuple[str, ...]) -> str:
-    has = {"public": "the file manager", "remote": "remote locations (SFTP)"}
-    mine = ["public"] + list(parts)
+    has = {"public": "the file manager with private windows", "remote": "remote locations (SFTP)"}
+    mine = ["public"] + [p for p in parts if p != "private"]
     line = f"Edition: {TITLES[edition]} ({', '.join(has[m] for m in mine)})."
     head, sep, rest = text.partition("\n")
     return head + "\n\n" + line + "\n" + rest

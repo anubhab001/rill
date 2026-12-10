@@ -698,6 +698,7 @@ class Sidebar(QSplitter):
         self._bookmarks_path = bookmarks_path
         self._recent_path = bookmarks_path.with_name("recent.json")
         self._group_look_path = bookmarks_path.with_name("bookmark_group_icons.json")
+        self.private = False  # A private window keeps nothing in Recent
         # Recent: "window" (each window its own) or "shared" (one for all).
         self.recent_scope = "window"
         self._own_recent: list[str] | None = None
@@ -1205,7 +1206,7 @@ class Sidebar(QSplitter):
 
     def add_recent(self, path: str) -> None:
         """The folder goes to the top of Recent. Not drives or the home folder (they have places of their own)."""
-        if not path or not Path(path).is_dir():
+        if self.private or not path or not Path(path).is_dir():
             return
         path = native(str(Path(path)))
         if Path(path).parent == Path(path) or Path(path) == Path(QDir.homePath()):

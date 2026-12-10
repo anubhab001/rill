@@ -157,6 +157,14 @@ class FileModel(QSortFilterProxyModel):
                 return provider.icon(self.src.fileInfo(self.mapToSource(index)))
         return super().data(index, role)
 
+    def mimeData(self, indexes):
+        """A drag carries whether it left a private window: dropped in the other kind of window, it is asked about first."""
+        mime = super().mimeData(indexes)
+        from PySide6.QtWidgets import QApplication
+
+        win = QApplication.activeWindow()
+        mime.setData("application/x-rill-private", b"1" if getattr(win, "private", False) else b"0")
+        return mime
 
     def setIconProvider(self, p) -> None:
         self.src.setIconProvider(p)

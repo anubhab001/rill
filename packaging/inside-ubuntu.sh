@@ -41,17 +41,7 @@ cp packaging/rill.desktop $app/rill.desktop; cp rill/assets/logo.png $app/rill.p
 printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/rill" "$@"\n' > $app/AppRun; chmod +x $app/AppRun
 curl -fsSL -o /appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$MACH.AppImage
 chmod +x /appimagetool
-RT=""
-if [ "$MACH" = aarch64 ]; then
-  curl -fsSL --retry 6 --retry-delay 3 -o /runtime https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-aarch64
-  RT="--runtime-file /runtime"
-  # Under qemu-user the kernel matches an ELF by its magic, and the AppImage mark in the header (bytes 8 to 10) stops that: it is cleared in the tool, and put back in the file made.
-  printf '\000\000\000' | dd of=/appimagetool bs=1 seek=8 conv=notrunc 2>/dev/null
-fi
-ARCH=$MACH /appimagetool --appimage-extract-and-run $RT $app /out/${pkg}-${version}-$MACH.AppImage > /dev/null 2>&1 || echo "AppImage failed"
-if [ "$MACH" = aarch64 ] && [ -f /out/${pkg}-${version}-$MACH.AppImage ]; then
-  printf 'AI\002' | dd of=/out/${pkg}-${version}-$MACH.AppImage bs=1 seek=8 conv=notrunc 2>/dev/null
-fi
+ARCH=$MACH /appimagetool --appimage-extract-and-run $app /out/${pkg}-${version}-$MACH.AppImage > /dev/null 2>&1 || echo "AppImage failed"
 # The folder for the .rpm step
 mkdir -p /out/tree && cp -r /dist/rill /out/tree/rill && cp packaging/rill.desktop /out/tree/ && cp rill/assets/logo.png /out/tree/rill.png
 echo done

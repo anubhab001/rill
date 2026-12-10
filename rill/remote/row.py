@@ -48,11 +48,9 @@ class RemoteRow(QWidget):
     def _icons(self, make) -> None:
         self._make = make or getattr(self, "_make", None)
         if self._make is None:
-            from PySide6.QtWidgets import QApplication
-
             from .. import icons
 
-            ink = icons.ink_for(QApplication.palette())
+            ink = icons.ink_for(self.palette())
             self._make = lambda name: icons.icon(name, ink)
         self.cancel.setIcon(self._make("close"))
 

@@ -159,6 +159,37 @@ def _forward(step: Step) -> None:
             Path(b).mkdir()
 
 
+# The time a private window gives what it writes (copies, moves into new places): 1 January 1980, shown as "(Unspecified)"; the original's dates are not carried over.
+UNSPECIFIED = 315532800
+
+
+def is_unspecified(secs: float) -> bool:
+    return abs(secs - UNSPECIFIED) < 3
+
+
+def _unspecified_text(dt):
+    """Shown for a date a private window wrote: "(Unspecified)"; None for any other."""
+    if hasattr(dt, "toSecsSinceEpoch") and is_unspecified(dt.toSecsSinceEpoch()):
+        from .i18n import t
+
+        return t("(Unspecified)")
+    return None
+
+
+def _register_date_text() -> None:
+    from . import i18n
+
+    i18n.date_hook(_unspecified_text)
+
+
+_register_date_text()
+
+
+def strip_dates(path: Path, when: float = UNSPECIFIED) -> None:
+    try:
+        os.utime(path, (when, when))
+    except OSError:
+        pass
 
 
 def _copy_any(src: Path, dest: Path) -> None:
@@ -304,6 +335,8 @@ class Transfer(QThread):
             try:
                 if self.move and _same_drive(src, dest):
                     os.replace(src, dest)
+                    if getattr(self, "strip_meta", False):
+                        self._scrub_moved(dest)
                     self._done += _size(dest)
                 else:
                     self._copy_tree(src, dest)
@@ -332,7 +365,29 @@ class Transfer(QThread):
         what = Path(pairs[0][0]).name if n == 1 else f"{n} items"
         self.cancelled = self._cancel
         text = f"{verb} {what}" + (" (cancelled)" if self._cancel else "")
+        if self.__dict__.get("scrub_notes") and not self._cancel:
+            from . import scrub
+
+            text += f" ({scrub.summary(self.scrub_notes)})"
         self.finished_step.emit(Step(kind, pairs) if pairs else None, text)
+
+    def _date(self, src=None) -> float:
+        """The date for a copy from a private window: the window's choice (Settings, else the theme's), one draw for each file."""
+        from . import scrub
+
+        choice = getattr(self, "date_choice", ("unspecified", ""))
+        if choice[0] == "keep" and src is not None:
+            try:
+                return os.stat(src).st_mtime  # the original time, kept
+            except OSError:
+                pass
+        return scrub.date_for(choice)
+
+    def _scrub_moved(self, dest: Path) -> None:
+        """A move inside the drive only renames: what arrived is scrubbed where it is (it is the item itself, as a move leaves no other)."""
+        from . import scrub
+
+        self.__dict__.setdefault("scrub_notes", []).extend(scrub.scrub_tree(dest))
 
     def _copy_tree(self, src: Path, dest: Path) -> None:
         if src.is_dir():
@@ -341,7 +396,7 @@ class Transfer(QThread):
                 if self._cancel:
                     return
                 self._copy_tree(child, dest / child.name)
-            shutil.copystat(src, dest)
+            strip_dates(dest, self._date(src)) if getattr(self, "strip_meta", False) else shutil.copystat(src, dest)
             return
         with open(src, "rb") as fin, open(dest, "wb") as fout:
             while True:
@@ -361,6 +416,12 @@ class Transfer(QThread):
                 self.progress.emit(self._done, self._total, src.name)
         if self._cancel:
             dest.unlink(missing_ok=True)
+        elif getattr(self, "strip_meta", False):
+            from . import scrub
+
+            note, removed = scrub.scrub_file(dest)  # the copy only: the metadata of its kind out of it
+            self.__dict__.setdefault("scrub_notes", []).append((dest.name, note, removed))
+            strip_dates(dest, self._date(src))  # a private window's copy: no dates carried over
         else:
             shutil.copystat(src, dest)
 
@@ -384,26 +445,3 @@ def needs_admin(text: str) -> bool:
     """Whether a failure reads as a lack of rights (Windows' "Access is denied", Python's PermissionError)."""
     t = text.lower()
     return "permission denied" in t or "access is denied" in t or "errno 13" in t or "winerror 5" in t
-
-
-def as_administrator(verb: str, sources: list[str], target: str | None = None) -> bool:
-    """Copy, move or delete again with administrator rights (Windows asks first, with its own UAC prompt): PowerShell's Copy-Item, Move-Item or Remove-Item run elevated. Returns whether the request was started."""
-    import sys
-
-    if sys.platform != "win32":
-        return False
-    import ctypes
-
-    def q(p: str) -> str:
-        return "'" + p.replace("'", "''") + "'"
-
-    items = ",".join(q(s) for s in sources)
-    if verb == "copy":
-        cmd = f"Copy-Item -LiteralPath {items} -Destination {q(target)} -Recurse -Force"
-    elif verb == "move":
-        cmd = f"Move-Item -LiteralPath {items} -Destination {q(target)} -Force"
-    else:
-        cmd = f"Remove-Item -LiteralPath {items} -Recurse -Force"
-    args = f'-NoProfile -WindowStyle Hidden -Command "{cmd}"'
-    r = ctypes.windll.shell32.ShellExecuteW(None, "runas", "powershell.exe", args, None, 0)
-    return r > 32

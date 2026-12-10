@@ -18,6 +18,7 @@ from PySide6.QtGui import (
 WEIGHT = 1.7
 # The arrow everywhere in the window (columns, address bar, Place, menus): "triangle" (filled) or "chevron" (a bent line). Set from Layout.
 ARROW_SHAPE = "triangle"
+THEME_KEY = ""  # the theme the pictures are made for (it is in the name of a saved picture, so windows in two themes do not share one)
 
 
 # A peacock feather's eye, from the outside in: golden green, bronze, turquoise, then the blue kidney with its dark core (the icons and the Peacock background share this drawing).
@@ -676,7 +677,7 @@ def png(name: str, ink: QColor, size: int = 16) -> str:
 
     folder = Path(QStandardPaths.writableLocation(QStandardPaths.CacheLocation) or ".") / "rill-icons"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{name.replace(' ', '-')}-{ink.name(QColor.HexArgb)[1:]}-{ARROW_SHAPE}-{size}.png"
+    path = folder / f"{name.replace(' ', '-')}-{ink.name(QColor.HexArgb)[1:]}-{ARROW_SHAPE}-{THEME_KEY}-{size}.png"
     if not path.exists():
         icon(name, ink, size=size).pixmap(size, size).save(str(path))
     return path.as_posix()
@@ -684,7 +685,7 @@ def png(name: str, ink: QColor, size: int = 16) -> str:
 
 # A theme's look for its icons.
 LOOKS = {"Neon": "glow", "Marble": "engraved", "Glass": "gloss", "Iceberg": "gloss", "Ruby": "gloss", "Panda": "plain",
-         "Retro": "plain", "Retro Light": "plain", "Retro Dark": "plain", "Peacock": "iridescent"}  # Retro: flat icons
+         "Retro": "plain", "Retro Light": "plain", "Retro Dark": "plain", "Peacock": "iridescent", "Temple": "engraved"}  # Retro: flat icons
 ACCENTS = {"Neon": QColor(255, 43, 214), "Peacock": QColor(201, 162, 39), "Ruby": QColor(255, 111, 138)}
 
 

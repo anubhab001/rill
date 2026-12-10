@@ -185,11 +185,9 @@ class TransferRow(QWidget):
         self._make = make or getattr(self, "_make", None)
         if self._make is None:
             # Not told the window's set yet: the plain set in the text's ink (icons, never words: a double bar for Pause, a cross for Cancel).
-            from PySide6.QtWidgets import QApplication
-
             from . import icons
 
-            ink = icons.ink_for(QApplication.palette())
+            ink = icons.ink_for(self.palette())
             self._make = lambda name: icons.icon(name, ink)
         self.pause.setText("")
         self.cancel.setText("")
@@ -448,6 +446,7 @@ class StatusArea(QWidget):
         self._hovered = False
         self.closed = False
         self.on_rows_grew = None  # set by the view: keeps the chosen item in sight
+        self.private = False  # set by the view: a private window's close cancels (and so reverts) running work
 
         top = QHBoxLayout()
         top.setContentsMargins(0, 0, 0, 0)
@@ -480,6 +479,15 @@ class StatusArea(QWidget):
             line.addWidget(icon_label)
             line.addWidget(label)
             msgs.addLayout(line)
+        # The two message lines keep their height whether they hold text or not: the status line never grows or shrinks as messages come and go.
+        from PySide6.QtGui import QFont, QFontMetrics
+
+        small = QFont(self.font())
+        small.setPixelSize(11)
+        for icon, label, face in ((self.last_icon, self.last, self.font()), (self.before_icon, self.before, small)):
+            label.setFixedHeight(QFontMetrics(face).height() + 1)
+            icon.setFixedHeight(label.height())
+            label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         top.addLayout(msgs)
         top.addWidget(self.detach_btn)
         top.addWidget(self.close_btn)
@@ -735,6 +743,9 @@ class StatusArea(QWidget):
         """The newest message on top, the one before it below; a known verb (Delete, Copy, Move, ...) shows as its icon, to save room."""
         if not text:
             return
+        if getattr(self, "private", False):
+            # A private window leaves no history: No last operation, none before it, nothing in the message log.
+            return
         if self._said:
             self._show(self.before_icon, self.before, self._said)
         self._said = text
@@ -784,7 +795,15 @@ class StatusArea(QWidget):
         return self._rows.count() > 0 or self._q.isVisibleTo(self)
 
     def close_line(self) -> None:
-        """Close: The status line hides, its copies and moves going on (Pane > Status line > Shown brings it back)."""
+        """Close: The status line hides, its copies and moves going on (Pane > Status line > Shown brings it back). A private window keeps nothing, so there the running work is cancelled, and so put back as it was."""
+        if self.private or getattr(self.window(), "private", False):
+            for k in range(self._rows.count()):
+                row = self._rows.itemAt(k).widget()
+                if row is not None and hasattr(row, "transfer"):
+                    try:
+                        row.transfer.cancel()
+                    except Exception:  # noqa: BLE001 - finished meanwhile
+                        pass
         self.closed = True
         if self._window is not None:
             self.toggle_detached()
@@ -878,13 +897,23 @@ class StatusArea(QWidget):
         rows = [self._rows.itemAt(k).widget() for k in range(self._rows.count())]
         rows = [r for r in rows if r is not None]
         if not rows:
-            return None
+            import time
+
+            flash = getattr(self, "_flash", None)
+            return flash[0] if flash and time.monotonic() < flash[1] else None
         kinds = [getattr(r.transfer, "kind", None) for r in rows]
         if "delete" in kinds:
             return "delete"
         if "up" in kinds or "move" in kinds or any(getattr(r.transfer, "move", False) for r in rows):
             return "up"
         return "down"
+
+    def flash_mark(self, kind: str, seconds: float = 1.4) -> None:
+        """The clipboard shows `kind` for a moment (a delete has no row of its own to show it while it lasts)."""
+        import time
+
+        self._flash = (kind, time.monotonic() + seconds)
+        self._operation_start()
 
     def _operation_tick(self) -> None:
         layer = getattr(self.clip_btn, "_ops", None)
@@ -1044,7 +1073,7 @@ class StatusArea(QWidget):
         return mine + every
 
     def ask(self, text: str, on_answer, *, choices=None, edit: str | None = None, for_all: bool = False, ok: str = "Alright", tip: str = "", rich: bool = False,
-            ok_icon: str = "check", extra=None) -> None:
+            ok_icon: str = "check", extra=None, cancel_default: bool = False) -> None:
         """Asks in the bar (or a dialog); on_answer(value, for_all) gets the typed text, the chosen key, or True; None when cancelled. With `for_all`, the list itself offers each choice for all (no box to tick)."""
         if choices and for_all:
             choices = self._with_all(choices)
@@ -1075,6 +1104,8 @@ class StatusArea(QWidget):
                     on_answer(picked, False)
             else:
                 box = QMessageBox(QMessageBox.Question, ok, plain, QMessageBox.Ok | QMessageBox.Cancel, self)
+                if cancel_default:
+                    box.setDefaultButton(QMessageBox.Cancel)
                 box.setTextFormat(Qt.PlainText)
                 b = box.exec()
                 on_answer(True if b == QMessageBox.Ok else None, False)
@@ -1143,6 +1174,10 @@ class StatusArea(QWidget):
         self._style_buttons(ok)
         self._on_answer = on_answer
         self._q.setVisible(True)
+        self._q_ok.setDefault(not cancel_default)
+        self._q_cancel.setDefault(cancel_default)
+        if cancel_default:  # a question about rights: Enter cancels
+            self._q_cancel.setFocus()
         self._update_shown()
 
     button_style = "icon"  # icon, text or both (Settings: button_style)
