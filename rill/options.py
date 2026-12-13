@@ -61,6 +61,7 @@ BEHAVIOR = {
     "split_on_choice": True,
     "background_effects": True,
     "background_strength": None,
+    "icon_boost": None,
     "thumbnails": True,
     "page_count": True,
     "status_names": 0,
@@ -125,6 +126,47 @@ class _Dialog(QDialog):
         QInputDialog.getText(self, "Written", "Fill in words in this file, then choose language again:",
                              text=str(path))
 
+    def slider(self, key, low, high, own) -> QWidget:
+        """A slider with its number and a button back to the theme's own value (`own()` gives it); the value None in the settings means the theme's."""
+        from PySide6.QtWidgets import QSlider
+
+        box = QWidget()
+        row = QHBoxLayout(box)
+        row.setContentsMargins(0, 0, 0, 0)
+        s = QSlider(Qt.Horizontal)
+        s.setRange(low, high)
+        shown = QLabel()
+        shown.setMinimumWidth(34)
+        reset = QPushButton("Theme's own")
+        cur = self._settings.get(key)
+        s.setValue(int(own() if cur is None else cur))
+        shown.setText(f"{s.value()}")
+        reset.setEnabled(cur is not None)
+
+        def moved(v: int) -> None:
+            shown.setText(f"{v}")
+            reset.setEnabled(True)
+            if not s.isSliderDown():  # while dragging, nothing is redrawn; on letting go it is
+                self._set(key, v)
+
+        def back() -> None:
+            self._set(key, None)
+            s.blockSignals(True)
+            s.setValue(int(own()))
+            s.blockSignals(False)
+            shown.setText(f"{s.value()}")
+            reset.setEnabled(False)
+
+        s.valueChanged.connect(moved)
+        s.sliderReleased.connect(lambda: self._set(key, s.value()))
+        reset.clicked.connect(back)
+        s.setObjectName(f"slider_{key}")
+        row.addWidget(s, 1)
+        row.addWidget(shown)
+        row.addWidget(reset)
+        box.slider = s
+        return box
+
     def check(self, key, text) -> QCheckBox:
         b = QCheckBox(text)
         b.setChecked(bool(self._settings.get(key, DEFAULTS[key])))
@@ -134,6 +176,8 @@ class _Dialog(QDialog):
     def _set(self, key, value) -> None:
         self._settings[key] = value
         self._save(key, value)
+        if key in ("background_strength", "icon_boost") and hasattr(self.parent(), "_apply_look_strength"):
+            self.parent()._apply_look_strength(key)
         if key == "place_expand" and hasattr(self.parent(), "sidebar"):
             self.parent().sidebar.expand_mode = value
         if key == "name_pattern":
@@ -199,14 +243,11 @@ class _Dialog(QDialog):
 
             from . import i18n
 
-            i18n.install(QApplication.instance(), value, self._config_dir())
             win = self.parent()
-            if hasattr(win, "_apply_app_look"):
-                win._apply_app_look()  # the language's own font
-            if hasattr(win, "sidebar"):
-                win.sidebar.reload()
-                for v in win._each_view():
-                    v._update_status(v.current_path())
+            if hasattr(win, "language_changed"):
+                win.language_changed(value)  # every window, as the language menu does
+            else:
+                i18n.install(QApplication.instance(), value, self._config_dir())
         if key == "icon_style" and hasattr(self.parent(), "_tint_toolbar"):
             self.parent()._tint_toolbar()
 
@@ -364,7 +405,10 @@ class BehaviorDialog(_Dialog):
         f3.addRow("Badge position", self.combo("badge_place", (("Between icon and name", "name"), ("Left of icon", "icon"), ("Right of name", "after"))))
         f3.addRow("Badge effect", self.combo("badge_motion", (("Theme's own", "theme"), ("Halo", "halo"), ("Glow", "glow"), ("Pulse", "pulse"), ("Bounce", "bounce"),
                                                               ("Glitter", "glitter"), ("(None)", "none"))))
-        f3.addRow("Background picture", self.combo("background_strength", (("Theme's own", None), ("Faint (25)", 25), ("Light (45)", 45), ("Medium (60)", 60), ("Full (100)", 100))))
+        from . import theme as _theme_
+
+        f3.addRow("Picture strength", self.slider("background_strength", 0, 100, lambda: _theme_.picture_strength(_theme_.load_theme())))
+        f3.addRow("Icon strength", self.slider("icon_boost", 50, 200, lambda: __import__("rill.iconpack", fromlist=["x"]).boost_for(_theme_.load_theme())))
         f3.addRow(self.check("background_effects", "Background effects (Peacock's sway; Ruby, Glass and Iceberg glints)"))
         f3.addRow(self.check("transfer_club", "Copies and moves clubbed in one row (a click shows each)"))
         f3.addRow("Clipboard on copy", self.combo("clipboard_effect", (("Theme's own", "theme"), ("Shimmer", "shimmer"), ("Glow", "glow"), ("Glitter", "glitter"), ("(None)", "none"))))

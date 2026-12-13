@@ -66,7 +66,7 @@ A private window keeps no Recent, no history and no last operation, and files th
 </table>
 <!-- edition: end -->
 
-A quick guide to the editions, places, settings and installation is [docs/GUIDE.md](docs/GUIDE.md). The manual is [rill-manual-29.pdf](https://github.com/anubhab001/rill/releases/download/Version-29/rill-manual-29.pdf).
+A quick guide to the editions, places, settings and installation is [docs/GUIDE.md](docs/GUIDE.md). The manual is [rill-manual-30.pdf](https://github.com/anubhab001/rill/releases/download/Version-30/rill-manual-30.pdf).
 
 ## License
 

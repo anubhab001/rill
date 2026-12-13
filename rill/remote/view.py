@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogBut
 
 from ..i18n import t, tid
 from ..names import count
-from . import address, between, marks, secrets
+from . import address, between, clip, marks, secrets
 from .manager import Manager, manager
 from .safety import is_risky, mark_from_internet, safe_name
 from .sftp import Cancelled, Connection, Entry, HostKeyChanged, HostKeyUnknown, NeedSecret, RemoteError
@@ -87,7 +87,21 @@ class _MarkedTree(QTreeView):
         super().paintEvent(event)
 
 
+def _timing_of(self, key: str) -> int:
+    from .. import timing
+
+    return timing.of(self, key)
+
+
+def operations_scheduler():
+    from ..operations import SCHEDULER
+
+    return SCHEDULER
+
+
 class RemoteView(QWidget):
+    _timing = _timing_of
+
     """One remote folder. `window_hooks` (set by the window): `other_folder()` gives the local folder of another tab, or None."""
 
     title_changed = Signal(str)
@@ -118,7 +132,7 @@ class RemoteView(QWidget):
         self._pending_upload: set[str] = set()
         self.other_folder = lambda: None
         self.token = between.register(self)
-        self.number = marks.number(loc.key())  # which server this is (1 to 99)
+        self.number = marks.number(loc.key())  # which server this is: the window gives it its identity as Settings > Remote says (a Greek letter, a name, user@host) once it has the settings
         self.transfer_dir: str | None = None  # "up" or "down" while a transfer runs
         self.phase = 0.0
         self._spin = QTimer(self)  # runs only during a transfer: no idle cost
@@ -228,7 +242,7 @@ class RemoteView(QWidget):
         col.addWidget(self.transfer_box)
 
         for keys, fn in (("Return", lambda: self._open_row(self._row())), ("Backspace", self.go_back), ("F5", self.refresh),
-                         ("Delete", self.delete_chosen), ("F2", self.rename_chosen), ("Ctrl+V", self.paste),
+                         ("Delete", self.delete_chosen), ("F2", self.rename_chosen), ("Ctrl+C", self.copy_chosen), ("Ctrl+V", self.paste),
                          ("Ctrl+Shift+N", self.new_folder),
                          ("Ctrl+Shift+U", self.upload_files), ("Ctrl+Shift+D", self.download_to)):
             QShortcut(QKeySequence(keys), self.tree, activated=fn, context=Qt.WidgetShortcut)
@@ -256,12 +270,23 @@ class RemoteView(QWidget):
         kex = getattr(self.conn, "kex", "")
         return CLASSICAL_WARNING if kex and not is_post_quantum(kex) else ""
 
+    def kex_line(self) -> str:
+        """The key exchange agreed on, named, with whether it is post-quantum (empty until connected)."""
+        from .sftp import is_post_quantum
+
+        kex = getattr(self.conn, "kex", "")
+        if not kex:
+            return ""
+        return f"{t('Key exchange')}: {kex} ({t('post-quantum') if is_post_quantum(kex) else t('classical')})"
+
     def _connected(self, path: str) -> None:
         self.path = path
         self.state = "online"
         note = self.pq_note()
         if note:
             self.say(t(note))
+        elif self.kex_line() and getattr(self, "setting", lambda k, d=None: d)("show_key_exchange", True):
+            self.say(self.kex_line())  # the exchange agreed on, named, once at the connection
         self._clear_message()
         self._show_state()
         self.load(self.path, record=True)
@@ -363,7 +388,7 @@ class RemoteView(QWidget):
         self.message.setText(text)
         self.message.setStyleSheet("")
         self.message.show()
-        self._fade.start(10000)
+        self._fade.start(self._timing("server_message_ms"))
 
     def _clear_note(self) -> None:
         if self.state != "offline" and "b00020" not in self.message.styleSheet():
@@ -394,7 +419,7 @@ class RemoteView(QWidget):
         job.done.connect(lambda entries, p=path, n=mine: self._listed(p, entries, record, n))
         job.failed.connect(lambda e, n=mine: n == self._asked and self._list_failed(e))
         self.loading_since = time.monotonic()
-        QTimer.singleShot(400, lambda n=mine: n == self._asked and self.loading_since and self._slow())
+        QTimer.singleShot(self._timing("loading_slow_ms"), lambda n=mine: n == self._asked and self.loading_since and self._slow())
 
     def _slow(self) -> None:
         """A folder that takes long to come: the tab says so instead of looking frozen."""
@@ -562,6 +587,11 @@ class RemoteView(QWidget):
     # --- transfers ---
     def _transfer_job(self, fn, label: str, total: int = 0, on_done=None, direction: str = "up") -> None:
         """Runs at once, or after the transfers before it (they queue in the order asked). `direction`: "up" or "down" for the moving arrow."""
+        from .jobrecord import JobRecord
+
+        rec = JobRecord(self, label, direction, total)
+        operations_scheduler().register(rec)
+        fn = self._tracked(fn, rec)
         if self._transfer is not None or self._queue_busy:
             self._queue.append((fn, label, total, on_done, direction))
             self.say(tid("remote_queued", n=len(self._queue)))
@@ -569,6 +599,32 @@ class RemoteView(QWidget):
                 self._row.set_queued(len(self._queue))
             return
         self._start_transfer(fn, label, on_done, direction)
+
+    def _tracked(self, fn, rec):
+        """The work of a transfer, with its record told when it begins and ends."""
+        def run(job):
+            rec.began()
+            try:
+                result = fn(job)
+            except Exception as exc:  # noqa: BLE001 - told, then raised as before
+                rec.ended(str(exc))
+                raise
+            rec.ended()
+            return result
+
+        run.record = rec
+        return run
+
+    def cancel_job(self, rec) -> None:
+        """Cancel from the shared queue: the running transfer is stopped, a waiting one is taken out."""
+        if self._transfer is not None and getattr(getattr(self._transfer, "fn", None), "record", None) is rec:
+            self._transfer.cancel.set()
+            return
+        self._queue = [q for q in self._queue if getattr(q[0], "record", None) is not rec]
+        rec.state = "cancelled"
+        from ..operations import SCHEDULER
+
+        SCHEDULER.unregister(rec)
 
     def _turn(self) -> None:
         self.phase = (self.phase + 0.1) % 1.0
@@ -590,11 +646,13 @@ class RemoteView(QWidget):
                     self.conn.ensure(3)
                     self._resume = True
                     self._said.emit(tid("remote_reconnected"))
+        run.record = getattr(fn, "record", None)  # the record of the shared queue goes with the work
         return run
 
     def _start_transfer(self, fn, label: str, on_done, direction: str = "up") -> None:
         self._resume = False
         self._last_policy = None
+        self._label_now = label
         fn = self._resilient(fn)
         self.transfer_dir = direction
         self._spin.start()
@@ -633,6 +691,8 @@ class RemoteView(QWidget):
             self._row = None
         if self._closed:
             return
+        if not isinstance(e, Cancelled):
+            self._notice(e)
         if e is not None and self._queue and not isinstance(e, Cancelled) and not self.conn.alive():
             self._queue.clear()  # The connection is gone; the rest could not run
         elif self._queue:
@@ -651,6 +711,22 @@ class RemoteView(QWidget):
             self._offline(t(str(e)))
         else:
             self.say(t(str(e)))
+
+    def _notice(self, e) -> None:
+        """A system notice for the end of a transfer, as Settings > Notice allows (remote transfers are the ones it is on for by default)."""
+        win = self.window()
+        settings = getattr(win, "_settings", None)
+        if settings is None or getattr(win, "private", False):
+            return
+        from . import marks  # noqa: F401
+        from .. import notices
+
+        label = getattr(self, "_label_now", "")
+        host = self.loc.host
+        if e is None:
+            notices.send(settings, notices.NETWORK, t("Transfer finished"), f"{label} - {host}", plain=t("Transfer finished"))
+        else:
+            notices.send(settings, notices.NETWORK, t("Transfer failed"), f"{label} - {host}: {e}", failure=True, plain=t("Transfer failed"))
 
     def busy(self) -> bool:
         return self._transfer is not None
@@ -760,6 +836,9 @@ class RemoteView(QWidget):
         """To a local folder; moved: the items are removed on the server once all of them have arrived."""
         remotes = [self._join(e.name) for e in entries]
         size = sum(e.size for e in entries)
+        win = self.window()
+        if getattr(win, "clipboard", None) is not None:  # the clipboard mark names the server the items come from (Settings > Remote: clipboard_source)
+            win.clipboard.source = str(self.number)
 
         def work(j):
             r = self._do_download(remotes, Path(folder), j)
@@ -811,7 +890,30 @@ class RemoteView(QWidget):
         if files:
             self.upload(files)
 
+    def copy_chosen(self) -> None:
+        """Copy: the items go on the system clipboard as a note of files on this server (format RillRemote), which a paste in another tab or a clipboard manager uses."""
+        entries = self._chosen()
+        if not entries:
+            return
+        win = self.window()
+        marker = b""
+        if getattr(win, "private", False):  # A copy in a private window is marked for a clipboard manager, as a copy of files is
+            try:
+                from .. import privacy
+
+                marker = privacy.clipboard_marker(str(getattr(win, "_settings", {}).get("clipboard_private_mode", "off")))
+            except ImportError:  # An edition without private windows has none to mark
+                marker = b""
+        QGuiApplication.clipboard().setMimeData(clip.mime_for(self, entries, marker))
+        self.say(tid("remote_copied", n=count(len(entries), "item"), host=self.loc.host))
+
     def paste(self) -> None:
+        mime = QGuiApplication.clipboard().mimeData()
+        got = clip.paste_to_remote(mime, self)  # Files copied on a server (in this window or another): through this computer
+        if got:
+            if got == "gone":
+                self.say(tid("remote_paste_gone", host=clip.parse(mime)["label"] or clip.parse(mime)["address"]))
+            return
         urls = QGuiApplication.clipboard().mimeData().urls() if QGuiApplication.clipboard().mimeData() else []
         paths = [u.toLocalFile() for u in urls if u.isLocalFile()]
         if paths:
@@ -923,6 +1025,8 @@ class RemoteView(QWidget):
             m.addAction(t("Delete"), self.delete_chosen)
             m.addSeparator()
         m.addAction(t("Upload") + "...	Ctrl+Shift+U", self.upload_files)
+        if chosen:
+            m.addAction(t("Copy") + "\tCtrl+C", self.copy_chosen)
         m.addAction(t("Paste"), self.paste)
         m.addAction(t("New folder"), self.new_folder)
         m.addSeparator()

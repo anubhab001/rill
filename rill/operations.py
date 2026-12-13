@@ -28,19 +28,32 @@ CLASH_CHOICES = (
 
 @dataclass
 class Step:
-    """One undoable change. kind: rename, move, copy, new_folder, trash."""
+    """One undoable change. kind: rename, move, copy, new_folder, trash, extract (archive, folder), compress (item, archive; one pair for each item), split (file, each part and its manifest; note: part size in MB), merge (manifest, joined file)."""
 
     kind: str
     pairs: list[tuple[str, str]] = field(default_factory=list)  # (from, to)
+    note: str = ""  # what a kind needs besides paths: the part size of a split, in MB
 
 
 class History:
-    """Undo and redo, many steps deep, shared by every tab."""
+    """Undo and redo, many steps deep, shared by every tab. Bounded by Settings > Limit > Undo depth (a number or Auto); an undo is a redo in the other stack, so undoing and redoing never loop; a step that cannot be done stays where it was. Optionally kept across restarts (save, load; Settings > Undo)."""
 
-    def __init__(self, limit: int = 100) -> None:
+    def __init__(self, limit: int | None = None) -> None:
         self._undo: list[Step] = []
         self._redo: list[Step] = []
-        self.limit = limit
+        self._limit = limit  # None: Settings' limit in effect
+
+    @property
+    def limit(self) -> int:
+        if self._limit is not None:
+            return self._limit
+        from . import limits
+
+        return limits.get("undo_limit")
+
+    @limit.setter
+    def limit(self, value: int | None) -> None:
+        self._limit = value
 
     def push(self, step: Step) -> None:
         self._undo.append(step)
@@ -56,18 +69,89 @@ class History:
     def undo(self) -> Step | None:
         if not self._undo:
             return None
-        step = self._undo.pop()
-        _reverse(step)
+        step = self._undo[-1]
+        _reverse(step)  # raises before anything moves between the stacks
+        self._undo.pop()
         self._redo.append(step)
+        del self._redo[: -self.limit]
         return step
 
     def redo(self) -> Step | None:
         if not self._redo:
             return None
-        step = self._redo.pop()
+        step = self._redo[-1]
         _forward(step)
+        self._redo.pop()
         self._undo.append(step)
+        del self._undo[: -self.limit]
         return step
+
+    def depth(self) -> int:
+        return len(self._undo)
+
+    # Kept across restarts: only paths and kinds are written, as JSON, newest steps first to fit the size.
+    def dump(self, max_bytes: int) -> str:
+        import json
+
+        def one(s: Step) -> dict:
+            return {"kind": s.kind, "pairs": [list(p) for p in s.pairs], "note": s.note}
+
+        undo, redo = list(self._undo), list(self._redo)
+        while True:
+            text = json.dumps({"undo": [one(s) for s in undo], "redo": [one(s) for s in redo]}, ensure_ascii=False)
+            if len(text.encode("utf-8")) <= max_bytes or not (undo or redo):
+                return text
+            (undo if len(undo) >= len(redo) else redo).pop(0)  # the oldest of the longer stack goes first
+
+    def load(self, text: str) -> int:
+        """Steps from dump(); a step whose result is no longer there (a moved file gone) is left out. Returns how many came back."""
+        import json
+
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return 0
+
+        def steps(rows, undo: bool) -> list[Step]:
+            out = []
+            for r in rows if isinstance(rows, list) else []:
+                try:
+                    st = Step(str(r["kind"]), [(str(a), str(b)) for a, b in r["pairs"]], str(r.get("note", "")))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if _still_valid(st, undo):
+                    out.append(st)
+            return out
+
+        self._undo, self._redo = steps(data.get("undo"), True), steps(data.get("redo"), False)
+        del self._undo[: -self.limit]
+        del self._redo[: -self.limit]
+        return len(self._undo) + len(self._redo)
+
+    def save_to(self, path, max_mb: float) -> None:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(self.dump(int(max_mb * (1 << 20))), encoding="utf-8")
+
+    def load_from(self, path) -> int:
+        try:
+            return self.load(Path(path).read_text(encoding="utf-8"))
+        except OSError:
+            return 0
+
+
+def _still_valid(step: Step, undo: bool) -> bool:
+    """Whether the step can still be done: for an undo what it made must be there, for a redo what it took must be."""
+    for a, b in step.pairs:
+        if step.kind in ("rename", "move", "trash"):
+            if not os.path.lexists(b if undo else a):
+                return False
+        elif step.kind in ("copy", "new_folder", "extract", "compress", "split", "merge"):
+            if undo and not os.path.lexists(b):
+                return False
+            if not undo and step.kind != "new_folder" and a and not os.path.lexists(a):
+                return False
+    return True
 
 
 def _discard(path: Path) -> None:
@@ -145,7 +229,7 @@ def _reverse(step: Step) -> None:
         if step.kind in ("rename", "move", "trash"):
             Path(a).parent.mkdir(parents=True, exist_ok=True)
             shutil.move(b, a)
-        elif step.kind in ("copy", "new_folder"):
+        elif step.kind in ("copy", "new_folder", "extract", "compress", "split", "merge"):
             _remove(Path(b))
 
 
@@ -157,6 +241,24 @@ def _forward(step: Step) -> None:
             _copy_any(Path(a), Path(b))
         elif step.kind == "new_folder":
             Path(b).mkdir()
+        elif step.kind == "extract":
+            from . import shell_ops
+
+            shell_ops.extract(a, Path(b))
+        elif step.kind == "compress":
+            from . import shared_archive
+
+            shared_archive.compress([p for p, dest in step.pairs if dest == b], b)
+            return  # one archive for all the pairs of the step
+        elif step.kind == "split":
+            from . import shared_archive
+
+            shared_archive.split(a, float(step.note or shared_archive.PART_MB))
+            return  # the parts and the manifest are all the pairs of the step
+        elif step.kind == "merge":
+            from . import shared_archive
+
+            shared_archive.merge(a, b)
 
 
 # The time a private window gives what it writes (copies, moves into new places): 1 January 1980, shown as "(Unspecified)"; the original's dates are not carried over.
@@ -254,6 +356,115 @@ def _size(path: Path) -> int:
 
 
 
+# The transfers of the program, one queue for the window's rows and for the transfer channel (rill/transferchannel.py).
+import itertools  # noqa: E402
+
+from . import shared_transfers  # noqa: E402
+
+_ids = itertools.count(1)
+THROTTLE = shared_transfers.Throttle(base=100_000_000)  # a slowed transfer keeps to a fraction of a disk's pace, not of a network's
+
+
+class Scheduler:
+    """Starts transfers as the limit "Transfers at once" (Auto or a number) allows: the highest priority first, the older first among equals (shared_transfers.pick_next). A transfer over the limit waits as "queued"; commands (pause, speed, priority, cancel, order) are those of shared_transfers.dispatch."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self.jobs: dict[int, "Transfer"] = {}
+
+    def limit(self) -> int:
+        from . import limits
+
+        return limits.get("transfers_at_once")
+
+    def submit(self, t: "Transfer") -> None:
+        with self._lock:
+            self.jobs[t.id] = t
+            t.state = "queued"
+            t.finished.connect(lambda t=t: self._ended(t))
+        self.pump()
+
+    def pump(self) -> None:
+        while True:
+            with self._lock:
+                running = sum(1 for j in self.jobs.values() if j.state in ("running", "paused"))
+                own = [j for j in self.jobs.values() if not getattr(j, "passive", False)]  # a transfer of another queue only counts and answers commands
+                nxt = shared_transfers.pick_next(own) if running < self.limit() else None
+                if nxt is None:
+                    return
+                nxt.state = "running"
+            nxt.start()
+
+    def _ended(self, t: "Transfer") -> None:
+        with self._lock:
+            t.state = "cancelled" if t.cancelled else "failed" if t.error else "done"
+            self.jobs.pop(t.id, None)
+        self.pump()
+
+    def register(self, job) -> None:
+        """A transfer that another queue runs (a server's tab keeps its own, one at a time): it shows in the records, counts toward the limit while it runs, and takes the commands it can (cancel, priority)."""
+        with self._lock:
+            self.jobs[job.id] = job
+
+    def unregister(self, job) -> None:
+        with self._lock:
+            self.jobs.pop(job.id, None)
+        self.pump()
+
+    def records(self) -> list[dict]:
+        with self._lock:
+            return [j.record() for j in self.jobs.values()]
+
+    # The commands of shared_transfers.dispatch.
+    def _get(self, jid: int) -> "Transfer":
+        try:
+            return self.jobs[jid]
+        except KeyError:
+            raise LookupError(f"no transfer {jid}") from None
+
+    def pause(self, jid: int, on: bool = True) -> None:
+        t = self._get(jid)
+        if getattr(t, "passive", False):
+            raise ValueError("a transfer to or from a server cannot be paused")
+        t.pause(on)
+        if t.state in ("running", "paused"):
+            t.state = "paused" if on else "running"
+
+    def set_speed(self, jid: int, value) -> None:
+        if getattr(self._get(jid), "passive", False):
+            raise ValueError("the speed of a transfer to or from a server is set by its connection")
+        self._get(jid).speed = shared_transfers.clamp_speed(value)
+
+    def set_priority(self, jid: int, value) -> None:
+        self._get(jid).priority = int(value)
+        self.pump()
+
+    def cancel(self, jid: int) -> None:
+        t = self._get(jid)
+        if getattr(t, "passive", False):
+            t.cancel()
+            return
+        t.cancel()
+        if t.state == "queued":  # never started: nothing will end it
+            with self._lock:
+                t.state = "cancelled"
+                self.jobs.pop(jid, None)
+            t.cancelled = True
+            t.finished_step.emit(None, "Cancelled")
+
+    def order(self, ids: list[int]) -> None:
+        for jid, pr in shared_transfers.order_priorities(ids).items():
+            if jid in self.jobs:
+                self.jobs[jid].priority = pr
+        self.pump()
+
+    def command(self, msg: dict) -> dict:
+        return shared_transfers.dispatch(self, msg)
+
+
+SCHEDULER = Scheduler()
+
+
 class Transfer(QThread):
     """Copies or moves `sources` into `target`. Signals report progress (bytes done, bytes in all, current name), a clash waiting for an answer, and the finished step for the undo history."""
 
@@ -277,6 +488,21 @@ class Transfer(QThread):
         self._answered = threading.Event()
         self._apply_to_all = False
         self.speed = 1.0  # 1 full, 0.5 half, 0.2 slow (others go first)
+        self.id = next(_ids)
+        self.priority = 0  # a higher number runs first (Scheduler)
+        self.state = "queued"
+        self.error = ""
+        self._done = 0
+        self._total = 0
+
+    def record(self) -> dict:
+        """The transfer as a record of the transfer channel (shared_transfers.record)."""
+        what = self.sources[0].name if len(self.sources) == 1 else f"{len(self.sources)} items"
+        return shared_transfers.record(self.id, "move" if self.move else "copy", what, self._done, self._total, 0.0, self.state, self.speed, self.priority, self.error)
+
+    def begin(self) -> None:
+        """Starts through the scheduler: at once, or when the limit of transfers at once allows."""
+        SCHEDULER.submit(self)
 
 
     def pause(self, on: bool) -> None:
@@ -409,10 +635,10 @@ class Transfer(QThread):
                 fout.write(chunk)
                 self._done += len(chunk)
                 if self.speed < 1.0:
-                    # Slower on purpose: Wait in proportion to the chunk.
+                    # Slower on purpose: shared_transfers' throttle gives the wait that keeps this transfer to its fraction.
                     import time
 
-                    time.sleep(0.02 * (1.0 / self.speed - 1.0))
+                    time.sleep(min(THROTTLE.wait(self.id, self.speed, len(chunk)), 1.0))
                 self.progress.emit(self._done, self._total, src.name)
         if self._cancel:
             dest.unlink(missing_ok=True)

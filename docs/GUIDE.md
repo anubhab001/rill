@@ -37,6 +37,13 @@
 - [CUSTOMIZE.md](CUSTOMIZE.md) shows every option of the look, the private window and the server number.
 - [KEYS.md](KEYS.md) lists every key, also under Help > Keyboard shortcut (F1). [FEATURES.md](FEATURES.md) lists the features.
 
+## View and Settings
+
+- View holds what is shown, for this window, and takes effect at once: Theme (with its variant), Cascade direction, Pane (the sections of the pane of places), the three bars (Toolbar, Menu bar, Status line), Information panel, Sorting, Grouping, Show (Hidden item, File extension, Item count and size, Tooltips with size and date) and Snap.
+- Settings holds the lasting preferences, for every window: Language, Look (fonts, colors, chevron colors, icon pack, progress color, transparency), Layout, Mouse, Behavior, Feature, Key, Sound, the configuration and theme files, and Reset.
+- A switch that must be in both is the same switch with the same name: Information panel (View, F11) and Settings > Feature > Information panel are one setting, and the menu's tick follows the other. Where the status line stands (in the window or of its own) is Settings > Layout > Status line in; showing or hiding it is View > Status line.
+- Spacing is Compact, Regular or Spacious in View > Theme (with the theme's letters) and in Settings > Layout; both write the same setting.
+
 ## Settings
 
 - Settings are one file, `theme.yaml`, in a folder named `rill` inside the per-user application configuration folder of the system.
@@ -49,17 +56,17 @@ Release files are at [github.com/anubhab001/rill/releases](https://github.com/an
 
 ### Windows
 
-- Installer: `rill-setup-29.exe` puts the program in Program Files, makes a Start menu entry and an uninstaller, and offers a desktop icon.
-- Portable: `rill-portable-29.exe` is one file that runs from any folder and installs nothing.
+- Installer: `rill-setup-30.exe` puts the program in Program Files, makes a Start menu entry and an uninstaller, and offers a desktop icon.
+- Portable: `rill-portable-30.exe` is one file that runs from any folder and installs nothing.
 <!-- edition: remote -->
-- With remote places: `rill-remote-setup-29.exe` and `rill-remote-portable-29.exe`.
+- With remote places: `rill-remote-setup-30.exe` and `rill-remote-portable-30.exe`.
 <!-- edition: end -->
 
 ### Linux
 
-- Debian and Ubuntu: `sudo apt install ./rill_29_amd64.deb` (`arm64` on ARM computers).
-- Fedora: `sudo dnf install ./rill-29-1.x86_64.rpm` (`aarch64` on ARM computers).
-- AppImage: `chmod +x rill-29-x86_64.AppImage`, then run it; no installation.
+- Debian and Ubuntu: `sudo apt install ./rill_30_amd64.deb` (`arm64` on ARM computers).
+- Fedora: `sudo dnf install ./rill-30-1.x86_64.rpm` (`aarch64` on ARM computers).
+- AppImage: `chmod +x rill-30-x86_64.AppImage`, then run it; no installation.
 <!-- edition: remote -->
 - With remote places: the same names with `rill-remote` in place of `rill`.
 <!-- edition: end -->

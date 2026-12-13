@@ -141,6 +141,16 @@ def _remember_exchange() -> None:
 _remember_exchange()
 
 
+def _require_pq_everywhere() -> bool:
+    """Settings > Security > Require post-quantum: every remote location needs a post-quantum key exchange."""
+    try:
+        from .. import theme
+
+        return bool(theme.load_settings().get("require_pq", False))
+    except Exception:  # noqa: BLE001 - settings unreadable: the location's own choice stands
+        return False
+
+
 def kex_name(transport) -> str:
     """The key exchange the transport negotiated ("" when it cannot be told)."""
     return str(getattr(transport, "rill_kex", "") or "")
@@ -217,7 +227,7 @@ class Connection:
                 raise RemoteError(tid("remote_err_unreachable", host=host, port=port)) from None
             raise RemoteError(f"The connection failed: {e}") from None
         self.kex = kex_name(client.get_transport())
-        if self.loc.require_pq and not is_post_quantum(self.kex):
+        if (self.loc.require_pq or _require_pq_everywhere()) and not is_post_quantum(self.kex):
             client.close()
             raise RemoteError(CLASSICAL_WARNING.replace("recorded traffic could be decrypted later.", "the connection is refused."))
         self.client = client

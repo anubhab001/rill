@@ -90,6 +90,8 @@ def open_tab(win, where) -> RemoteView | None:
     win.setup_status(status)
     view.other_folder = lambda: other_folder(win)
     view.setting = lambda key, default=None: win._settings.get(key, default)
+    view.number = marks.identity(loc, view.setting)
+    marks.KIND[0] = marks.kind_for(view.setting, getattr(getattr(win, "theme", None), "name", "Basic Light"))
     index = win.tabs.insertTab(win._n_tabs(), view, view_icon(view), shown_label(marks.labelled(view.title(), view.setting, num=view.number)))
     win._own_tab_buttons(index)
     win.tabs.setCurrentIndex(index)
@@ -179,11 +181,14 @@ def sync_button(win) -> None:
     look = marks.look_for(win)
     view = win.tabs.currentWidget()
     is_remote = isinstance(view, RemoteView)
-    text = str(view.number) if is_remote else ("0" if look["local"] == "zero" else "")
+    source = str(getattr(getattr(win, "clipboard", None), "source", "") or "") if win._settings.get("clipboard_source", True) else ""
+    text = str(view.number) if is_remote else (source or ("0" if look["local"] == "zero" else ""))
     tip = ""
     if is_remote:
         loc = view.loc
         tip = tid("remote_server_tip", name=loc.name or loc.host, host=loc.host, user=loc.user or "-")
+        if win._settings.get("show_key_exchange", True) and view.kex_line():
+            tip += "\n" + view.kex_line()
         if view.pq_note():
             tip += "\n" + t(view.pq_note())
     on_mark = look["on_clip"] and look["place"] == "above" and bool(text)
@@ -206,9 +211,12 @@ def sync_button(win) -> None:
 
 def apply_marks(win) -> None:
     """Every remote tab and the title again, after a mark setting changed."""
+    marks.KIND[0] = marks.kind_for(lambda k, d=None: win._settings.get(k, d), getattr(getattr(win, "theme", None), "name", "Basic Light"))
     for v in remote_views(win):
+        v.number = marks.identity(v.loc, v.setting)
         i = win.tabs.indexOf(v)
         win.tabs.setTabText(i, shown_label(marks.labelled(v.title(), v.setting, num=v.number)))
+    refresh_icons(win)
     retitle_window(win)
     sync_button(win)
 

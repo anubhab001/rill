@@ -22,9 +22,14 @@ class Glints(QWidget):
         self._stars = [[random.random(), random.random(), random.random() * 6.28, 0.0] for _ in range(7)]
         self._clock = QTimer(self)
         self._clock.timeout.connect(self._tick)
-        self._clock.start(50)
+        self._clock.start(self._frame())
         window.installEventFilter(self)
         self.cover()
+
+    def _frame(self) -> int:
+        from . import timing
+
+        return max(10, timing.of(self, "glint_frame_ms"))
 
     def cover(self) -> None:
         self.setGeometry(self.parentWidget().rect())
@@ -38,7 +43,7 @@ class Glints(QWidget):
     def setVisible(self, on: bool) -> None:
         super().setVisible(on)
         if on:
-            self._clock.start(50)
+            self._clock.start(self._frame())
         else:
             self._clock.stop()
 

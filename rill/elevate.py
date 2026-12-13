@@ -189,12 +189,12 @@ def run_here(req: Request) -> None:
             bits = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
             os.chmod(p, mode & ~bits if req.value == "on" else mode | stat.S_IWUSR)
     elif req.verb == "extract":
-        target = Path(req.target)
-        with zipfile.ZipFile(paths[0]) as z:
-            for member in z.infolist():
-                if not _inside(target, target / member.filename):
-                    raise OSError(f"{member.filename}: the name would land outside the folder")
-            z.extractall(target)
+        from . import shared_archive
+
+        try:
+            shared_archive.extract(paths[0], Path(req.target))  # the guards of the shared module: names, links, number, size, ratio
+        except shared_archive.ArchiveError as exc:
+            raise OSError(str(exc)) from exc
 
 
 def main(argv: list[str]) -> int:

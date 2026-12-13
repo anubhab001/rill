@@ -1,6 +1,7 @@
 """Copy, paste with a name taken (Keep both), delete and permanent delete, answered through the status line as a user would."""
 import sys
 import time
+from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths
 
@@ -47,8 +48,11 @@ def test_paste_keep_both_delete_and_erase(tmp_path) -> None:
     v._paste()
     settle()
     v._paste()  # the name is taken now
-    pump(0.6)
     st = v.status
+    for _ in range(100):  # until the question is on the status line (a slow machine takes its time)
+        pump(0.1)
+        if st._q_choice.count():
+            break
     st._q_choice.setCurrentIndex(st._q_choice.findText("Keep both"))
     st._q_ok.click()
     settle()
@@ -59,13 +63,21 @@ def test_paste_keep_both_delete_and_erase(tmp_path) -> None:
         pump(0.1)
     assert sorted(p.name for p in dst.iterdir()) == ["a (2).txt", "a.txt"]
     v.navigate(str(src / "b.txt"))
-    pump()
+    for _ in range(100):  # until the file itself is the chosen item (a delete must never meet the folder)
+        pump(0.05)
+        if [Path(p).name for p in v.chosen_paths()] == ["b.txt"]:
+            break
+    assert [Path(p).name for p in v.chosen_paths()] == ["b.txt"]
     v._delete_current()
     pump()
     st._q_ok.click()
     pump()
     v.navigate(str(src / "c.txt"))
-    pump()
+    for _ in range(100):  # until the file itself is the chosen item (a delete must never meet the folder)
+        pump(0.05)
+        if [Path(p).name for p in v.chosen_paths()] == ["c.txt"]:
+            break
+    assert [Path(p).name for p in v.chosen_paths()] == ["c.txt"]
     v._delete_current(permanent=True)
     pump()
     st._q_ok.click()

@@ -15,7 +15,7 @@ def look(theme, **settings):
 @pytest.mark.parametrize("theme", ["Basic Light", "Basic Dark", "Retro Light", "Retro Dark"])
 def test_plain_themes_default(theme) -> None:
     got = look(theme)
-    assert got["background"] is True and got["local"] == "zero" and got["on_clip"] is True and got["place"] == "above" and got["size"] == 1.0
+    assert got["background"] is False and got["local"] == "zero" and got["on_clip"] is True and got["place"] == "above" and got["size"] == 1.0
 
 
 @pytest.mark.parametrize("theme", ["Neon", "Glass", "Marble", "Iceberg", "Ruby", "Panda", "Peacock", "Temple"])
@@ -76,9 +76,9 @@ def test_the_background_number_follows_the_look(setup) -> None:
     w, server, root, local, mgr = setup
     w._set_theme("Basic Light")
     w._settings.pop("number_background", None)
+    assert marks.look_for(w)["background"] is False  # off unless enabled
+    w._settings["number_background"] = "on"
     assert marks.look_for(w)["background"] is True
-    w._settings["number_background"] = "off"
-    assert marks.look_for(w)["background"] is False
 
 
 def test_the_choices_are_saved_per_window(setup) -> None:
@@ -109,4 +109,4 @@ def test_a_busy_theme_in_the_window_drops_the_background_and_the_local_number(se
     assert w._number_layer.text == ""  # a busy theme shows nothing for the local place
     w._set_theme("Basic Light")
     pump(lambda: False, 0.3)
-    assert marks.look_for(w)["background"] is True and w._number_layer.text == "0"
+    assert marks.look_for(w)["background"] is False and w._number_layer.text == "0"

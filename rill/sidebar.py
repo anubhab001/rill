@@ -409,6 +409,33 @@ class _PlaceTree(QTreeWidget):
         self.setMouseTracking(True)
         self._hover = None
 
+    def event(self, event) -> bool:
+        """The tooltip names the item whole (a long name is shortened in the list), then what the item says of itself."""
+        from PySide6.QtCore import QEvent
+
+        if event.type() == QEvent.ToolTip:
+            item = self.itemAt(event.pos())
+            if item is not None:
+                from PySide6.QtWidgets import QToolTip
+
+                name, tip = item.text(0), item.toolTip(0)
+                QToolTip.showText(event.globalPos(), tip if tip and name in tip else (name + chr(10) + tip if tip else name), self)
+                return True
+            from PySide6.QtWidgets import QToolTip
+
+            QToolTip.hideText()
+            return True
+        return super().event(event)
+
+    def apply_name_fit(self) -> None:
+        """Long entries end in an ellipsis (at the end or in the middle) or wrap, as Settings > Cascade > Names too long for a column says; the tooltip has the whole name."""
+        from .file_view import _DirectoryArrowDelegate
+
+        fit = _DirectoryArrowDelegate.name_fit
+        self.setTextElideMode(Qt.ElideRight if fit in ("end", "wrap") else Qt.ElideMiddle)
+        self.setWordWrap(fit == "wrap")
+        self.setUniformRowHeights(fit != "wrap")
+
     def pin_mode(self) -> str | None:
         if self is self._owner.bookmark.list:
             return "unpin"
@@ -573,7 +600,7 @@ class _Section(QWidget):
         self.list.viewport().setAutoFillBackground(False)
         self.list.setStyleSheet("QTreeWidget { background: transparent; border: none; }")
         self.list.setHeaderHidden(True)
-        self.list.setTextElideMode(Qt.ElideMiddle)
+        self.list.apply_name_fit()
         self.list.setIndentation(12)
         self.list.setRootIsDecorated(True)
         self.list.setFrameShape(QTreeWidget.NoFrame)
@@ -614,16 +641,17 @@ class _Section(QWidget):
 
     def set_folded(self, on: bool, tell: bool = False) -> None:
         """Folded: the heading alone (with a small arrow), nothing under it."""
-        self.folded = on
-        self.list.setVisible(not on)
         from .i18n import t
 
-        self.title.setText(("▸ " if on else "▾ ") + t(self.name))
-        if on:
-            self.setMaximumHeight(self.title.sizeHint().height() + 2)
-        else:
-            self.setMaximumHeight(16777215)
-            self._owner.fit_sections()
+        with self._owner.hold():  # the pane changes once, not in steps
+            self.folded = on
+            self.list.setVisible(not on)
+            self.title.setText(("▸ " if on else "▾ ") + t(self.name))
+            if on:
+                self.setMaximumHeight(self.title.sizeHint().height() + 2)
+            else:
+                self.setMaximumHeight(16777215)
+                self._owner.fit_sections()
         if tell:
             self._owner.folded_changed.emit(self._owner.folded_names())
 
@@ -722,6 +750,7 @@ class Sidebar(QSplitter):
         for sec in self._sections():
             self.addWidget(sec)
         self.setChildrenCollapsible(False)
+        self.splitterMoved.connect(lambda *_: setattr(self, "_weights", None))  # a handle dragged: the new shares count
         self.setHandleWidth(7)
         self._style_handles()
         self.reload()
@@ -930,19 +959,93 @@ class Sidebar(QSplitter):
         except RuntimeError:
             pass  # a timer after its window closed (the trees are gone)
 
-    def _fit_sections(self) -> None:
-        for sec in self.sections():
-            if sec.name not in self.FITTED or sec.folded:
+    def _fitted_height(self, sec) -> int | None:
+        """The height a folded or fitted section needs (None: it shares what is left)."""
+        if sec.folded:
+            return sec.title.sizeHint().height() + 2
+        if sec.name not in self.FITTED:
+            return None
+        tree = sec.list
+        rows, item = 0, tree.topLevelItem(0)
+        while item is not None:
+            rows += 1
+            item = tree.itemBelow(item)
+        row_h = tree.sizeHintForRow(0) if tree.topLevelItemCount() else 20
+        if sec.name == "Disk Drive":
+            row_h = max(row_h, 34)  # the fill bar under each drive
+        return sec.title.sizeHint().height() + max(rows, 1) * row_h + 2  # no slack under the last row
+
+    def apply_name_fit(self) -> None:
+        for sec in self._sections():
+            sec.list.apply_name_fit()
+            sec.list.doItemsLayout()
+        self.fit_sections()
+
+    def hold(self):
+        """A change of the pane's layout (fold, unfold, expand) in one piece: nothing is drawn until the sizes are set, so the pane does not flicker or jump."""
+        from contextlib import contextmanager
+
+        @contextmanager
+        def cm():
+            first = getattr(self, "_held", 0) == 0
+            if first:
+                self._before = self.sizes()
+                self.setUpdatesEnabled(False)
+            self._held = getattr(self, "_held", 0) + 1
+            try:
+                yield
+            finally:
+                self._held -= 1
+                if self._held == 0:
+                    try:
+                        self._relayout()
+                    finally:
+                        self.setUpdatesEnabled(True)
+                        self._before = None
+
+        return cm()
+
+    def _relayout(self) -> None:
+        """The sections that need a set height get it at once; the others share the rest as they did before (no pass through a wrong size)."""
+        if self.orientation() != Qt.Vertical or not self.count():
+            return
+        before = getattr(self, "_before", None)
+        if not before or len(before) != self.count():
+            before = self.sizes()
+        total = sum(before) or self.height()
+        want: list[int | None] = []
+        for k in range(self.count()):
+            w = self.widget(k)
+            if not isinstance(w, _Section) or w.isHidden():
+                want.append(before[k])
                 continue
-            tree = sec.list
-            rows, item = 0, tree.topLevelItem(0)
-            while item is not None:
-                rows += 1
-                item = tree.itemBelow(item)
-            row_h = tree.sizeHintForRow(0) if tree.topLevelItemCount() else 20
-            if sec.name == "Disk Drive":
-                row_h = max(row_h, 34)  # the fill bar under each drive
-            sec.setMaximumHeight(sec.title.sizeHint().height() + max(rows, 1) * row_h + 2)  # no slack under the last row
+            h = self._fitted_height(w)
+            want.append(h)
+        fixed = sum(h for h in want if h is not None)
+        flex = [k for k, h in enumerate(want) if h is None]
+        if not flex:
+            return
+        rest = max(total - fixed, 0)
+        # The shares of the sharing sections are remembered (until one drags a handle), so folding and unfolding give back the same sizes to the pixel.
+        names = [getattr(self.widget(k), "name", str(k)) for k in flex]
+        kept = getattr(self, "_weights", None)
+        if kept is None or set(kept) != set(names):
+            kept = {n: max(before[k], 1) for n, k in zip(names, flex)}
+            self._weights = kept
+        weight = [kept[n] for n in names]
+        new = [h if h is not None else 0 for h in want]
+        used = 0
+        for i, (k, wgt) in enumerate(zip(flex, weight)):
+            new[k] = max(int(rest * wgt / sum(weight)), 24) if i < len(flex) - 1 else max(rest - used, 24)
+            used += new[k]
+        self.setSizes(new)
+
+    def _fit_sections(self) -> None:
+        with self.hold():
+            for sec in self.sections():
+                if sec.name not in self.FITTED or sec.folded:
+                    continue
+                sec.setMaximumHeight(self._fitted_height(sec))
 
     def _watch_files(self) -> None:
         """Bookmarks and Recent are files: when another window (or another Rill) changes them, this one shows the change too."""

@@ -119,3 +119,18 @@ Chosen by the developer for now; the user will revise later.
 4. One style for the operation marks (arrows); no theme choice between arrows and a shimmer for now.
 5. A local delete gets a progress row when it is long (more than 50 items or more than half a second), so the cross shows; a short delete stays silent. (To build.)
 6. A server number in the toolbar with a tooltip (name, host, user): built (2026-12-09). The mark with the server's number sits beside the clipboard while a remote tab is shown, and hides where a local tab is.
+
+## Rill 30
+
+- Server names: a server is told apart on the marks by its number (1 to 99, the default), a Greek letter (α for 1, ω for 24, then α2 and on), a custom name (Settings: server_names, by user@host:port; else the name of the saved location) or user@host (Settings > Remote > Server name).
+- Remote icon: the mark of the window, tab and toolbar is a clipboard by default, or a computer (Settings > Remote > Remote icon); Retro and Neon choose the computer.
+- The clipboard shows the server that its items came from: after a download from server 99 the mark of a local tab carries 99 (Clipboard shows the source). The number behind the list is off unless Settings > Remote > Number behind the list turns it on.
+- Key exchange: the one agreed on is named in the status line at the connection and in the tooltip of the mark ("Key exchange: mlkem768x25519-sha256 (post-quantum)"; Settings > Security > Show key exchange). Settings > Security > Require post-quantum refuses every server whose exchange is not post-quantum, as a saved location may do for itself.
+- Remote to remote stays a copy through this machine (a temporary folder, removed after; one bar for both halves; a move on one connection is a rename on the server). A copy straight from one server to the other would need a command channel on a server, which a plain SFTP server does not give; it is not built.
+- Notices of transfers (Settings > Notice): a remote transfer's end or failure may raise a system notice; see CUSTOMIZE.md.
+
+## Copy and paste of files on a server (after Rill 30)
+
+- Ctrl+C (and Copy in the menu) in a server tab puts the chosen items on the system clipboard as a note of files on that server: the clipboard format `RillRemote` (JSON: the address of the folder, the names, a label, the server number and the size; no password or key file), and the addresses as text. In a private window the copy also carries `RillPrivate`, as a copy of local files does.
+- A paste (Ctrl+V) in a folder of this computer downloads them, and a paste in another server tab copies them through this computer, from the tab they were copied in. That tab must still be open in the same folder; when it is not, the status line says so and nothing is guessed (nothing is read from the server at the copy, and a note from another program is checked before it is used).
+- A clipboard manager (Clipo) shows the note as a remote file item and writes it back unchanged when the item is pasted, so a paste in a Rill tab works from its history, too. The transfers in the status line are those of the shared queue (a server's transfer can be cancelled and ranked there; it cannot be paused or slowed).

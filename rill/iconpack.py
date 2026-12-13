@@ -38,7 +38,30 @@ def packs(config_dir: Path) -> dict[str, Path]:
     return found
 
 
-def tinted(path: Path, color: str, strength: float = 0.5) -> QIcon:
+# How much a theme's pack pictures are lightened or darkened (percent; 100 as drawn), the same for every kind of file and for folders. Settings > Look > Icon strength overrides it. Peacock's teal on teal was dull.
+THEME_BOOST = {"Peacock": 150, "Ruby": 125, "Iceberg": 115, "Panda": 125, "Temple": 115}
+
+
+def boost_for(theme_name: str) -> int:
+    return THEME_BOOST.get(theme_name, 100)
+
+
+def boosted(pix, boost: int):
+    """The picture lighter (above 100: white laid over it) or darker (below: black), its shape and transparency kept."""
+    from PySide6.QtGui import QColor, QPainter
+
+    if boost == 100 or pix.isNull():
+        return pix
+    p = QPainter(pix)
+    p.setCompositionMode(QPainter.CompositionMode_SourceAtop)
+    c = QColor(255, 255, 255) if boost > 100 else QColor(0, 0, 0)
+    c.setAlphaF(min(0.85, (boost - 100) / 100 * 0.8) if boost > 100 else min(0.85, (100 - boost) / 100))
+    p.fillRect(pix.rect(), c)
+    p.end()
+    return pix
+
+
+def tinted(path: Path, color: str, strength: float = 0.5, boost: int = 100) -> QIcon:
     """A picture drawn over in `color` (half way), its shading and transparency kept: a pack in a theme's colours."""
     from PySide6.QtGui import QColor, QPainter, QPixmap
 
@@ -51,7 +74,7 @@ def tinted(path: Path, color: str, strength: float = 0.5) -> QIcon:
     c.setAlphaF(strength)
     p.fillRect(pix.rect(), c)
     p.end()
-    return QIcon(pix)
+    return QIcon(boosted(pix, boost))
 
 
 def resolve(setting: str | None, theme_name: str) -> tuple[str | None, str | None]:
@@ -155,7 +178,17 @@ class PackIcons(QFileIconProvider):
     def _picture(self, name: str) -> QIcon | None:
         if name not in self._cache:
             path = next((self._pack / (name + e) for e in _EXTS if (self._pack / (name + e)).is_file()), None)
-            self._cache[name] = None if path is None else (tinted(path, self._tint) if getattr(self, "_tint", None) else QIcon(str(path)))
+            boost = int(getattr(self, "boost", 100))
+            if path is None:
+                self._cache[name] = None
+            elif getattr(self, "_tint", None):
+                self._cache[name] = tinted(path, self._tint, boost=boost)
+            elif boost != 100:
+                from PySide6.QtGui import QPixmap
+
+                self._cache[name] = QIcon(boosted(QPixmap(str(path)), boost))
+            else:
+                self._cache[name] = QIcon(str(path))
         return self._cache[name]
 
     PICTURES = ("png", "jpg", "jpeg", "gif", "bmp", "webp")

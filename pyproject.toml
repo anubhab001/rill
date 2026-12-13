@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rill"
-version = "29"
+version = "30"
 description = "A file browser built around the cascade (Miller columns), for Windows and Linux."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -29,7 +29,7 @@ rill = "rill.app:main"
 include = ["rill*"]
 
 [tool.setuptools.package-data]
-rill = ["assets/*.png"]
+rill = ["assets/*.png", "assets/themes/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

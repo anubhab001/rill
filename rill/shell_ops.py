@@ -6,7 +6,6 @@ import os
 import shutil
 import subprocess
 import sys
-import zipfile
 from pathlib import Path
 
 
@@ -38,35 +37,36 @@ def show_in_file_manager(path: str) -> None:
         subprocess.Popen(["xdg-open", p if os.path.isdir(p) else os.path.dirname(p)])
 
 
-def compress(paths: list[str]) -> Path:
-    """A zip beside the first item, named after it (free name if taken)."""
-    from .operations import free_name
+def archive_limits():
+    """What one extraction may write: Settings > Limit (numbers or Auto)."""
+    from . import limits, shared_archive
 
-    first = Path(paths[0])
-    dest = free_name(first.with_suffix(".zip") if first.is_file() else first.parent / (first.name + ".zip"))
-    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in map(Path, paths):
-            if p.is_dir():
-                for f in p.rglob("*"):
-                    z.write(f, f.relative_to(p.parent))
-            else:
-                z.write(p, p.name)
-    return dest
+    return shared_archive.Limits(max_files=limits.get("archive_max_files"), max_bytes=limits.get("archive_max_gb") << 30)
+
+
+def _stem(name: str) -> str:
+    """The name without its archive ending (a.tar.gz gives a)."""
+    from . import shared_archive
+
+    for ext in sorted(shared_archive.EXTENSIONS.values(), key=len, reverse=True):
+        if name.lower().endswith(ext):
+            return name[: -len(ext)] or name
+    return Path(name).stem
 
 
 def extract(path: str, dest: Path | None = None) -> Path:
-    """Unpacks into a folder named after the archive, beside it (or into `dest`)."""
+    """Unpacks into a folder named after the archive, beside it (or into `dest`), with the guards of shared_archive (names, links, number, size, ratio). A damaged or unsafe archive raises ArchiveError (its text is the message); a place without rights raises PermissionError."""
+    from . import shared_archive
     from .operations import free_name
 
     src = Path(path)
-    dest = dest or free_name(src.with_suffix(""))
-    import sys
-
-    # "data": No absolute paths or ../ members, no devices (Python 3.12+).
-    if sys.version_info >= (3, 12) and src.suffix.lower() != ".zip":
-        shutil.unpack_archive(str(src), str(dest), filter="data")
-    else:
-        shutil.unpack_archive(str(src), str(dest))
+    dest = dest or free_name(src.with_name(_stem(src.name)))
+    try:
+        shared_archive.extract(src, dest, limits=archive_limits())
+    except shared_archive.ArchiveError as exc:
+        if isinstance(exc.__cause__, PermissionError):
+            raise exc.__cause__ from exc
+        raise
     return dest
 
 
@@ -78,7 +78,9 @@ def browse_archive(path: str) -> Path:
     src = Path(path)
     st = src.stat()
     mark = hashlib.md5(f"{src.resolve()}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:10]
-    dest = Path(tempfile.gettempdir()) / "rill-archives" / mark / src.name.split(".")[0]
+    cache = Path(tempfile.gettempdir()) / "rill-archives"
+    _purge(cache)
+    dest = cache / mark / src.name.split(".")[0]
     if not dest.is_dir():
         part = dest.with_name(dest.name + ".part")
         shutil.rmtree(part, ignore_errors=True)
@@ -87,8 +89,22 @@ def browse_archive(path: str) -> Path:
     return dest
 
 
+def _purge(cache: Path, days: float = 2) -> None:
+    """Archives unpacked for browsing more than two days ago are removed (the folders are only a view of an archive)."""
+    import time
+
+    try:
+        for d in cache.iterdir():
+            if d.is_dir() and time.time() - d.stat().st_mtime > days * 86400:
+                shutil.rmtree(d, ignore_errors=True)
+    except OSError:
+        pass
+
+
 def is_archive(path: str) -> bool:
-    return Path(path).suffix.lower() in (".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz")
+    from . import shared_archive
+
+    return shared_archive.is_archive(path)
 
 
 def is_hidden(path: str) -> bool:

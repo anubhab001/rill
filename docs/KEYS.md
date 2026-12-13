@@ -26,6 +26,8 @@ The **remote tab** keys work in the list of a remote tab.
 | F6, Shift+F6 | Into the address, and back to the list |
 | Ctrl+L, Alt+D, F4 | Edit address |
 | Ctrl+F | Search |
+| Ctrl+I | Filter (plain, wildcard, regular expression) |
+| Ctrl+Shift+F | Search inside files |
 | Ctrl+Shift+S | Sorting |
 | Ctrl+Shift+G | Grouping |
 
@@ -43,6 +45,7 @@ The **remote tab** keys work in the list of a remote tab.
 | Ctrl+Shift+N | New folder |
 | Alt+Enter, Ctrl+Enter | Properties |
 | Ctrl+A | Choose all shown |
+| Ctrl+Space | Selection mode (check boxes; Esc leaves) |
 | Esc | Clear choice |
 | Ctrl+Z | Undo |
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
@@ -54,7 +57,7 @@ The **remote tab** keys work in the list of a remote tab.
 | Keys | Does |
 |---|---|
 | Ctrl+T | New tab |
-| Ctrl+W | Close tab |
+| Ctrl+W | Closing tab |
 | Ctrl+Shift+T | Reopening closed tab |
 | Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+PgDown, Ctrl+PgUp | Next or previous tab |
 | Alt+L | Last tab used |
@@ -71,7 +74,7 @@ The **remote tab** keys work in the list of a remote tab.
 
 <!-- edition: end -->
 | Ctrl+Alt+T | Reopening closed window |
-| Ctrl+Q | Close window |
+| Ctrl+Q | Closing window |
 | Ctrl+Alt+Arrow | Window to that half of screen |
 
 ### View
@@ -85,6 +88,7 @@ The **remote tab** keys work in the list of a remote tab.
 | Ctrl+Shift+M | Toolbar |
 | Ctrl+Shift+L | Status line |
 | Ctrl+` | Terminal |
+| F11 | Information panel |
 | F1 | This list |
 
 <!-- edition: remote -->
@@ -100,6 +104,7 @@ The **remote tab** keys work in the list of a remote tab.
 | F5 | Refresh |
 | F2 | Renaming |
 | Delete | Deletion (after a question) |
+| Ctrl+C | Copy as files on this server |
 | Ctrl+V | Upload of what is on the clipboard |
 | Ctrl+Shift+N | New folder |
 | Ctrl+Shift+U | Upload |

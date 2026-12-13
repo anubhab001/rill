@@ -18,6 +18,8 @@ from PySide6.QtGui import (
 WEIGHT = 1.7
 # The arrow everywhere in the window (columns, address bar, Place, menus): "triangle" (filled) or "chevron" (a bent line). Set from Layout.
 ARROW_SHAPE = "triangle"
+ARROW_FILL = "theme"  # chevron_fill: theme, open, filled or outline
+ARROW_SCALE = 1.0  # chevron_size
 THEME_KEY = ""  # the theme the pictures are made for (it is in the name of a saved picture, so windows in two themes do not share one)
 
 
@@ -365,8 +367,12 @@ def _draw(name: str, p: QPainter, ink: QColor, accent: QColor) -> None:
     elif name in ("arrow right", "arrow down"):
         pts = [QPointF(9, 6), QPointF(15.5, 12), QPointF(9, 18)] if name == "arrow right" else [QPointF(6, 9), QPointF(12, 15.5), QPointF(18, 9)]
         opened = name == "arrow down"
+        if ARROW_SCALE != 1.0:
+            mid = QPointF(12, 12)
+            pts = [mid + (q - mid) * min(1.5, ARROW_SCALE) for q in pts]
+        solid = {"filled": True, "outline": False, "open": opened, "theme": (opened if ARROW_SHAPE == "dot" else True)}.get(ARROW_FILL, True)
         if ARROW_SHAPE == "triangle":
-            p.setBrush(ink)
+            p.setBrush(ink if solid else Qt.NoBrush)
             p.drawPolygon(QPolygonF(pts))
             p.setBrush(Qt.NoBrush)
         elif ARROW_SHAPE == "double":
@@ -379,8 +385,8 @@ def _draw(name: str, p: QPainter, ink: QColor, accent: QColor) -> None:
             if not opened:
                 line(12, 9, 12, 15)
         elif ARROW_SHAPE == "rounded":
-            p.setPen(QPen(ink, 2.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-            p.setBrush(ink)
+            p.setPen(QPen(ink, 2.6 if solid else 1.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            p.setBrush(ink if solid else Qt.NoBrush)
             c = QPointF(12, 12)
             p.drawPolygon(QPolygonF([c + (q - c) * 0.82 for q in pts]))
             p.setBrush(Qt.NoBrush)
@@ -390,7 +396,7 @@ def _draw(name: str, p: QPainter, ink: QColor, accent: QColor) -> None:
             path = QPainterPath(back)
             path.quadTo(a, tip)
             path.quadTo(b, back)
-            p.setBrush(ink)
+            p.setBrush(ink if solid else Qt.NoBrush)
             p.drawPath(path)
             p.setBrush(Qt.NoBrush)
         elif ARROW_SHAPE == "arrow":
@@ -399,8 +405,8 @@ def _draw(name: str, p: QPainter, ink: QColor, accent: QColor) -> None:
             line(back.x() - (tip.x() - back.x()) * 0.35, back.y() - (tip.y() - back.y()) * 0.35, tip.x(), tip.y())
             p.drawPolyline(QPolygonF([(a + tip) / 2, tip, (b + tip) / 2]))
         elif ARROW_SHAPE == "dot":
-            p.setBrush(Qt.NoBrush if opened else ink)
-            p.drawEllipse(QPointF(12, 12), 4.2, 4.2)
+            p.setBrush(ink if solid else Qt.NoBrush)  # open: a filled disc; closed: a ring only
+            p.drawEllipse(QPointF(12, 12), 3.6 * min(1.5, ARROW_SCALE), 3.6 * min(1.5, ARROW_SCALE))
             p.setBrush(Qt.NoBrush)
         else:
             p.drawPolyline(QPolygonF(pts))

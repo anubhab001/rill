@@ -10,8 +10,6 @@ from pathlib import Path
 from PySide6.QtCore import QDir, QEvent, QSize, Qt, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QCompleter,
-    QFileSystemModel,
     QHBoxLayout,
     QLineEdit,
     QMenu,
@@ -179,23 +177,33 @@ class AddressBar(QStackedWidget):
     def setFocus(self, *args) -> None:
         self.start_editing()
 
+    # Settings > Location bar (set by the tab): complete, delay (ms), choices.
+    complete_on = True
+    complete_delay = 150
+    complete_max = 12
+    leave = Signal()  # Ctrl+L again or Esc: back to the list
+
     def _ensure_completer(self) -> None:
         """Folder names complete while typing; made the first time the path is edited, so opening a tab stays quick."""
-        if self.edit.completer() is not None:
+        if not self.complete_on or getattr(self, "_completer", None) is not None:
             return
-        dirs = QFileSystemModel(self)
-        dirs.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | QDir.Drives)
-        dirs.setRootPath("")
-        completer = QCompleter(dirs, self)
-        completer.setCaseSensitivity(Qt.CaseInsensitive)
-        completer.setCompletionMode(QCompleter.PopupCompletion)
-        self.edit.setCompleter(completer)
+        from .location import PathCompleter
+
+        self._completer = PathCompleter(self.edit, self.complete_delay, self.complete_max)
 
     def start_editing(self) -> None:
         self._ensure_completer()
         self.setCurrentWidget(self.edit)
         self.edit.setFocus()
         self.edit.selectAll()
+
+    def toggle_editing(self) -> None:
+        """Ctrl+L: into the bar, and out again when it is already in use."""
+        if self.currentWidget() is self.edit and self.edit.hasFocus():
+            self.setText(self._full)
+            self.leave.emit()
+        else:
+            self.start_editing()
 
     def _entered(self) -> None:
         self.returnPressed.emit()
@@ -222,6 +230,7 @@ class AddressBar(QStackedWidget):
     def eventFilter(self, obj, event) -> bool:
         if obj is self.edit and event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape:
             self.setText(self._full)
+            self.leave.emit()
             return True
         if obj is self.edit and event.type() == QEvent.KeyPress and event.key() in (Qt.Key_Tab, Qt.Key_Backtab) \
                 and self._full and Path(self._full).is_file():

@@ -761,6 +761,9 @@ strings:
   remote_delete_asks: "Delete {what} on {host} for good. It cannot be undone"
   remote_server_tip: "Server {name}\nHost: {host}\nUser: {user}"
   remote_downloaded: "{n} downloaded to {folder}"
+  remote_copied: "Copied {n} from {host}"
+  remote_paste_gone: "The copied files are on {host}; open that folder in a tab first, then paste"
+  remote_copy_item: "Copy"
   remote_key_changed: "The key of {host} changed (was {old}, now {new}); the connection is refused. Another machine may be answering in its place. If the server was reinstalled, use Forget host key in Remote connection, then connect again"
   remote_name_taken: "{name} already exists here"
   remote_queued: "Waiting behind the transfers before it: {n}"
@@ -778,6 +781,7 @@ strings:
   remote_keys_tab: "Remote tab"
   remote_keys_delete: "Deletion (after a question)"
   remote_keys_upload_clipboard: "Upload of what is on the clipboard"
+  remote_keys_copy_files: "Copy as files on this server"
   remote_ssh_host: "Host in ssh configuration"
   remote_ssh_filled: "Filled from the ssh configuration"
   remote_welcome_place: "Ctrl+Shift+R opens a place on another computer."
@@ -786,3 +790,245 @@ strings:
   remote_row_progress: "{done} of {total}, {speed}/s"
   remote_row_waiting: "and {n} waiting"
   # edition: end
+  feature: Feature
+  limit: Limit
+  security: Security
+  filter: Filter
+  location_bar: Location bar
+  selection: Selection
+  service_menu: Service menu
+  information: Information
+  automatic: Automatic
+  archive: Archive
+  remote: Remote
+  notice: Notice
+  auto: Auto
+  undo_depth: Undo depth
+  saved_undo_history: Saved undo history
+  largest_extraction_files: Largest extraction, files
+  largest_extraction_size: Largest extraction, size
+  thumbnail_cache: Thumbnail cache
+  transfers_at_once: Transfers at once
+  steps: steps
+  mb: MB
+  gb: GB
+  pictures: pictures
+  transfers: transfers
+  require_post_quantum: Require post-quantum
+  show_key_exchange: Show key exchange
+  'off': 'Off'
+  once: Once
+  filter_mode: Filter mode
+  plain: Plain
+  wildcard: Wildcard
+  filter_case_sensitive: Filter case sensitive
+  filter_delay: Filter delay
+  case: Case
+  close_filter: Close filter
+  not_a_valid_regular_expression: Not a valid regular expression
+  ms: ms
+  private_mode: Private mode
+  private_windows_switch_the_desktop_flag: Private windows switch the desktop flag
+  clipboard_in_private_mode: Clipboard in private mode
+  private_folders: Private folders
+  complete_the_location: Complete the location
+  completion_delay: Completion delay
+  choices_shown: Choices shown
+  check_boxes: Check boxes
+  ctrl_space_starts_the_selection_mode: Ctrl+Space starts the selection mode
+  keep_undo_across_restarts: Keep undo across restarts
+  service_menus: Service menus
+  service_menu_folders: Service menu folders
+  custom_keys: Custom keys
+  information_panel: Information panel
+  checksum_in_the_information_panel: Checksum in the information panel
+  checksum_up_to: Checksum up to
+  search_inside_files: Search inside files
+  content_file_types: Content file types
+  search_inside_archives: Search inside archives
+  skipped_folders: Skipped folders
+  skipped_file_types: Skipped file types
+  largest_file_searched: Largest file searched
+  saved_searches: Saved searches
+  automatic_rules: Automatic rules
+  hide_sensitive_items: Hide sensitive items
+  archives_as_folders: Archives as folders
+  part_size_of_a_split: Part size of a split
+  title_bar_drag_delay: Title-bar drag delay
+  notices: Notices
+  notices_for_failures_only: Notices for failures only
+  quiet_from: Quiet from
+  quiet_until: Quiet until
+  names_in_notices: Names in notices
+  network_transfers: Network transfers
+  all_transfers: All transfers
+  # edition: remote
+  server_name: Server name
+  server_names: Server names
+  clipboard_shows_the_source: Clipboard shows the source
+  number_behind_the_list: Number behind the list
+  computer: Computer
+  number: Number
+  greek_letter: Greek letter
+  custom_name: Custom name
+  user_and_host: User and host
+  # edition: end
+  filter_plain_wildcard_regular_expression: Filter (plain, wildcard, regular expression)
+  selection_mode: Selection mode
+  selection_mode_check_boxes_esc_leaves: Selection mode (check boxes; Esc leaves)
+  undo_extraction: Undo extraction
+  undo_compression: Undo compression
+  redo_extraction: Redo extraction
+  redo_compression: Redo compression
+  compress_failed: Compress failed
+  key: Key
+  clash: Clash
+  run: Run
+  moving_to_recycle_bin: Moving to Recycle Bin
+  where: Where
+  items: Items
+  dimensions: Dimensions
+  members: Members
+  work_out_checksum: Work out checksum
+  nothing_chosen: Nothing chosen
+  run_name: Run {name}
+  run_name_failed: Run {name} failed
+  save_search: Save search
+  delete_saved_search: Delete saved search
+  stop: Stop
+  n_found: '{n} found'
+  seal: Seal
+  passphrase: Passphrase
+  seal_cancelled: Seal cancelled
+  automatic_rule_failed_r: 'Automatic rule failed: {r}'
+  splitting_into_parts: Splitting into parts
+  merging_parts: Merging parts
+  split_name_failed_r: 'Split {name} failed: {r}'
+  split_name: Split {name}
+  merge_failed_r: 'Merge failed: {r}'
+  merge_name: Merge {name}
+  undo_split: Undo split
+  undo_merge: Undo merge
+  redo_split: Redo split
+  redo_merge: Redo merge
+  join_a_window_by_its_title_bar: Join a window by its title bar
+  'on': 'On'
+  key_exchange: Key exchange
+  post_quantum: post-quantum
+  classical: classical
+  transfer_finished: Transfer finished
+  transfer_failed: Transfer failed
+  download: Download
+  look_before_downloading: Look before downloading
+  largest_download: Largest download
+  transfer_channel: Transfer channel
+  timing: Timing
+  rest_before_the_stack_menu: Rest before the stack menu
+  rest_before_the_clipboard_menu: Rest before the clipboard menu
+  flash_of_an_item: Flash of an item
+  fade_of_a_transfer_row: Fade of a transfer row
+  growth_of_the_status_window: Growth of the status window
+  stay_of_a_message: Stay of a message
+  stay_of_a_server_message: Stay of a server message
+  wait_before_loading_shows: Wait before Loading shows
+  drop_to_move_here: Drop to move here
+  drop_to_copy_here: Drop to copy here
+  drop_outside_the_program_under_the_pointer_takes_the_files: 'Drop outside: the program under the pointer takes the files'
+  drop_outside_nothing_happens: 'Drop outside: nothing happens'
+  number_or_auto_steps_of_undo_and_redo: 'number or auto: steps of Undo and Redo'
+  number_or_auto_mb_written_to_disk_when_the_history_is_kept: 'number or auto: MB written to disk when the history is kept'
+  number_or_auto_members_one_extraction_may_write: 'number or auto: members one extraction may write'
+  number_or_auto_gigabytes_one_extraction_may_write: 'number or auto: gigabytes one extraction may write'
+  number_or_auto_pictures_kept_on_disk: 'number or auto: pictures kept on disk'
+  number_or_auto_copies_and_moves_that_run_together: 'number or auto: copies and moves that run together'
+  refuse_a_connection_whose_key_exchange_is_not_post_quantum: refuse a connection whose key exchange is not post-quantum
+  name_the_negotiated_key_exchange_of_a_connection: name the negotiated key exchange of a connection
+  off_network_network_transfers_only_or_all: off, network (network transfers only) or all
+  no_notice_when_a_transfer_goes_well: no notice when a transfer goes well
+  hh_mm_no_notices_until_the_end_of_the_quiet_hours: HH:MM; no notices until the end of the quiet hours
+  hh_mm: HH:MM
+  show_file_names_in_a_notice_a_plain_title_otherwise: show file names in a notice (a plain title otherwise)
+  plain_wildcard_or_regex: plain, wildcard or regex
+  match_upper_and_lower_case_apart: match upper and lower case apart
+  milliseconds_after_typing_before_the_list_narrows_null_the_theme_s: 'milliseconds after typing before the list narrows; null: the theme''s'
+  offer_the_folders_under_the_typed_path: offer the folders under the typed path
+  milliseconds_after_typing_before_the_choices_show_null_the_theme_s: 'milliseconds after typing before the choices show; null: the theme''s'
+  most_choices_shown_below_the_location_bar: most choices shown below the location bar
+  never_hover_or_always_always_turns_on_the_selection_mode: never, hover or always; always turns on the selection mode
+  ctrl_space_enters_the_selection_mode_esc_leaves: Ctrl+Space enters the selection mode, Esc leaves
+  write_the_undo_history_to_disk_when_rill_closes_a_window_that_keeps_no_trace_nev: write the undo history to disk when Rill closes (a window that keeps no trace never does)
+  show_the_actions_of_kde_service_menu_files_under_more_options: show the actions of KDE service-menu files under More options
+  more_folders_with_service_menu_desktop_files: more folders with service-menu .desktop files
+  command_id_to_key_e_g_extract_here_ctrl_e: 'command id to key, e.g. {extract_here: Ctrl+E}'
+  show_the_panel_that_follows_the_chosen_item: show the panel that follows the chosen item
+  work_out_sha_256_for_a_small_file: work out SHA-256 for a small file
+  the_largest_file_that_gets_a_checksum_in_the_panel: the largest file that gets a checksum in the panel
+  look_for_the_text_inside_files_of_the_chosen_types: look for the text inside files of the chosen types
+  extensions_searched_inside: extensions searched inside
+  expand_archives_temporarily_to_search_their_members: expand archives temporarily to search their members
+  folder_names_a_search_skips: folder names a search skips
+  extensions_a_search_skips: extensions a search skips
+  bigger_files_are_not_read_for_contents: bigger files are not read for contents
+  name_to_search: name to search
+  list_of_pattern_action_compress_expand_encrypt_hide_min_mb_folder: 'list of {pattern, action: compress|expand|encrypt|hide, min_mb, folder}'
+  hide_a_file_whose_name_or_text_looks_sensitive: hide a file whose name or text looks sensitive
+  milliseconds_the_pointer_rests_on_the_stack_button_before_its_menu_comes_null_th: 'milliseconds the pointer rests on the stack button before its menu comes; null: the theme''s'
+  milliseconds_the_pointer_rests_on_the_clipboard_button_before_its_menu_comes_nul: 'milliseconds the pointer rests on the clipboard button before its menu comes; null: the theme''s'
+  milliseconds_an_item_flashes_after_it_is_made_or_found_0_none_null_the_theme_s: 'milliseconds an item flashes after it is made or found; 0 none; null: the theme''s'
+  milliseconds_a_row_fades_in_or_out_0_at_once_null_the_theme_s: 'milliseconds a row fades in or out; 0 at once; null: the theme''s'
+  milliseconds_the_status_window_takes_to_grow_or_shrink_0_at_once_null_the_theme_: 'milliseconds the status window takes to grow or shrink; 0 at once; null: the theme''s'
+  milliseconds_a_status_message_stays_before_the_line_goes_quiet_null_the_theme_s: 'milliseconds a status message stays before the line goes quiet; null: the theme''s'
+  milliseconds_a_message_of_a_server_tab_stays_null_the_theme_s: 'milliseconds a message of a server tab stays; null: the theme''s'
+  milliseconds_a_listing_may_take_before_the_tab_says_it_is_loading_null_the_theme: 'milliseconds a listing may take before the tab says it is loading; null: the theme''s'
+  let_a_program_on_this_computer_a_clipboard_manager_list_pause_slow_rank_and_canc: let a program on this computer (a clipboard manager) list, pause, slow, rank and cancel the copies and moves, over a local socket
+  ask_a_link_s_type_and_size_first_the_first_bytes_only_before_the_whole_file_come: ask a link's type and size first (the first bytes only) before the whole file comes
+  a_link_whose_size_is_told_and_larger_is_not_downloaded: a link whose size is told and larger is not downloaded
+  open_an_archive_as_a_folder_in_place: open an archive as a folder, in place
+  megabytes_of_each_part_19_stays_under_a_repository_s_20: megabytes of each part (19 stays under a repository's 20)
+  hold_the_dragged_window_over_another_one_to_join_its_tabs_to_it: hold the dragged window over another one to join its tabs to it
+  hold_the_title_bar_this_long_to_drag_a_tab_to_another_window_null_the_theme_s: 'hold the title bar this long to drag a tab to another window; null: the theme''s'
+  a_private_window_open_raises_the_flag_file_of_the_desktop_the_clipboard_manager_: a private window open raises the flag file of the desktop (the clipboard manager then takes nothing)
+  off_skip_the_clipboard_manager_takes_nothing_from_a_private_window_or_once: off, skip (the clipboard manager takes nothing from a private window) or once
+  folders_whose_copies_a_clipboard_manager_does_not_keep: folders whose copies a clipboard manager does not keep
+  # edition: remote
+  icon_of_the_window_and_marker_of_a_remote_place: icon of the window and marker of a remote place
+  number_greek_name_or_userhost: number, greek, name or userhost
+  name_of_a_saved_location_to_its_custom_name: name of a saved location to its custom name
+  the_clipboard_icon_shows_the_number_of_the_server_the_item_came_from: the clipboard icon shows the number of the server the item came from
+  the_server_s_number_faint_behind_its_file_list_null_off_in_every_theme_on_or_off: 'the server''s number faint behind its file list: null (off in every theme), on or off'
+  # edition: end
+  frame_of_the_glints: Frame of the glints
+  frame_of_the_progress_scene: Frame of the progress scene
+  frame_of_badges_and_chevrons: Frame of badges and chevrons
+  milliseconds_between_the_frames_of_the_corner_glints_and_twinkles_more_is_calmer: 'milliseconds between the frames of the corner glints and twinkles; more is calmer and lighter on the machine; null: the theme''s'
+  milliseconds_between_the_frames_of_a_theme_s_progress_bar_scene_null_the_theme_s: 'milliseconds between the frames of a theme''s progress bar scene; null: the theme''s'
+  milliseconds_between_the_frames_of_the_moving_badges_and_chevrons_null_the_theme: 'milliseconds between the frames of the moving badges and chevrons; null: the theme''s'
+  closing_tab: Closing tab
+  closing_window: Closing window
+  this_window_has_n_tabs_open: This window has {n} tabs open.
+  asking_every_time: Asking every time
+  picture_strength: Picture strength
+  icon_strength: Icon strength
+  names_too_long_for_a_column: Names too long for a column
+  widest_column_when_widening: 'Widest column (when widening)'
+  two_lines: Two lines
+  widen_the_column: Widen the column
+  status_line_in: Status line in
+  column_width: Column width
+  columns: Columns
+  dot_ring_when_closed: 'Dot (ring when closed)'
+  chevron_placed: Chevron placed
+  pinned_at_the_right: Pinned at the right
+  right_after_the_name: Right after the name
+  hidden_for_long_names: Hidden for long names
+  on_hover_only: On hover only
+  chevron_fill: Chevron fill
+  open_filled_others_outline: 'Open filled, others outline'
+  all_filled: All filled
+  all_outline: All outline
+  note_column_width_px: 'pixels of a cascade column; null: the theme''s (220 for every theme, so switching themes never changes it)'
+  note_name_fit: 'a name wider than its column: end or middle (an ellipsis), wrap (two lines) or widen (the column grows up to Widest column); the chevron always stays in view; null: the theme''s'
+  note_chevron_place: 'where a folder''s chevron stands: right (always at the edge), after (just after the name), long_hidden (not drawn when the name is long) or hover (only under the pointer); the open folder''s always shows; null: the theme''s'
+  note_chevron_fill: 'filled or outline for the shapes that can be both (triangle, rounded triangle, leaf, dot); null: the theme''s (the dot: open filled)'
+  note_name_widen_max: 'the most a column widens to when Names too long for a column is Widen the column'
+  widest_column: Widest column

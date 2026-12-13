@@ -10,13 +10,17 @@ from rill import tools
 def test_compress_formats_and_digest(tmp_path) -> None:
     a = tmp_path / "a.txt"
     a.write_text("hello")
-    for fmt, ext in tools.FORMATS:
+    for fmt, ext in tools.formats():
         out = tools.compress([str(a)], fmt)
         assert out.name.endswith(ext)
         if fmt == "zip":
             assert zipfile.ZipFile(out).namelist() == ["a.txt"]
-        else:
+        elif fmt.startswith("tar") and fmt != "tar.zst":
             assert tarfile.open(out).getnames() == ["a.txt"]
+        else:
+            from rill import shared_archive
+
+            assert [e.name for e in shared_archive.list_entries(out)] == ["a.txt"]
     sha = hashlib.sha256(b"hello").hexdigest()
     assert tools.digest(str(a)) == sha
     assert tools.matches(str(a), sha.upper())

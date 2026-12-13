@@ -11,14 +11,44 @@ _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # libyaml's reader wher
 from PySide6.QtGui import QColor, QPalette
 
 THEMES = ("Basic Light", "Basic Dark", "Retro Light", "Retro Dark", "Neon", "Glass", "Marble", "Iceberg", "Ruby", "Panda", "Peacock", "Temple")
+
+
+def _load_palettes() -> dict:
+    """The shared theme data (assets/themes/palettes.json, a copy of shared/themes): colors, pictures and what each theme chooses by default."""
+    import json
+
+    from .resources import asset_path
+
+    return json.loads(Path(asset_path("themes/palettes.json")).read_text(encoding="utf-8"))
+
+
+PALETTES = _load_palettes()
+
+
+# Selection colors of four themes that the shared file gives lighter than white letters read on (contrast under 4.5); Rill keeps its darker ones.
+_SELECTION_KEEP = {"Neon": (190, 24, 160), "Glass": (30, 100, 200), "Iceberg": (40, 105, 190), "Ruby": (200, 40, 78)}
+
+
+def _colors(name: str) -> dict:
+    """window, base, text, highlight, highlighted_text and dim of a theme, as the arguments of _palette."""
+    t = PALETTES["themes"][name]
+    out = {k: tuple(t[k]) for k in ("window", "base", "text", "highlight", "highlighted_text", "dim")}
+    out["highlight"] = _SELECTION_KEEP.get(name, out["highlight"])
+    return out
+
+
+def _under(name: str) -> QColor:
+    return QColor(*PALETTES["themes"][name]["under"])
+
+
 CASCADE_DIRECTIONS = ("ltr", "rtl", "ttb")
 # Sort key -> QFileSystemModel column
 SORT_COLUMNS = {"name": 0, "size": 1, "type": 2, "modified": 3}
 # A theme's variants (sub-themes): The same colours, with other spacing and letters. Each theme names its own; the user may pick another.
 VARIANTS = {
-    "Compact": {"density": "compact", "font": "Nirmala UI Semilight", "font_size": 9, "column_width": 200},
-    "Regular": {"density": "comfortable", "font": None, "font_size": None, "column_width": 220},
-    "Spacious": {"density": "spacious", "font": None, "font_size": 10, "column_width": 280},
+    "Compact": {"density": "compact", "font": "Nirmala UI Semilight", "font_size": 9},
+    "Regular": {"density": "comfortable", "font": None, "font_size": None},
+    "Spacious": {"density": "spacious", "font": None, "font_size": 10},
 }
 # How open folders along the path are marked, by theme (Layout can choose another): soft band, full highlight, a bar at the edge, or none.
 THEME_TRAIL = {"Retro": "full", "Neon": "bar"}
@@ -34,7 +64,7 @@ THEME_STATUS_TOTALS = {"Retro Light": ["pages"], "Retro Dark": ["pages"]}
 THEME_ICONS = {"Retro Light": ("flat", None), "Retro Dark": ("flat", None), "Ruby": ("flat", "#b0213b"), "Peacock": ("flat", "#0f6e6e"),
                "Iceberg": ("flat", "#3d7fc4"), "Panda": ("flat", "#3a3a3c"), "Neon": ("flat", "#ff2bd6"), "Temple": ("flat", "#7a4a22")}
 # How round a theme's corners are (windows, tabs, panels), in pixels; Settings: corner_radius overrides it.
-THEME_CORNERS = {"Retro Light": 0, "Retro Dark": 0, "Neon": 4, "Glass": 12, "Iceberg": 10, "Peacock": 10, "Marble": 6, "Ruby": 8, "Panda": 10, "Temple": 6}
+THEME_CORNERS = dict(PALETTES["corners"])
 # A badge's motion under "Theme's own" (Settings > badge_motion): It tells a badge from a name's letters.
 THEME_BADGE_MOTION = {"Basic Light": "pulse", "Basic Dark": "pulse", "Retro": "bounce", "Neon": "glow", "Glass": "glow",
                       "Marble": "pulse", "Iceberg": "glow", "Ruby": "glow", "Panda": "bounce", "Peacock": "glow", "Temple": "pulse"}
@@ -44,9 +74,7 @@ THEME_DIVIDER = {"Basic Light": "faint", "Basic Dark": "faint", "Retro": "line",
                  "Marble": "faint", "Iceberg": "none", "Ruby": "faint", 
                  "Panda": "faint", "Peacock": "faint", "Temple": "faint"}
 # The backing of New tab, New window and Clipboard (the tabs' own colour), where the bar behind them is a picture.
-TAB_CHIP = {"Peacock": "rgba(14,70,90,0.85)", "Marble": "rgba(255,255,255,0.7)",
-            "Iceberg": "rgba(255,255,255,0.75)", "Glass": "rgba(255,255,255,0.45)", "Ruby": "rgba(70,10,22,0.85)",
-            "Panda": "rgba(250,250,248,0.9)", "Temple": "rgba(250,244,230,0.92)"}
+TAB_CHIP = dict(PALETTES["chip"])
 # A rule for every theme: the part of a list with nothing in it looks unused (washed toward the window's colour, lighter in dark themes), so the items read as the live part.
 def empty_wash(palette):
     from PySide6.QtGui import QColor
@@ -141,7 +169,7 @@ THEME_OWNED = ("variant", "arrow_shape", "trail", "chevron_motion", "tab_divider
 
 
 THEME_CHEVRON = {"Peacock": "dot", "Retro": "triangle", "Neon": "chevron", "Glass": "chevron", "Iceberg": "chevron", "Ruby": "rounded", "Panda": "dot", "Temple": "rounded"}
-THEME_VARIANT = {"Neon": "Compact", "Marble": "Spacious", "Iceberg": "Spacious", "Ruby": "Spacious", "Panda": "Spacious", "Peacock": "Spacious", "Temple": "Spacious"}
+THEME_VARIANT = {k: v.capitalize() for k, v in PALETTES["mode"].items()}
 DEFAULTS: dict = {
     "theme": "Basic Light",
     "show_hidden": False,
@@ -152,7 +180,6 @@ DEFAULTS: dict = {
     "show_status_bar": True,
     "sort_by": "name",
     "sort_descending": False,
-    "column_width": 220,
     "scrollbar_position": "bottom",
     "sidebar_position": "left",
     "band_lines": 4,
@@ -186,6 +213,7 @@ DEFAULTS: dict = {
     "bookmark_place": "end",  # the bookmark ribbon: end (of the row), after (the name), icon (left of it) or none
     "corners": "round",
     "background_effects": True,
+    "icon_boost": None,  # brightness and contrast of the file and folder pictures, 50 to 200 (None: the theme's own)
     "background_strength": None,  # how strong a theme's picture behind the window is, 0 to 100 (None: the theme's own, quieter; Marble keeps its own)  # a theme's moving background (Peacock's sway; the glints of Ruby, Glass, Iceberg)
     "section_out": "panel",  # a section of Place moved out: panel (inside the window) or pane (docked or floating)  # the window's and the tabs' corners: round, small or square
     "done_rows": "while",  # a finished copy's row: stay, while (done_seconds, then gone) or vanish
@@ -214,7 +242,7 @@ DEFAULTS: dict = {
     "remote_mark": None,         # a remote tab's mark on its name and the title (None: the usual one; "" for none)
     "remote_mark_place": "after",  # before or after the tab's name
     "remote_style": None,        # text ("(Remote)"), icon (the emoji) or both (None: text)
-    "number_background": None,   # the server number large and faint behind a list: None (the theme's: plain backgrounds only), "on", "off"
+    "number_background": None,   # the server number large and faint behind a list: None (off in every theme), "on", "off"
     "number_on_clip": "on",      # the server number on the clipboard mark of the toolbar, "on" or "off"
     "number_place": "above",     # on the mark "above" the arrow, or "beside" it in a button of its own
     "local_number": None,        # what a local place shows where a server shows its number: None (the theme's), "none", "zero"
@@ -301,6 +329,10 @@ DEFAULTS: dict = {
     "foreground": None,
     "hide_extensions": False,
 }
+from .settings30 import DEFAULTS as _DEFAULTS30, SECTIONS as _SECTIONS30  # noqa: E402
+
+DEFAULTS.update(_DEFAULTS30)
+
 DEFAULT_THEME = DEFAULTS["theme"]
 
 # The settings file in sections, each key with a short note at its end (condensed: one line per setting, easy to change by hand).
@@ -331,7 +363,6 @@ SECTIONS: tuple = (
     )),
     ("Layout", (
         ("cascade_direction", "ltr, rtl or ttb"),
-        ("column_width", "120 to 480 pixels"),
         ("band_lines", "rows per folder, top to bottom (2 to 12)"),
         ("scrollbar_position", "top or bottom"),
         ("sidebar_position", "Place: Left, right, top or bottom"),
@@ -441,6 +472,7 @@ SECTIONS: tuple = (
         ("welcome_seen", "the welcome page was shown once"),
     )),
 )
+SECTIONS = SECTIONS + _SECTIONS30
 _COMMENTS: dict = {k: note for _title, keys in SECTIONS for k, note in keys}
 
 
@@ -516,17 +548,17 @@ def _palette(window, base, text, highlight, highlighted_text=(255, 255, 255), di
 
 def _retro_palette() -> QPalette:
     """Retro: The grey and navy of late-1990s desktops."""
-    return _palette((212, 208, 200), (255, 255, 255), (0, 0, 0), (10, 36, 106), dim=(128, 128, 128))
+    return _palette(**_colors("Retro Light"))
 
 
 def _retro_dark_palette() -> QPalette:
     """Retro Dark: The same square, bevelled keys in charcoal, light letters, a deep blue selection."""
-    return _palette((60, 60, 60), (32, 32, 32), (232, 232, 232), (42, 91, 215), dim=(150, 150, 150))
+    return _palette(**_colors("Retro Dark"))
 
 
 def _neon_palette() -> QPalette:
     """Neon: Near black, with magenta selection and cyan links."""
-    p = _palette((16, 14, 28), (8, 6, 18), (232, 230, 255), (190, 24, 160), dim=(160, 150, 195))
+    p = _palette(**_colors("Neon"))
     p.setColor(QPalette.Link, QColor(0, 240, 255))
     p.setColor(QPalette.Mid, QColor(90, 60, 140))
     return p
@@ -538,16 +570,17 @@ def _marble_palette() -> QPalette:
 
     from .resources import asset_path
 
-    p = _palette((246, 246, 244), (255, 255, 255), (38, 38, 40), (120, 110, 100), dim=(140, 140, 140))
+    p = _palette(**_colors("Marble"))
     from PySide6.QtGui import QPainter
 
-    stone = QPixmap(asset_path("marble.png"))
+    stone = QPixmap(asset_path("themes/marble.png"))
     if not stone.isNull():
         # Behind text the veins are softened: The stone at two-thirds strength.
         soft = QPixmap(stone.size())
-        soft.fill(QColor(250, 250, 248))
+        soft.fill(_under("Marble"))
         pp = QPainter(soft)
-        pp.setOpacity(0.55)
+        own = load_settings().get("background_strength")
+        pp.setOpacity(0.55 if own is None else max(0, min(100, int(own))) / 100)
         pp.drawPixmap(0, 0, stone)
         pp.end()
         stone = soft
@@ -556,6 +589,14 @@ def _marble_palette() -> QPalette:
         p.setBrush(QPalette.Button, QBrush(stone))
     p.setColor(QPalette.Base, QColor(255, 255, 255, 205))
     return p
+
+
+# How strongly a picture theme's background shows (percent, Settings > Look > Picture strength); a theme not named here shows it at 60. Peacock's feathers are busy, so they are fainter behind the lists.
+THEME_PICTURE_STRENGTH = {"Peacock": 45}
+
+
+def picture_strength(theme_name: str) -> int:
+    return THEME_PICTURE_STRENGTH.get(theme_name, 60)
 
 
 def _stone(name: str, fade: float, under: QColor):
@@ -571,7 +612,9 @@ def _stone(name: str, fade: float, under: QColor):
     pp = QPainter(soft)
     # The picture is quieter than drawn (six tenths by default), and Settings: background_strength (0 to 100) moves it either way.
     strength = load_settings().get("background_strength")
-    pp.setOpacity(fade * (0.6 if strength is None else max(0, min(100, int(strength))) / 100))
+    if strength is None:
+        strength = picture_strength(Path(name).stem.capitalize())  # the theme's own
+    pp.setOpacity(fade * max(0, min(100, int(strength))) / 100)
     pp.drawPixmap(0, 0, stone)
     pp.end()
     return QBrush(soft)
@@ -580,8 +623,8 @@ def _stone(name: str, fade: float, under: QColor):
 
 def _iceberg_palette() -> QPalette:
     """Iceberg: Blue-white ice, broken in jagged planes; glints at the corners."""
-    p = _palette((214, 230, 248), (250, 253, 255), (16, 30, 52), (40, 105, 190), dim=(110, 128, 150))
-    brush = _stone("iceberg.png", 0.9, QColor(214, 230, 248))
+    p = _palette(**_colors("Iceberg"))
+    brush = _stone("themes/iceberg.png", 0.9, _under("Iceberg"))
     if brush:
         p.setBrush(QPalette.Window, brush)
         p.setBrush(QPalette.Button, brush)
@@ -591,8 +634,8 @@ def _iceberg_palette() -> QPalette:
 
 def _ruby_palette() -> QPalette:
     """Ruby: Deep red cut crystal behind wine-dark lists; rose selection."""
-    p = _palette((96, 14, 28), (40, 8, 14), (248, 232, 234), (200, 40, 78), dim=(190, 150, 156))
-    brush = _stone("ruby.png", 0.9, QColor(90, 12, 26))
+    p = _palette(**_colors("Ruby"))
+    brush = _stone("themes/ruby.png", 0.9, _under("Ruby"))
     if brush:
         p.setBrush(QPalette.Window, brush)
         p.setBrush(QPalette.Button, brush)
@@ -602,8 +645,8 @@ def _ruby_palette() -> QPalette:
 
 def _panda_palette() -> QPalette:
     """Panda: White fur with black patches; black for what is chosen."""
-    p = _palette((236, 234, 228), (252, 252, 250), (20, 20, 22), (30, 30, 34), dim=(130, 130, 130))
-    brush = _stone("panda.png", 0.9, QColor(236, 234, 228))
+    p = _palette(**_colors("Panda"))
+    brush = _stone("themes/panda.png", 0.9, _under("Panda"))
     if brush:
         p.setBrush(QPalette.Window, brush)
         p.setBrush(QPalette.Button, brush)
@@ -615,8 +658,8 @@ def _panda_palette() -> QPalette:
 
 def _peacock_palette() -> QPalette:
     """Peacock: Deep teal, feather eyes behind the lists, gold selection."""
-    p = _palette((12, 42, 48), (10, 32, 38), (232, 244, 238), (201, 162, 39), highlighted_text=(20, 20, 10), dim=(120, 150, 140))
-    brush = _stone("peacock.png", 1.0, QColor(10, 30, 34))
+    p = _palette(**_colors("Peacock"))
+    brush = _stone("themes/peacock.png", 1.0, _under("Peacock"))
     if brush:
         p.setBrush(QPalette.Window, brush)
         p.setBrush(QPalette.Button, brush)
@@ -626,8 +669,8 @@ def _peacock_palette() -> QPalette:
 
 def _temple_palette() -> QPalette:
     """Temple: A carved temple tower (photograph, toned down); ivory lists with dark text, a terracotta selection."""
-    p = _palette((222, 188, 140), (251, 246, 234), (46, 32, 20), (150, 74, 38), dim=(130, 112, 92))
-    brush = _stone("temple.png", 1.0, QColor(222, 188, 140))
+    p = _palette(**_colors("Temple"))
+    brush = _stone("themes/temple.png", 1.0, _under("Temple"))
     if brush:
         p.setBrush(QPalette.Window, brush)
         p.setBrush(QPalette.Button, brush)
@@ -638,7 +681,7 @@ def _temple_palette() -> QPalette:
 def _glass_palette() -> QPalette:
     """Glass: Pale and see-through, over the system's blurred backdrop."""
     # Frosted: Pale blue-white panes (the window itself is made a little see-through when this theme is chosen).
-    return _palette((222, 233, 245), (246, 250, 255), (16, 24, 36), (30, 100, 200), dim=(110, 120, 135))
+    return _palette(**_colors("Glass"))
 
 
 # Extra drawing for a theme beyond its colors.
@@ -1050,10 +1093,11 @@ def _load_settings(path: Path) -> dict:
         merged["band_lines"] = max(2, min(12, int(merged["band_lines"])))
     except (TypeError, ValueError):
         merged["band_lines"] = DEFAULTS["band_lines"]
-    try:
-        merged["column_width"] = max(120, min(480, int(merged["column_width"])))
-    except (TypeError, ValueError):
-        merged["column_width"] = DEFAULTS["column_width"]
+    if merged.get("column_width_px") is not None:
+        try:
+            merged["column_width_px"] = max(120, min(480, int(merged["column_width_px"])))
+        except (TypeError, ValueError):
+            merged["column_width_px"] = None
     if merged["sort_by"] not in SORT_COLUMNS and merged["sort_by"] not in ("bookmark", "regex"):
         merged["sort_by"] = DEFAULTS["sort_by"]
     if merged["cascade_direction"] not in CASCADE_DIRECTIONS:

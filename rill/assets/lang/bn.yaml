@@ -761,6 +761,9 @@ strings:
   remote_delete_asks: "{host}-এ {what} স্থায়ীভাবে মোছা হবে। ফেরানো যাবে না"
   remote_server_tip: "আমন্ত্রক {name}\nআমন্ত্রক: {host}\nব্যবহারকারী: {user}"
   remote_downloaded: "{n} {folder}-এ নিম্নবোঝাই হয়েছে"
+  remote_copied: "{host} থেকে {n} প্রতিলিপি করা হয়েছে"
+  remote_paste_gone: "প্রতিলিপি-করা ফাইল {host}-এ আছে; আগে সেই ফোল্ডার একটি ট্যাবে খুলুন, তারপর প্রতিলেপন করুন"
+  remote_copy_item: "প্রতিলিপি"
   remote_key_changed: "{host}-এর চাবি বদলেছে (আগে {old}, এখন {new}); সংযোগ প্রত্যাখ্যাত। অন্য কোনো যন্ত্র তার জায়গায় উত্তর দিতে পারে। সার্ভার নতুন করে বসানো হলে দূরবর্তী সংযোগে আমন্ত্রকের চাবি বিস্মরণ করে আবার সংযোগ করা হবে"
   remote_name_taken: "{name} এখানে আগেই আছে"
   remote_queued: "আগের স্থানান্তরের পরে অপেক্ষায়: {n}"
@@ -778,6 +781,7 @@ strings:
   remote_keys_tab: "দূরবর্তী ট্যাব"
   remote_keys_delete: "মোছা (প্রশ্নের পর)"
   remote_keys_upload_clipboard: "প্রতিলিপি-আধারের বস্তু ঊর্ধ্ববোঝাই"
+  remote_keys_copy_files: "এই আমন্ত্রকের ফাইল হিসেবে প্রতিলিপি"
   remote_ssh_host: "ssh-কনফিগারেশনের আমন্ত্রক"
   remote_ssh_filled: "ssh-কনফিগারেশন থেকে পূরণ করা হয়েছে"
   remote_welcome_place: "Ctrl+Shift+R অন্য কম্পিউটারের একটি স্থান খোলে।"
@@ -786,3 +790,245 @@ strings:
   remote_row_progress: "{total}-এর মধ্যে {done}, প্রতি সেকেন্ডে {speed}"
   remote_row_waiting: "আরও {n}টি অপেক্ষায়"
   # edition: end
+  feature: বৈশিষ্ট্য
+  limit: সীমা
+  security: নিরাপত্তা
+  filter: ছাঁকনি
+  location_bar: অবস্থান-দণ্ড
+  selection: নির্বাচন
+  service_menu: সেবা-তালিকা
+  information: তথ্য
+  automatic: স্বয়ংক্রিয়
+  archive: সংকুচিত ফাইল
+  remote: দূরবর্তী
+  notice: বিজ্ঞপ্তি
+  auto: স্বয়ংক্রিয়
+  undo_depth: পূর্বাবস্থার গভীরতা
+  saved_undo_history: সংরক্ষিত পূর্বাবস্থার ইতিহাস
+  largest_extraction_files: বৃহত্তম নিষ্কাশন, ফাইলসংখ্যা
+  largest_extraction_size: বৃহত্তম নিষ্কাশন, আকার
+  thumbnail_cache: ক্ষুদ্রচিত্রের সঞ্চয়
+  transfers_at_once: একসঙ্গে স্থানান্তর
+  steps: ধাপ
+  mb: মেগাবাইট
+  gb: গিগাবাইট
+  pictures: চিত্র
+  transfers: স্থানান্তর
+  require_post_quantum: কোয়ান্টাম-পরবর্তী আবশ্যক
+  show_key_exchange: চাবি-বিনিময় দেখানো
+  'off': বন্ধ
+  once: একবার
+  filter_mode: ছাঁকনির প্রকার
+  plain: সাধারণ
+  wildcard: ওয়াইল্ডকার্ড
+  filter_case_sensitive: ছাঁকনিতে বড়-ছোট হাতের ভেদ
+  filter_delay: ছাঁকনির বিলম্ব
+  case: হাতের ভেদ
+  close_filter: ছাঁকনি বন্ধ
+  not_a_valid_regular_expression: বৈধ নিয়মিত রাশি নয়
+  ms: মি.সে.
+  private_mode: গুপ্ত অবস্থা
+  private_windows_switch_the_desktop_flag: গুপ্ত উইন্ডো ডেস্কটপের পতাকা চালায়
+  clipboard_in_private_mode: গুপ্ত অবস্থায় ক্লিপবোর্ড
+  private_folders: গুপ্ত ফোল্ডার
+  complete_the_location: অবস্থান সম্পূর্ণ করা
+  completion_delay: সম্পূর্ণকরণের বিলম্ব
+  choices_shown: দেখানো বিকল্প
+  check_boxes: টিক-ঘর
+  ctrl_space_starts_the_selection_mode: Ctrl+Space নির্বাচন-অবস্থা শুরু করে
+  keep_undo_across_restarts: পুনরারম্ভের পরেও পূর্বাবস্থা রাখা
+  service_menus: সেবা-তালিকা
+  service_menu_folders: সেবা-তালিকার ফোল্ডার
+  custom_keys: নিজস্ব কী
+  information_panel: তথ্য-ফলক
+  checksum_in_the_information_panel: তথ্য-ফলকে চেকসাম
+  checksum_up_to: চেকসাম সর্বোচ্চ
+  search_inside_files: ফাইলের ভিতরে অনুসন্ধান
+  content_file_types: বিষয়বস্তুর ফাইলের ধরন
+  search_inside_archives: সংকুচিত ফাইলের ভিতরে অনুসন্ধান
+  skipped_folders: বাদ দেওয়া ফোল্ডার
+  skipped_file_types: বাদ দেওয়া ফাইলের ধরন
+  largest_file_searched: অনুসন্ধানের বৃহত্তম ফাইল
+  saved_searches: সংরক্ষিত অনুসন্ধান
+  automatic_rules: স্বয়ংক্রিয় নিয়ম
+  hide_sensitive_items: স্পর্শকাতর দ্রব্য লুকানো
+  archives_as_folders: সংকুচিত ফাইল ফোল্ডাররূপে
+  part_size_of_a_split: বিভাজনের খণ্ডের আকার
+  title_bar_drag_delay: শিরোনাম-দণ্ড টানার বিলম্ব
+  notices: বিজ্ঞপ্তি
+  notices_for_failures_only: কেবল ব্যর্থতার বিজ্ঞপ্তি
+  quiet_from: নীরবতা শুরু
+  quiet_until: নীরবতা শেষ
+  names_in_notices: বিজ্ঞপ্তিতে নাম
+  network_transfers: জালের স্থানান্তর
+  all_transfers: সব স্থানান্তর
+  # edition: remote
+  server_name: সেবকের নাম
+  server_names: সেবকের নামসমূহ
+  clipboard_shows_the_source: ক্লিপবোর্ডে উৎস দেখানো
+  number_behind_the_list: তালিকার পিছনে সংখ্যা
+  computer: কম্পিউটার
+  number: সংখ্যা
+  greek_letter: গ্রিক বর্ণ
+  custom_name: নিজস্ব নাম
+  user_and_host: ব্যবহারকারী ও আমন্ত্রক
+  # edition: end
+  filter_plain_wildcard_regular_expression: ছাঁকনি (সাধারণ, ওয়াইল্ডকার্ড, নিয়মিত রাশি)
+  selection_mode: নির্বাচন-অবস্থা
+  selection_mode_check_boxes_esc_leaves: নির্বাচন-অবস্থা (টিক-ঘর; Esc-এ প্রস্থান)
+  undo_extraction: নিষ্কাশনের পূর্বাবস্থা
+  undo_compression: সংকোচনের পূর্বাবস্থা
+  redo_extraction: নিষ্কাশন পুনরায়
+  redo_compression: সংকোচন পুনরায়
+  compress_failed: সংকোচন ব্যর্থ
+  key: কী
+  clash: সংঘাত
+  run: চালানো
+  moving_to_recycle_bin: আবর্জনা-পাত্রে সরানো
+  where: অবস্থান
+  items: দ্রব্য
+  dimensions: মাত্রা
+  members: সদস্য
+  work_out_checksum: চেকসাম নির্ণয়
+  nothing_chosen: কিছু নির্বাচিত নয়
+  run_name: '{name} চালানো'
+  run_name_failed: '{name} চালানো ব্যর্থ'
+  save_search: অনুসন্ধান সংরক্ষণ
+  delete_saved_search: সংরক্ষিত অনুসন্ধান মোছা
+  stop: থামানো
+  n_found: '{n}টি পাওয়া গেছে'
+  seal: মুদ্রাঙ্কন
+  passphrase: চাবিকাঠি
+  seal_cancelled: মুদ্রাঙ্কন বাতিল
+  automatic_rule_failed_r: 'স্বয়ংক্রিয় নিয়ম ব্যর্থ: {r}'
+  splitting_into_parts: খণ্ডে বিভাজন
+  merging_parts: খণ্ড একত্রীকরণ
+  split_name_failed_r: '{name} বিভাজন ব্যর্থ: {r}'
+  split_name: '{name} বিভাজন'
+  merge_failed_r: 'একত্রীকরণ ব্যর্থ: {r}'
+  merge_name: '{name} একত্রীকরণ'
+  undo_split: বিভাজনের পূর্বাবস্থা
+  undo_merge: একত্রীকরণের পূর্বাবস্থা
+  redo_split: বিভাজন পুনরায়
+  redo_merge: একত্রীকরণ পুনরায়
+  join_a_window_by_its_title_bar: শিরোনাম-দণ্ডে টেনে উইন্ডো যুক্ত করা
+  'on': চালু
+  key_exchange: চাবি-বিনিময়
+  post_quantum: কোয়ান্টাম-পরবর্তী
+  classical: প্রচলিত
+  transfer_finished: স্থানান্তর সমাপ্ত
+  transfer_failed: স্থানান্তর ব্যর্থ
+  download: অবতরণ
+  look_before_downloading: অবতরণের আগে দেখা
+  largest_download: বৃহত্তম অবতরণ
+  transfer_channel: স্থানান্তর-পথ
+  timing: সময়
+  rest_before_the_stack_menu: স্তূপ-তালিকার আগে বিরতি
+  rest_before_the_clipboard_menu: ক্লিপবোর্ড-তালিকার আগে বিরতি
+  flash_of_an_item: দ্রব্যের ঝলক
+  fade_of_a_transfer_row: স্থানান্তর-সারির মলিনতা
+  growth_of_the_status_window: অবস্থা-উইন্ডোর বৃদ্ধি
+  stay_of_a_message: বার্তার অবস্থান
+  stay_of_a_server_message: সেবকের বার্তার অবস্থান
+  wait_before_loading_shows: লোড হচ্ছে দেখানোর আগে অপেক্ষা
+  drop_to_move_here: ছেড়ে দিলে এখানে সরবে
+  drop_to_copy_here: ছেড়ে দিলে এখানে প্রতিলিপি হবে
+  drop_outside_the_program_under_the_pointer_takes_the_files: বাইরে ছাড়লে নিচের প্রোগ্রাম ফাইলগুলি নেবে
+  drop_outside_nothing_happens: বাইরে ছাড়লে কিছুই হবে না
+  number_or_auto_steps_of_undo_and_redo: 'সংখ্যা বা স্বয়ংক্রিয়: পূর্বাবস্থা ও পুনরায়-এর ধাপ'
+  number_or_auto_mb_written_to_disk_when_the_history_is_kept: 'সংখ্যা বা স্বয়ংক্রিয়: ইতিহাস রাখার সময় চাকতিতে লিখিত মেগাবাইট'
+  number_or_auto_members_one_extraction_may_write: 'সংখ্যা বা স্বয়ংক্রিয়: একটি নিষ্কাশনে লিখিত সদস্যের সীমা'
+  number_or_auto_gigabytes_one_extraction_may_write: 'সংখ্যা বা স্বয়ংক্রিয়: একটি নিষ্কাশনে লিখিত গিগাবাইটের সীমা'
+  number_or_auto_pictures_kept_on_disk: 'সংখ্যা বা স্বয়ংক্রিয়: চাকতিতে রাখা চিত্র'
+  number_or_auto_copies_and_moves_that_run_together: 'সংখ্যা বা স্বয়ংক্রিয়: একসঙ্গে চলা প্রতিলিপি ও স্থানান্তর'
+  refuse_a_connection_whose_key_exchange_is_not_post_quantum: চাবি-বিনিময় কোয়ান্টাম-পরবর্তী না হলে সংযোগ প্রত্যাখ্যান
+  name_the_negotiated_key_exchange_of_a_connection: সংযোগের স্থিরীকৃত চাবি-বিনিময়ের নাম দেখানো
+  off_network_network_transfers_only_or_all: বন্ধ, জাল (কেবল জালের স্থানান্তর) বা সব
+  no_notice_when_a_transfer_goes_well: স্থানান্তর সফল হলে বিজ্ঞপ্তি নয়
+  hh_mm_no_notices_until_the_end_of_the_quiet_hours: ঘণ্টা:মিনিট; নীরব সময় শেষ না হওয়া পর্যন্ত বিজ্ঞপ্তি নয়
+  hh_mm: ঘণ্টা:মিনিট
+  show_file_names_in_a_notice_a_plain_title_otherwise: বিজ্ঞপ্তিতে ফাইলের নাম দেখানো (নয়তো সাধারণ শিরোনাম)
+  plain_wildcard_or_regex: সাধারণ, ওয়াইল্ডকার্ড বা নিয়মিত রাশি
+  match_upper_and_lower_case_apart: বড় ও ছোট হাতের অক্ষর আলাদা ধরা
+  milliseconds_after_typing_before_the_list_narrows_null_the_theme_s: 'টাইপের পর তালিকা ছোট হওয়ার আগে মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  offer_the_folders_under_the_typed_path: লেখা পথের নিচের ফোল্ডার প্রস্তাব করা
+  milliseconds_after_typing_before_the_choices_show_null_the_theme_s: 'টাইপের পর বিকল্প দেখানোর আগে মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  most_choices_shown_below_the_location_bar: অবস্থান-দণ্ডের নিচে সর্বাধিক দেখানো বিকল্প
+  never_hover_or_always_always_turns_on_the_selection_mode: কখনো না, স্পর্শমাত্র বা সবসময়; সবসময় হলে নির্বাচন-অবস্থা চালু
+  ctrl_space_enters_the_selection_mode_esc_leaves: Ctrl+Space-এ নির্বাচন-অবস্থা শুরু, Esc-এ প্রস্থান
+  write_the_undo_history_to_disk_when_rill_closes_a_window_that_keeps_no_trace_nev: Rill বন্ধের সময় পূর্বাবস্থার ইতিহাস চাকতিতে লেখা (চিহ্নহীন উইন্ডো কখনো লেখে না)
+  show_the_actions_of_kde_service_menu_files_under_more_options: KDE সেবা-তালিকা ফাইলের কর্ম আরও বিকল্পের নিচে দেখানো
+  more_folders_with_service_menu_desktop_files: সেবা-তালিকার .desktop ফাইলসহ আরও ফোল্ডার
+  command_id_to_key_e_g_extract_here_ctrl_e: 'আদেশের পরিচয় থেকে কী, যেমন {extract_here: Ctrl+E}'
+  show_the_panel_that_follows_the_chosen_item: নির্বাচিত দ্রব্যের অনুগামী ফলক দেখানো
+  work_out_sha_256_for_a_small_file: ছোট ফাইলের SHA-256 নির্ণয়
+  the_largest_file_that_gets_a_checksum_in_the_panel: ফলকে চেকসাম পাওয়া বৃহত্তম ফাইল
+  look_for_the_text_inside_files_of_the_chosen_types: নির্বাচিত ধরনের ফাইলের ভিতরে লেখা খোঁজা
+  extensions_searched_inside: যেসব এক্সটেনশনের ভিতরে খোঁজা হয়
+  expand_archives_temporarily_to_search_their_members: সদস্য খুঁজতে সংকুচিত ফাইল সাময়িক প্রসারণ
+  folder_names_a_search_skips: অনুসন্ধানে বাদ যাওয়া ফোল্ডারের নাম
+  extensions_a_search_skips: অনুসন্ধানে বাদ যাওয়া এক্সটেনশন
+  bigger_files_are_not_read_for_contents: বড় ফাইলের বিষয়বস্তু পড়া হয় না
+  name_to_search: নাম থেকে অনুসন্ধান
+  list_of_pattern_action_compress_expand_encrypt_hide_min_mb_folder: '{নকশা, কর্ম: সংকোচন|প্রসারণ|গোপনীকরণ|লুকানো, ন্যূনতম মেগাবাইট, ফোল্ডার}-এর তালিকা'
+  hide_a_file_whose_name_or_text_looks_sensitive: নাম বা লেখা স্পর্শকাতর মনে হলে ফাইল লুকানো
+  milliseconds_the_pointer_rests_on_the_stack_button_before_its_menu_comes_null_th: 'স্তূপ-বোতামে সূচক থামার পর তালিকা আসার আগে মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  milliseconds_the_pointer_rests_on_the_clipboard_button_before_its_menu_comes_nul: 'ক্লিপবোর্ড-বোতামে সূচক থামার পর তালিকা আসার আগে মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  milliseconds_an_item_flashes_after_it_is_made_or_found_0_none_null_the_theme_s: 'দ্রব্য তৈরি বা পাওয়ার পর ঝলকের মিলিসেকেন্ড; ০ মানে নেই; খালি: থিমের নিজস্ব'
+  milliseconds_a_row_fades_in_or_out_0_at_once_null_the_theme_s: 'সারি ফুটে বা মিলিয়ে যাওয়ার মিলিসেকেন্ড; ০ মানে তৎক্ষণাৎ; খালি: থিমের নিজস্ব'
+  milliseconds_the_status_window_takes_to_grow_or_shrink_0_at_once_null_the_theme_: 'অবস্থা-উইন্ডো বাড়তে বা কমতে মিলিসেকেন্ড; ০ মানে তৎক্ষণাৎ; খালি: থিমের নিজস্ব'
+  milliseconds_a_status_message_stays_before_the_line_goes_quiet_null_the_theme_s: 'রেখা নীরব হওয়ার আগে অবস্থা-বার্তা থাকার মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  milliseconds_a_message_of_a_server_tab_stays_null_the_theme_s: 'সেবক-ট্যাবের বার্তা থাকার মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  milliseconds_a_listing_may_take_before_the_tab_says_it_is_loading_null_the_theme: 'ট্যাব লোড হচ্ছে বলার আগে তালিকায় সর্বাধিক মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  let_a_program_on_this_computer_a_clipboard_manager_list_pause_slow_rank_and_canc: এই কম্পিউটারের প্রোগ্রাম (ক্লিপবোর্ড ব্যবস্থাপক) স্থানীয় সংযোগে প্রতিলিপি ও স্থানান্তর তালিকা, বিরতি, মন্থর, ক্রম ও বাতিল করতে পারবে
+  ask_a_link_s_type_and_size_first_the_first_bytes_only_before_the_whole_file_come: সম্পূর্ণ ফাইল আসার আগে সংযোগের ধরন ও আকার আগে জিজ্ঞাসা (কেবল প্রথম কয়েক বাইট)
+  a_link_whose_size_is_told_and_larger_is_not_downloaded: আকার জানা ও বেশি হলে সংযোগ অবতরণ হয় না
+  open_an_archive_as_a_folder_in_place: সংকুচিত ফাইল স্বস্থানে ফোল্ডাররূপে খোলা
+  megabytes_of_each_part_19_stays_under_a_repository_s_20: প্রতি খণ্ডের মেগাবাইট (১৯ থাকলে ভাণ্ডারের ২০-এর নিচে থাকে)
+  hold_the_dragged_window_over_another_one_to_join_its_tabs_to_it: টানা উইন্ডো অন্যটির উপর ধরে রাখলে তার ট্যাব সেটিতে যুক্ত হয়
+  hold_the_title_bar_this_long_to_drag_a_tab_to_another_window_null_the_theme_s: 'ট্যাব অন্য উইন্ডোতে টানতে শিরোনাম-দণ্ড এত সময় ধরে রাখা; খালি: থিমের নিজস্ব'
+  a_private_window_open_raises_the_flag_file_of_the_desktop_the_clipboard_manager_: গুপ্ত উইন্ডো খোলা থাকলে ডেস্কটপের পতাকা-ফাইল ওঠে (তখন ক্লিপবোর্ড ব্যবস্থাপক কিছু নেয় না)
+  off_skip_the_clipboard_manager_takes_nothing_from_a_private_window_or_once: বন্ধ, বাদ (গুপ্ত উইন্ডো থেকে ক্লিপবোর্ড ব্যবস্থাপক কিছু নেয় না) বা একবার
+  folders_whose_copies_a_clipboard_manager_does_not_keep: যে ফোল্ডারের প্রতিলিপি ক্লিপবোর্ড ব্যবস্থাপক রাখে না
+  # edition: remote
+  icon_of_the_window_and_marker_of_a_remote_place: উইন্ডোর চিহ্ন ও দূরবর্তী স্থানের নির্দেশক
+  number_greek_name_or_userhost: সংখ্যা, গ্রিক, নাম বা ব্যবহারকারী-আমন্ত্রক
+  name_of_a_saved_location_to_its_custom_name: সংরক্ষিত অবস্থানের নাম থেকে তার নিজস্ব নাম
+  the_clipboard_icon_shows_the_number_of_the_server_the_item_came_from: দ্রব্য যে সেবক থেকে এসেছে ক্লিপবোর্ড-চিহ্নে তার সংখ্যা দেখানো
+  the_server_s_number_faint_behind_its_file_list_null_off_in_every_theme_on_or_off: 'ফাইল-তালিকার পিছনে সেবকের সংখ্যা ম্লানভাবে: খালি (সব থিমে বন্ধ), চালু বা বন্ধ'
+  # edition: end
+  frame_of_the_glints: ঝিকিমিকির ফ্রেম
+  frame_of_the_progress_scene: অগ্রগতি-দৃশ্যের ফ্রেম
+  frame_of_badges_and_chevrons: অভিজ্ঞান ও শেভরনের ফ্রেম
+  milliseconds_between_the_frames_of_the_corner_glints_and_twinkles_more_is_calmer: 'কোণের ঝিকিমিকির ফ্রেমের মধ্যে মিলিসেকেন্ড; বেশি হলে শান্ত ও যন্ত্রে হালকা; খালি: থিমের নিজস্ব'
+  milliseconds_between_the_frames_of_a_theme_s_progress_bar_scene_null_the_theme_s: 'থিমের অগ্রগতি-দণ্ডের দৃশ্যের ফ্রেমের মধ্যে মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  milliseconds_between_the_frames_of_the_moving_badges_and_chevrons_null_the_theme: 'চলমান অভিজ্ঞান ও শেভরনের ফ্রেমের মধ্যে মিলিসেকেন্ড; খালি: থিমের নিজস্ব'
+  closing_tab: ট্যাব বন্ধকরণ
+  closing_window: উইন্ডো বন্ধকরণ
+  this_window_has_n_tabs_open: 'এই উইন্ডোয় {n}টি ট্যাব খোলা আছে'
+  asking_every_time: প্রতিবার জিজ্ঞাসা
+  picture_strength: ছবির তীব্রতা
+  icon_strength: প্রতীকের তীব্রতা
+  names_too_long_for_a_column: স্তম্ভের চেয়ে দীর্ঘ নাম
+  widest_column_when_widening: প্রসারণে সর্বোচ্চ স্তম্ভ-প্রস্থ
+  two_lines: দুই পঙ্ক্তি
+  widen_the_column: স্তম্ভ প্রসারণ
+  status_line_in: অবস্থা-রেখার স্থান
+  column_width: স্তম্ভ-প্রস্থ
+  columns: স্তম্ভ
+  dot_ring_when_closed: 'বিন্দু (বন্ধে বলয়)'
+  chevron_placed: চিহ্নের স্থান
+  pinned_at_the_right: ডানদিকে স্থির
+  right_after_the_name: নামের ঠিক পরে
+  hidden_for_long_names: দীর্ঘ নামে অদৃশ্য
+  on_hover_only: কেবল ওপর দিয়ে গেলে
+  chevron_fill: চিহ্নের পূরণ
+  open_filled_others_outline: 'খোলা পূর্ণ, বাকি রেখামাত্র'
+  all_filled: সব পূর্ণ
+  all_outline: সব রেখামাত্র
+  note_column_width_px: 'সোপান-স্তম্ভের প্রস্থ পিক্সেলে; null: থিমের নিজের (প্রতি থিমে ২২০, তাই থিম বদলালে প্রস্থ বদলায় না)'
+  note_name_fit: 'স্তম্ভে না ধরা নাম: শেষে বা মাঝখানে বিন্দুচিহ্নে সংক্ষিপ্ত, দুই পঙ্ক্তিতে ভাঙা, বা স্তম্ভ প্রসারিত; চিহ্ন সর্বদা দৃশ্যমান; null: থিমের নিজের'
+  note_chevron_place: 'ফোল্ডারের চিহ্নের স্থান: ডানদিকে স্থির, নামের ঠিক পরে, দীর্ঘ নামে অদৃশ্য, বা কেবল ওপর দিয়ে গেলে; খোলা ফোল্ডারের চিহ্ন সর্বদা দেখা যায়; null: থিমের নিজের'
+  note_chevron_fill: 'যে আকার পূর্ণ ও রেখামাত্র দুইই হতে পারে (ত্রিভুজ, গোলকোণা ত্রিভুজ, পাতা, বিন্দু) তার পূরণ; null: থিমের নিজের (বিন্দুর খোলা অবস্থায় পূর্ণ)'
+  note_name_widen_max: 'নাম-অনুযায়ী স্তম্ভ প্রসারণে সর্বোচ্চ প্রস্থ পিক্সেলে'
+  widest_column: সর্বোচ্চ স্তম্ভ-প্রস্থ

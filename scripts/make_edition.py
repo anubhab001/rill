@@ -241,7 +241,7 @@ def missing_part_words(folder: Path, parts: tuple[str, ...]) -> list[str]:
         rx = re.compile("|".join(words), re.I)
         for f in files_of(folder):
             rel = f.relative_to(folder).as_posix()
-            if f.name == "LICENSE":
+            if f.name == "LICENSE" or f.name.startswith("shared_"):  # a shared module is an unchanged copy; its words are not Rill's
                 continue
             if rx.search(rel):
                 found.append(f"{rel} (name)")

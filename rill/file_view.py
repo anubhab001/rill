@@ -232,7 +232,9 @@ class _MotionClock:
 
         if cls.timer is None:
             cls.timer = QTimer()
-            cls.timer.setInterval(50)
+            from . import timing
+
+            cls.timer.setInterval(max(10, timing.ms("motion_frame_ms")))
             cls.timer.timeout.connect(cls._tick)
         if not cls.timer.isActive():
             cls.timer.start()
@@ -350,9 +352,32 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
     badge_effects: dict = {}  # the same paths: their own badge's effect, where one was chosen (else Settings' badge_motion)
     show_icons = True  # Behavior: Icons beside names (off: names only)
 
+    # A name wider than its column (Settings > Cascade > Long names; each theme gives the default): "end" or "middle" ends it in an ellipsis, "wrap" breaks it over two lines, "widen" lets the column grow. The chevron is never covered.
+    name_fit = "middle"
+    place = "right"  # chevron_place: right, after, long_hidden or hover
+    fill = "theme"  # chevron_fill: theme, open, filled or outline
+
+    def _name_is_long(self, option, index) -> bool:
+        room = option.rect.width() - option.decorationSize.width() - 14 - self._CHEVRON_SPACE
+        return option.fontMetrics.horizontalAdvance(str(index.data() or "")) > room
+
+    def _chevron_reserved(self, option, index) -> bool:
+        """Room kept at the edge for the chevron (not when it is hidden for a long name, nor when it follows the name)."""
+        if not self._shows_chevron(index):
+            return False
+        if self.place == "long_hidden" and self._name_is_long(option, index):
+            return False
+        return True
+
     def initStyleOption(self, option, index) -> None:
         super().initStyleOption(option, index)
         self._widen(option)
+        if self.name_fit == "wrap":
+            option.features |= QStyleOptionViewItem.WrapText
+            option.textElideMode = Qt.ElideRight
+        else:
+            option.features &= ~QStyleOptionViewItem.WrapText
+            option.textElideMode = Qt.ElideRight if self.name_fit == "end" else Qt.ElideMiddle
         if not _DirectoryArrowDelegate.show_icons:
             from PySide6.QtWidgets import QStyleOptionViewItem as _O
 
@@ -467,6 +492,11 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
 
     def _size_hint(self, option, index):
         size = super().sizeHint(option, index)
+        if self.name_fit == "wrap" and option.rect.width() > 40:
+            # Two lines at most, when the name does not fit on one.
+            room = option.rect.width() - option.decorationSize.width() - 14 - (self._CHEVRON_SPACE if self._shows_chevron(index) else 4)
+            if option.fontMetrics.horizontalAdvance(str(index.data() or "")) > room:
+                size.setHeight(max(size.height(), option.fontMetrics.height() * 2 + 6))
         if self._shows_chevron(index):
             size.setWidth(size.width() + self._CHEVRON_SPACE)
         if self.details == "below":
@@ -559,7 +589,7 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
         drawn = shown[: self.badges_max] if len(shown) > self.badges_max else shown
         more = f"+{len(shown) - len(drawn)}" if len(shown) > len(drawn) else ""
         label = QStyleOptionViewItem(option)
-        if self._shows_chevron(index):
+        if self._chevron_reserved(option, index):
             # Keep the label clear of the chevron instead of drawing under it.
             if not self._point_down and option.direction == Qt.RightToLeft:
                 label.rect.adjust(self._CHEVRON_SPACE, 0, 0, 0)
@@ -568,7 +598,17 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
         fm = option.fontMetrics
         center = (lambda tr: tr.top() + fm.height() // 2) if self.details == "below" else None
         key = _os.path.normcase(_os.path.normpath(model_.filePath(index))) if model_ is not None else ""
+        painter.save()
+        if self._chevron_reserved(option, index):
+            # Whatever the name or the marks do, nothing is drawn over the chevron's room.
+            keep = QRect(option.rect)
+            if not self._point_down and option.direction == Qt.RightToLeft:
+                keep.adjust(self._CHEVRON_SPACE, 0, 0, 0)
+            else:
+                keep.adjust(0, 0, -self._CHEVRON_SPACE, 0)
+            painter.setClipRect(keep, Qt.IntersectClip)
         self.paint_marks(painter, label, index, drawn, more, marked, super().paint, center, self.badge_effects.get(key))
+        painter.restore()
         widget = option.widget
         if widget is not None and hasattr(widget, "flash_alpha"):
             alpha = widget.flash_alpha(index)
@@ -579,10 +619,28 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
                 painter.fillRect(option.rect, flash_color)
                 painter.restore()
 
+        from . import selection as _sel
+
+        if _sel.shown(bool(option.state & QStyle.State_MouseOver), bool(option.state & QStyle.State_Selected)):
+            from PySide6.QtWidgets import QStyleOptionButton
+
+            box = QStyleOptionButton()
+            box.rect = _sel.box_rect(option.rect, option.direction == Qt.RightToLeft)
+            box.state = QStyle.State_Enabled | (QStyle.State_On if option.state & QStyle.State_Selected else QStyle.State_Off)
+            painter.save()
+            painter.setOpacity(1.0 if option.state & QStyle.State_Selected else 0.75)
+            QApplication.style().drawPrimitive(QStyle.PE_IndicatorItemViewItemCheck, box, painter, option.widget)
+            painter.restore()
         model = self._model_getter()
         if model is None or not model.isDir(index) or not _has_children(model, index):
             return
 
+        is_open_ = bool(self._open_checker and self._open_checker(index))
+        hovered = bool(option.state & QStyle.State_MouseOver)
+        if self.place == "long_hidden" and not is_open_ and self._name_is_long(option, index):
+            return  # a long name keeps the whole row; the open folder's chevron stays
+        if self.place == "hover" and not (is_open_ or hovered):
+            return
         rect = arrow_rect
         size = min(rect.height(), 12) * self.scale  # Layout > Chevron size
         half = size / 2
@@ -597,6 +655,12 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
             rtl = option.direction == Qt.RightToLeft
             cx = rect.left() + 10 if rtl else rect.right() - 10
             cy = rect.center().y()
+            if self.place == "after" and not self._name_is_long(option, index):
+                # Just after the name (before it, for a right-to-left row), not at the edge.
+                shown = option.fontMetrics.horizontalAdvance(str(index.data() or ""))
+                step = option.decorationSize.width() + 14 + shown + 8
+                cx = rect.right() - step if rtl else rect.left() + step
+                cx = max(rect.left() + 10, min(rect.right() - 10, cx))
             half_w = size * 0.35
             points_right = [
                 QPointF(cx - half_w, cy - half),
@@ -637,6 +701,7 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
         from . import icons as _icons
 
         shape = _icons.ARROW_SHAPE
+        solid = {"filled": True, "outline": False, "open": is_open, "theme": (is_open if shape == "dot" else True)}.get(self.fill, True)
         if shape in ("chevron", "double"):
             from PySide6.QtGui import QPen
 
@@ -656,8 +721,8 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
             leaf = QPainterPath(back)
             leaf.quadTo(ends[0], tip)
             leaf.quadTo(ends[1], back)
-            painter.setPen(Qt.NoPen)
-            painter.setBrush(gradient)
+            painter.setPen(Qt.NoPen if solid else QPen(base, 1.4))
+            painter.setBrush(gradient if solid else Qt.NoBrush)
             painter.drawPath(leaf)
             painter.setPen(QPen(QColor(255, 255, 255, 140), 0.8))
             painter.drawLine(back, tip)
@@ -668,8 +733,8 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
             ends = [p for p in points if p is not tip]
             if shape == "rounded":
                 # The triangle with soft corners: filled, its edge drawn round in the same colour.
-                painter.setPen(QPen(base, 2.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-                painter.setBrush(gradient)
+                painter.setPen(QPen(base, 2.6 if solid else 1.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+                painter.setBrush(gradient if solid else Qt.NoBrush)
                 c = QPointF(cx, cy)
                 painter.drawPolygon(QPolygonF([c + (p - c) * 0.82 for p in points]))
             else:
@@ -691,11 +756,13 @@ class _DirectoryArrowDelegate(_Marks, QStyledItemDelegate):
                 if not is_open:
                     painter.drawLine(QPointF(c.x(), c.y() - 2.5), QPointF(c.x(), c.y() + 2.5))
             else:
-                painter.setBrush(Qt.NoBrush if is_open else gradient)
-                painter.drawEllipse(c, 4.0, 4.0)
+                painter.setBrush(gradient if solid else Qt.NoBrush)  # the open folder: a filled disc; the others: a ring only (Settings > Cascade > Chevron fill)
+                painter.drawEllipse(c, 3.4, 3.4)
         else:
-            painter.setBrush(gradient)
-            painter.setPen(Qt.NoPen)
+            from PySide6.QtGui import QPen
+
+            painter.setBrush(gradient if solid else Qt.NoBrush)
+            painter.setPen(Qt.NoPen if solid else QPen(base, 1.4))
             painter.drawPolygon(QPolygonF(points))
         if is_open and self.motion == "glitter":
             # Tiny sparkles of random colours about the chevron; its shape stays as it is.
@@ -1114,6 +1181,44 @@ class _MillerListRow(QListView):
                        if self._hidden_only else t("Empty")))
         p.end()
 
+    def startDrag(self, supported) -> None:  # noqa: N802 - Qt override
+        """As Qt does it, with a label at the pointer that says what dropping here would do (rill/draghint.py)."""
+        from PySide6.QtGui import QDrag
+
+        from .draghint import Hint
+
+        indexes = [i for i in self.selectedIndexes() if i.column() == 0]
+        if not indexes:
+            return
+        drag = QDrag(self)
+        drag.setMimeData(self.model().mimeData(indexes))
+        pm = self.viewport().grab(self.visualRect(indexes[0]))
+        if len(indexes) > 1:  # the count in a blue disc, as printtool's list shows it
+            from PySide6.QtGui import QColor, QFont, QPainter
+
+            p = QPainter(pm)
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setBrush(QColor("#2f6fd6"))
+            p.setPen(Qt.NoPen)
+            d = min(20, max(14, pm.height()))
+            p.drawEllipse(pm.width() - d, pm.height() - d, d, d)
+            p.setPen(QColor("white"))
+            f = QFont()
+            f.setPixelSize(int(d * 0.55))
+            f.setBold(True)
+            p.setFont(f)
+            p.drawText(pm.width() - d, pm.height() - d, d, d, Qt.AlignCenter, str(len(indexes)))
+            p.end()
+        drag.setPixmap(pm)
+        move = bool(supported & Qt.MoveAction)
+        hint = Hint(drag, move)
+        try:
+            result = drag.exec(supported, Qt.MoveAction if move else Qt.CopyAction)
+        finally:
+            hint.close()
+        if result == Qt.MoveAction:
+            self.clearSelection()
+
     def mousePressEvent(self, event) -> None:
         """A click with a meaning set in Settings > Mouse (middle, Ctrl or
         Alt click on an item; the mouse's back and forward buttons);
@@ -1122,6 +1227,20 @@ class _MillerListRow(QListView):
         while w is not None and not hasattr(w, "open_branch"):
             w = w.parentWidget()
         button, mods = event.button(), event.modifiers()
+        if button == Qt.LeftButton and not mods:
+            from . import selection as _sel
+
+            pos = event.position().toPoint()
+            idx = self.indexAt(pos)
+            if idx.isValid() and _sel.clicks_box(self.visualRect(idx), pos, self.layoutDirection() == Qt.RightToLeft, True, self.selectionModel().isSelected(idx)):
+                from PySide6.QtCore import QItemSelectionModel
+
+                self.selectionModel().select(idx, QItemSelectionModel.Toggle)
+                rows = [i for i in self.selectionModel().selectedIndexes() if i.column() == 0]
+                if len(rows) == 1 and not self.model().isDir(rows[0]):  # the one left is the item in use (a folder is not opened by a box)
+                    self.selectionModel().setCurrentIndex(rows[0], QItemSelectionModel.NoUpdate)
+                event.accept()
+                return
         if w is not None and button in (Qt.BackButton, Qt.ForwardButton):
             key = "button_back" if button == Qt.BackButton else "button_forward"
             what = w.setting(key, "back" if button == Qt.BackButton else "forward")
@@ -1201,7 +1320,7 @@ class _MillerListRow(QListView):
         self.setDefaultDropAction(Qt.MoveAction)
         self._flash_index = None
         self._flash_anim = QVariantAnimation(self)
-        self._flash_anim.setDuration(260)
+        self._flash_anim.setDuration(260)  # set again from Settings > Timing at each flash
         self._flash_anim.setStartValue(170)
         self._flash_anim.setEndValue(0)
         self._flash_anim.valueChanged.connect(self._on_flash_tick)
@@ -1209,6 +1328,13 @@ class _MillerListRow(QListView):
     def flash(self, index) -> None:
         self._flash_index = QPersistentModelIndex(index)
         self._flash_anim.stop()
+        from . import timing
+
+        ms = timing.of(self, "flash_ms")
+        if ms <= 0:
+            self._flash_index = None
+            return
+        self._flash_anim.setDuration(ms)
         self._flash_anim.start()
 
     def _on_flash_tick(self, _value) -> None:
@@ -1597,6 +1723,9 @@ class _HorizontalMillerView(QWidget):
     icon_px = 16
     chevron_color = None
 
+    name_fit = "middle"
+    name_widen_max = 400
+
     def __init__(self, parent=None, *, column_width: int = 220, scrollbar_top: bool = False) -> None:
         super().__init__(parent)
         self._model = None
@@ -1709,9 +1838,10 @@ class _HorizontalMillerView(QWidget):
         column.setMinimumWidth(80)
         # No sideways scrolling inside a column: long names are shortened in the middle instead of being cut at the start.
         column.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        column.setTextElideMode(Qt.ElideMiddle)
+        column.setTextElideMode(Qt.ElideRight if _DirectoryArrowDelegate.name_fit == "end" else Qt.ElideMiddle)
         # Every row the same height unless grouping puts headings between them (or details go below the name): then Qt measures one row, not all of them over and over (a theme change asked each row its size a hundred thousand times).
-        column.setUniformItemSizes(_DirectoryArrowDelegate.group_by == "none" and _DirectoryArrowDelegate.details != "below")
+        column.setUniformItemSizes(_DirectoryArrowDelegate.group_by == "none" and _DirectoryArrowDelegate.details != "below" and _DirectoryArrowDelegate.name_fit != "wrap")
+        column.setWordWrap(_DirectoryArrowDelegate.name_fit == "wrap")
         column.setContextMenuPolicy(self._context_menu_policy)
         column.setItemDelegate(
             _DirectoryArrowDelegate(
@@ -1726,9 +1856,20 @@ class _HorizontalMillerView(QWidget):
             lambda pos, c=column: self.customContextMenuRequested.emit(self.mapFromGlobal(c.mapToGlobal(pos)))
         )
         self._split.addWidget(column)
-        self._widths.append(self._column_width)
+        self._widths.append(self._width_for(dir_index, column))
         self._fit_split()
         return column
+
+    def _width_for(self, dir_index, column) -> int:
+        """A new column's width: the set one; with Long names on widen, as wide as its longest name needs (never more than Widest column, never less than the set one)."""
+        if self.name_fit != "widen" or self._model is None:
+            return self._column_width
+        fm = column.fontMetrics()
+        icon = column.iconSize().width() + 14 + _DirectoryArrowDelegate._CHEVRON_SPACE
+        need = 0
+        for r in range(min(self._model.rowCount(dir_index), 400)):
+            need = max(need, fm.horizontalAdvance(str(self._model.index(r, 0, dir_index).data() or "")) + icon)
+        return max(self._column_width, min(int(self.name_widen_max), need))
 
     def _on_edge_dragged(self, _pos: int, index: int) -> None:
         """Dragging the edge after a column changes that column only; the others keep their widths and the row grows or shrinks."""
@@ -1788,9 +1929,14 @@ class FileView(QWidget):
         scrollbar_position: str = "bottom",
         band_lines: int = 4,
         icon_size: int = 16,
+        name_fit: str = "middle",
+        name_widen_max: int = 400,
     ) -> None:
         super().__init__(parent)
         self.model = model
+        _DirectoryArrowDelegate.name_fit = name_fit if name_fit in ("end", "middle", "wrap", "widen") else "middle"
+        _HorizontalMillerView.name_fit = _DirectoryArrowDelegate.name_fit
+        _HorizontalMillerView.name_widen_max = int(name_widen_max)
         self.show_tooltips = show_tooltips
         # Set by the window: () -> (key, descending), and (key, descending) -> None.
         self.sort_state = None
@@ -1810,6 +1956,7 @@ class FileView(QWidget):
         self.address_bar.go.connect(self.navigate)
         self.address_bar.dropped.connect(self.drop)
         self.address_bar.refresh.connect(self.refresh)
+        self.address_bar.leave.connect(lambda: self.columns.setFocus())
         # A folder read after it was shown: Count it again once its items are in;
         # and again as items arrive or go (a paste, a delete, another program).
         self.model.directoryLoaded.connect(self._loaded)
@@ -1900,7 +2047,7 @@ class FileView(QWidget):
             ("Shift+Backspace", self.go_forward),
             ("Alt+Backspace", self.go_forward),
             ("Alt+Down", self.navigate_down),
-            ("Ctrl+L", lambda: self.address_bar.start_editing()),
+            ("Ctrl+L", lambda: self.address_bar.toggle_editing()),
             ("Alt+D", lambda: self.address_bar.start_editing()),
             ("F4", lambda: self.address_bar.start_editing()),
             ("Alt+Return", self._properties_current),
@@ -1915,6 +2062,9 @@ class FileView(QWidget):
 
             ("Ctrl+A", self.choose_all_shown),
             ("Space", self.preview_current),
+            ("Ctrl+Space", self.toggle_selection_mode),
+            ("F11", lambda: self.toggle_info()),
+            ("Ctrl+Shift+F", self.open_content_search),
             ("Escape", self.clear_choice),
             ("Ctrl+=", lambda: self.zoom(1)),
             ("Ctrl+-", lambda: self.zoom(-1)),
@@ -2069,6 +2219,15 @@ class FileView(QWidget):
 
     def _open_current(self) -> None:
         index = self.columns.currentIndex()
+        from . import selection as _sel
+
+        if _sel.State.mode and index.isValid():  # in the selection mode Enter turns the box of the item in use
+            from PySide6.QtCore import QItemSelectionModel
+
+            for lst in self._lists():
+                if lst.currentIndex() == index:
+                    lst.selectionModel().select(index, QItemSelectionModel.Toggle)
+            return
         if index.isValid() and not self.model.isDir(index):
             self.open_file_requested.emit(self.model.filePath(index))
             self.say(f"Open {Path(self.model.filePath(index)).name}")
@@ -2264,15 +2423,66 @@ class FileView(QWidget):
         return a
 
     def _more_options(self, menu, path: str) -> None:
-        """Windows' own menu for the path (filled when opened, as reading it takes a moment)."""
+        """Windows' own menu for the path (filled when opened, as reading it takes a moment), then the actions of KDE service menus that fit what is chosen (Settings > Service menu)."""
         from . import shell_ops as ops
 
         verbs = [(n, v) for n, v in ops.native_verbs(path) if "Retrieving" not in n]
-        if not verbs:
+        services = self._service_entries(path)
+        if not verbs and not services:
             return  # nothing to offer: no entry at all
         more = menu.addMenu("More options")
         for name, verb in verbs:
             more.addAction(name.replace("&&", "&"), lambda v=verb: v.DoIt())
+        subs: dict = {}
+        for sub, act, sm in services:
+            target = more
+            if sub:
+                target = subs.get(sub) or subs.setdefault(sub, more.addMenu(sub))
+            target.addAction(act.name, lambda a=act, m=sm: self._run_service(a, m, self._service_paths(path)))
+
+    def _service_paths(self, path: str) -> list[str]:
+        chosen = self.chosen_paths()
+        return chosen if path in chosen else [path]
+
+    def _service_entries(self, path: str) -> list:
+        """The service-menu actions that fit the chosen items (none when Settings > Service menu is off)."""
+        get = getattr(self, "setting", lambda k, d=None: d)
+        if not get("service_menus", True):
+            return []
+        from . import i18n, servicemenu
+
+        return servicemenu.entries(self._service_paths(path), get("service_menu_dirs", []) or [], i18n.current())
+
+    def _run_service(self, action, menu, paths: list[str]) -> None:
+        from . import servicemenu
+
+        args = servicemenu.command(action.exec, paths, icon=action.icon, desktop_file=menu.file)
+        ok = servicemenu.run(args, cwd=str(Path(paths[0]).parent))
+        self.say(f"Run {action.name}" if ok else f"Run {action.name} failed")
+
+    def run_service(self, cid: str) -> None:
+        """A custom key of a service-menu action (service:<file name>:<action id>) on what is chosen."""
+        from . import i18n, servicemenu
+
+        _p, fname, aid = cid.split(":", 2)
+        paths = self.chosen_paths()
+        get = getattr(self, "setting", lambda k, d=None: d)
+        for _sub, act, sm in servicemenu.entries(paths, get("service_menu_dirs", []) or [], i18n.current()):
+            if Path(sm.file).name == fname and act.id == aid:
+                self._run_service(act, sm, paths)
+                return
+
+    def extract_chosen(self) -> None:
+        from . import shell_ops as ops
+
+        for p in self.chosen_paths():
+            if ops.is_archive(p):
+                self._extract_here(p)
+
+    def compress_chosen(self) -> None:
+        chosen = self.chosen_paths()
+        if chosen:
+            self._compress(chosen, "zip")
 
     def _item_menu(self, path: str, is_dir: bool) -> QMenu:
         from . import shell_ops as ops
@@ -2327,10 +2537,17 @@ class FileView(QWidget):
 
         chosen = self.chosen_paths() if path in self.chosen_paths() else [path]
         pack = menu.addMenu("Compress")
-        for label, _ext in tools.FORMATS:
-            pack.addAction(label, lambda f=label: self.say(f"Compress {tools.compress(chosen, f).name}"))
+        for label, _ext in tools.formats():
+            pack.addAction(label, lambda f=label: self._compress(chosen, f))
         if not is_dir and ops.is_archive(path):
             item("Extraction here", lambda: self._extract_here(path))
+        if not is_dir:
+            from . import splitmerge
+
+            if splitmerge.is_part(path):
+                item("Merging parts", lambda: self._merge_parts(path))
+            else:
+                item("Splitting into parts", lambda: self._split_parts(path))
         files = [p for p in chosen if Path(p).is_file()]
         if len(files) > 1:
             sums = menu.addMenu(f"Checksum ({len(files)} files)")
@@ -2758,8 +2975,80 @@ class FileView(QWidget):
                  if not self.model.isDir(self.model.index(r, 0, parent))]
         PreviewWindow(path, files, self).exec()
 
+    def open_content_search(self) -> None:
+        """Search inside files (Ctrl+Shift+F): a window of its own for the folder shown."""
+        from .contentsearch import ContentSearchDialog
+
+        get = getattr(self, "setting", lambda k, d=None: d)
+        settings = getattr(self.window(), "_settings", {})
+        save = getattr(self.window(), "_save_setting", lambda k, v: None)
+        dlg = self._content_search = ContentSearchDialog(self.current_folder_path(), settings, save, lambda p: self.navigate(p), self)
+        dlg.setAttribute(Qt.WA_DeleteOnClose)
+        dlg.show()
+
+    def _timing(self, key: str) -> int:
+        """A timing in milliseconds (Settings > Timing, else the theme's)."""
+        from . import timing
+
+        return timing.of(self, key)
+
+    def toggle_info(self, show: bool | None = None) -> None:
+        """The information panel beside the list (View > Information panel; Settings > Information): made at the first call."""
+        from PySide6.QtWidgets import QSplitter
+
+        from .infopanel import InfoPanel
+
+        panel = getattr(self, "_info", None)
+        if panel is None:
+            get = getattr(self, "setting", lambda k, d=None: d)
+            panel = self._info = InfoPanel(bool(get("info_checksum", False)), int(get("info_checksum_mb", 16)))
+            body = self._info_body = QSplitter(Qt.Horizontal)
+            body.setChildrenCollapsible(False)
+            at = self._main_layout.indexOf(self._stack)
+            self._main_layout.removeWidget(self._stack)
+            body.addWidget(self._stack)
+            body.addWidget(panel)
+            body.setStretchFactor(0, 1)
+            self._main_layout.insertWidget(at, body, 1)
+            body.show()
+            panel.setVisible(False)
+        want = (not panel.isVisibleTo(self)) if show is None else show
+        panel.setVisible(want)
+        if want:
+            self._info_update()
+        if hasattr(self, "save_setting"):
+            self.save_setting("info_panel", want)
+
+    def _info_update(self) -> None:
+        panel = getattr(self, "_info", None)
+        if panel is None or not panel.isVisibleTo(self):
+            return
+        paths = self.chosen_paths()
+        panel.show_path(paths[0] if len(paths) == 1 else "")
+
+    def toggle_selection_mode(self) -> None:
+        """Ctrl+Space: the selection mode on or off (Settings > Selection: selection_key)."""
+        from . import selection as _sel
+
+        if not getattr(self, "setting", lambda k, d=None: d)("selection_key", True):
+            return
+        _sel.State.mode = not _sel.State.mode
+        self.say("Selection mode" if _sel.State.mode else "")
+        self._repaint_lists()
+
+    def _repaint_lists(self) -> None:
+        for lst in self._lists():
+            lst.viewport().update()
+
     def clear_choice(self) -> None:
-        """Esc: Nothing chosen any more (the place shown stays)."""
+        """Esc: Nothing chosen any more (the place shown stays); the selection mode ends first."""
+        from . import selection as _sel
+
+        if _sel.State.mode:
+            _sel.State.mode = False
+            self.say("")
+            self._repaint_lists()
+            return
         for lst in self._lists():
             if len(lst.selectionModel().selectedIndexes()) > 1 or lst is self._lists()[-1]:
                 lst.selectionModel().clearSelection()
@@ -2861,6 +3150,16 @@ class FileView(QWidget):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(p) for p in paths])
         mime.setData("application/x-rill-private", b"1" if getattr(self.window(), "private", False) else b"0")
+        from . import privacy
+
+        get = getattr(self, "setting", lambda k, d=None: d)
+        marker = b""
+        if getattr(self.window(), "private", False):
+            marker = privacy.clipboard_marker(str(get("clipboard_private_mode", "off")))
+        elif privacy.in_folders(paths, get("clipboard_private_folders", []) or []):
+            marker = privacy.clipboard_marker("skip")
+        if marker:
+            mime.setData(privacy.FORMAT, marker)
         QGuiApplication.clipboard().setMimeData(mime)
 
     def drop(self, mime, target: str, mods) -> bool:
@@ -3029,6 +3328,10 @@ class FileView(QWidget):
         sync = getattr(self.window(), "_outside_copy", None)
         if sync:
             sync()
+        # edition: remote
+        if self._paste_remote_copy():
+            return
+        # edition: end
         if not self.clipboard.has_content():
             return
         index = self.columns.currentIndex()
@@ -3040,6 +3343,26 @@ class FileView(QWidget):
         self._transfer_paths(self.clipboard.paths, str(target_dir), self.clipboard.cut)
         if self.clipboard.cut or getattr(self.window(), "private", False):
             self.clipboard.clear()
+
+    # edition: remote
+    def _paste_remote_copy(self) -> bool:
+        """Files copied in a server tab (the clipboard format RillRemote) are downloaded into this folder. True when the clipboard held such a note (a plain copy of files is then not what is pasted)."""
+        from .i18n import tid
+        from .remote import clip
+
+        mime = QGuiApplication.clipboard().mimeData()
+        if clip.parse(mime) is None:
+            return False
+        index = self.columns.currentIndex()
+        target = Path(self.current_path())
+        if index.isValid() and not self.model.isDir(index):
+            target = target.parent
+        got = clip.paste_to_local(mime, str(target))
+        if got == "gone":
+            note = clip.parse(mime)
+            self.say(tid("remote_paste_gone", host=note["label"] or note["address"]))
+        return True
+    # edition: end
 
     def duplicate(self, paths: list[str], ask_where: bool = False) -> None:
         """Copies beside the originals (or in a folder chosen, with `ask_where`), named by Behavior > Duplicate names."""
@@ -3061,8 +3384,8 @@ class FileView(QWidget):
             self._rows[t] = row
             t.progress.connect(row.show_progress)
             row.on_go = lambda folder, pick: self.navigate(pick or folder)
-            t.finished_step.connect(lambda step, text, t=t: self._on_transfer_done(t, step, text.replace("Copied", "Duplicate")))
-            t.start()
+            t.finished_step.connect(self._done_slot(t, lambda x: x.replace("Copied", "Duplicate")))
+            t.begin()
 
     def _transfer_paths(self, paths: list[str], target: str, move: bool) -> None:
         """Copies or moves in the background, each with its own row in the status area (progress, speed, pause, cancel); several may run."""
@@ -3082,9 +3405,9 @@ class FileView(QWidget):
         t.progress.connect(row.show_progress)
         row.on_go = lambda folder, pick: self.navigate(pick or folder)  # From and To open the folder, the item chosen
         row.on_drop = self.drop  # something dropped on From or To: copied or moved there, with a row of its own
-        t.clash.connect(lambda name, t=t: self._on_clash(t, name))
-        t.finished_step.connect(lambda step, text, t=t: self._on_transfer_done(t, step, text))
-        t.start()
+        t.clash.connect(self._clash_slot(t), Qt.QueuedConnection)
+        t.finished_step.connect(self._done_slot(t))
+        t.begin()
 
     def _after_cancel(self, t, step) -> None:
         """A cancelled copy or move: A private window puts everything back at once (it leaves nothing behind); a public one asks whether to."""
@@ -3114,6 +3437,19 @@ class FileView(QWidget):
 
         self.status.ask(f"Revert of the cancelled {verb} ({done})", answer, ok="Revert")
 
+    def _clash_slot(self, t):
+        """A slot taking exactly the signal's one argument (a lambda with a default argument was not called by this PySide)."""
+        def slot(name):
+            self._on_clash(t, name)
+
+        return slot
+
+    def _done_slot(self, t, fix=lambda x: x):
+        def slot(step, text):
+            self._on_transfer_done(t, step, fix(text))
+
+        return slot
+
     def _on_clash(self, t, name: str) -> None:
         if getattr(self.status, "closed", False) and getattr(self.window(), "private", False):
             t.cancel()  # a private window, its status line closed: no question; the copy is cancelled (and so put back)
@@ -3136,7 +3472,24 @@ class FileView(QWidget):
         self.status.ask(text, lambda key, all_: t.answer_clash(key or "skip", all_), tip=f"{QDir.toNativeSeparators(folder)}\n{name}",
                         choices=[(label, key) for key, label in CLASH_CHOICES[1:]], for_all=True, rich=True)
 
+    def _notice(self, step, text: str) -> None:
+        """A system notice for the end of a copy or move of local places: only when Settings > Notice is "All transfers"."""
+        win = self.window()
+        settings = getattr(win, "_settings", None)
+        if settings is None:
+            return
+        if getattr(win, "private", False):
+            return
+        from . import notices
+        from .i18n import t as _t
+
+        if step is None:
+            notices.send(settings, notices.LOCAL, _t("Transfer failed"), text, failure=True, plain=_t("Transfer failed"))
+        else:
+            notices.send(settings, notices.LOCAL, _t("Transfer finished"), text, plain=_t("Transfer finished"))
+
     def _on_transfer_done(self, t, step, text: str) -> None:
+        self._notice(step, text)
         if getattr(t, "cancelled", False):
             self._after_cancel(t, step)
             step = None  # not kept for Undo: reverted, or asked about below
@@ -3171,6 +3524,7 @@ class FileView(QWidget):
             return
         if step is not None:
             self.history.push(step)
+            self._auto_rules([b for _a, b in step.pairs])
         try:
             self._update_status(self.current_path())
         except RuntimeError:
@@ -3238,7 +3592,7 @@ class FileView(QWidget):
             effect = QGraphicsOpacityEffect(row)
             row.setGraphicsEffect(effect)
             anim = QPropertyAnimation(effect, b"opacity", row)
-            anim.setDuration(700)
+            anim.setDuration(self._timing("row_fade_ms") or 1)
             anim.setStartValue(1.0)
             anim.setEndValue(0.0)
             anim.finished.connect(lambda r=row: self._drop_row(r))
@@ -3312,7 +3666,7 @@ class FileView(QWidget):
 
         self.status.ask("New folder", done, edit="New folder", ok="Create")
 
-    _WORDS = {"rename": "rename", "move": "move", "copy": "copy", "new_folder": "new folder", "trash": "delete"}
+    _WORDS = {"rename": "rename", "move": "move", "copy": "copy", "new_folder": "new folder", "trash": "delete", "extract": "extraction", "compress": "compression", "split": "split", "merge": "merge"}
 
     def undo(self) -> None:
         try:
@@ -3380,22 +3734,130 @@ class FileView(QWidget):
                 adminui.offer(self, elevate.Request("readonly", (str(Path(current).absolute()),), "", "on" if readonly.isChecked() else "off"),
                               f"{Path(current).name}: {exc}")
 
-    def _extract_here(self, path: str) -> None:
-        """Extraction next to the archive; a protected place (a zip only) offers administrator rights."""
-        try:
-            self.say(f"Extract {ops.extract(path).name}")
-        except PermissionError as exc:
-            from . import adminui, elevate
+    def open_filter(self) -> None:
+        """The filter bar above the list (Ctrl+I): made at the first call, with the mode, the case and the delay of Settings > Filter."""
+        from . import settings30, theme
+        from .filterbar import FilterBar
 
-            where = str(Path(path).absolute().parent)
-            if Path(path).suffix.lower() == ".zip":
-                adminui.offer(self, elevate.Request("extract", (str(Path(path).absolute()),), where), f"Extract {Path(path).name} failed: {exc}")
+        bar = getattr(self, "_filter_bar", None)
+        if bar is None:
+            get = getattr(self, "setting", lambda key, default=None: default)
+            delay = settings30.value({"filter_delay_ms": get("filter_delay_ms", None)}, "filter_delay_ms", theme.load_theme())
+            bar = self._filter_bar = FilterBar(str(get("filter_mode", "plain")), bool(get("filter_case", False)), int(delay), self)
+            bar.changed.connect(lambda q: getattr(self.window(), "_search", lambda _q: None)(q))
+            self._main_layout.insertWidget(1, bar)
+        bar.open_bar()
+
+    def _split_parts(self, path: str) -> None:
+        """Cuts the file into parts of Settings > Archive > Part size, off the window's thread."""
+        from . import splitmerge
+
+        mb = float(getattr(self, "setting", lambda k, d=None: d)("split_part_mb", 19))
+
+        def done(r) -> None:
+            if isinstance(r, Exception):
+                self.say(f"Split {Path(path).name} failed: {r}")
             else:
-                self.say(f"Extract {Path(path).name} failed: {exc}")
+                self.history.push(r)
+                self.say(f"Split {Path(path).name}")
+
+        self._in_background(lambda: splitmerge.split(path, mb), done)
+
+    def _merge_parts(self, path: str) -> None:
+        from . import splitmerge
+
+        def done(r) -> None:
+            if isinstance(r, Exception):
+                self.say(f"Merge failed: {r}")
+            else:
+                self.history.push(r)
+                self.say(f"Merge {Path(r.pairs[0][1]).name}")
+
+        self._in_background(lambda: splitmerge.merge(path), done)
+
+    def _auto_rules(self, paths: list[str]) -> None:
+        """The automatic rules (Settings > Automatic) on what a copy, move or paste brought, off the window's thread."""
+        settings = getattr(self.window(), "_settings", {})
+        from . import autorules
+
+        if not autorules.rules_from(settings) and not settings.get("auto_hide_sensitive"):
+            return
+        word = None
+        if any(r.action == "encrypt" and matches for r in autorules.rules_from(settings) for matches in [any(autorules.matches(r, p) for p in paths)]):
+            word = self._rules_passphrase()  # asked here, on the window's thread, once for the session
+            if word is None:
+                self.say("Seal cancelled")
+                return
+
+        def done(r) -> None:
+            if isinstance(r, Exception):
+                self.say(f"Automatic rule failed: {r}")
+            elif r:
+                self.say("; ".join(r[:3]) + (f" and {len(r) - 3} more" if len(r) > 3 else ""))
+
+        self._in_background(lambda: autorules.apply(paths, settings, word), done)
+
+    _passphrase: str | None = None
+
+    def _rules_passphrase(self) -> str | None:
+        """The passphrase of the encrypting rules: asked once for the session, kept in memory only."""
+        if self._passphrase is None:
+            from PySide6.QtWidgets import QLineEdit
+
+            from .i18n import t
+
+            text, ok = QInputDialog.getText(self, t("Seal"), t("Passphrase"), QLineEdit.Password)
+            if not ok or not text:
+                return None
+            FileView._passphrase = text
+        return self._passphrase
+
+    def _compress(self, chosen: list[str], fmt: str) -> None:
+        """An archive of the chosen items beside the first; Undo removes it."""
+        try:
+            out = tools.compress(chosen, fmt)
+        except OSError as exc:
+            self.say(f"Compress failed: {exc}")
+            return
+        self.history.push(Step("compress", [(p, str(out)) for p in chosen]))
+        self.say(f"Compress {out.name}")
+
+    def _extract_here(self, path: str) -> None:
+        """Extraction next to the archive, off the window's thread; a protected place offers administrator rights, an unsafe or damaged archive says why."""
+        from . import shell_ops as ops
+
+        def done(r) -> None:
+            if isinstance(r, PermissionError):
+                from . import adminui, elevate
+
+                where = str(Path(path).absolute().parent)
+                adminui.offer(self, elevate.Request("extract", (str(Path(path).absolute()),), where), f"Extract {Path(path).name} failed: {r}")
+            elif isinstance(r, Exception):
+                self.say(f"Extract {Path(path).name} failed: {r}")
+            else:
+                self.history.push(Step("extract", [(path, str(r))]))
+                self.say(f"Extract {r.name}")
+
+        self._in_background(lambda: ops.extract(path), done)
 
     def _set_address(self, path: str) -> None:
         if hasattr(self, "setting"):
             self.address_bar.show_file = bool(self.setting("address_file", False))
+            if not getattr(self.address_bar, "_configured", False):  # Settings > Location bar, read once for this tab
+                from . import settings30, theme
+
+                self.address_bar._configured = True
+                self.address_bar.complete_on = bool(self.setting("location_complete", True))
+                self.address_bar.complete_delay = int(settings30.value({"location_delay_ms": self.setting("location_delay_ms", None)}, "location_delay_ms", theme.load_theme()))
+                self.address_bar.complete_max = int(self.setting("location_max", 12))
+                from . import selection as _sel
+
+                _sel.State.boxes = str(self.setting("check_boxes", "hover"))
+                from . import customkeys
+
+                customkeys.apply(self, self.setting("custom_keys", {}) or {})
+                if self.setting("info_panel", False):
+                    self.toggle_info(True)
             if self.address_bar.show_file_changed is None and hasattr(self, "save_setting"):
                 self.address_bar.show_file_changed = lambda on: self.save_setting("address_file", on)
         self.address_bar.setText(QDir.toNativeSeparators(path))
@@ -3509,6 +3971,16 @@ class FileView(QWidget):
             40 items     3 selected (2 PDF, 1 PNG, 1.2 MB)
             40 items     2 selected (2 PDF, 4 MB, 30 pages, latest 21/11/26 9:46)
         With nothing selected, what the folder holds after the count."""
+        if getattr(self, "_info", None) is not None and self._info.isVisibleTo(self):
+            from PySide6.QtCore import QTimer
+
+            timer = getattr(self, "_info_timer", None)
+            if timer is None:
+                timer = self._info_timer = QTimer(self)
+                timer.setSingleShot(True)
+                timer.setInterval(60)  # after the choice has settled; the last call wins
+                timer.timeout.connect(self._info_update)
+            timer.start()
         if not self.show_status_bar:
             return
         from .i18n import date_text

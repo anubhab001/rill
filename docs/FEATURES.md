@@ -5,6 +5,20 @@ Rill in brief. Every key is listed in [KEYS.md](KEYS.md), the names of the parts
 The Windows installer is rill-setup-28.exe and the portable executable rill-portable-28.exe.
 
 - The cascade in three directions (another cascade in the tab: one above another for left to right, side by side for top to bottom). Columns keep one width; the edge after a column drags. Open folders along the path carry one mark (soft band, highlight or edge bar).
+- Screenshots of the new windows (Z: drive, no names): [filter](screenshots/new30/filter.png), [information panel](screenshots/new30/information.png), [selection mode](screenshots/new30/selection.png), [search inside files](screenshots/new30/search-inside.png), [Settings > Feature](screenshots/new30/feature-limit.png), [Settings > Key](screenshots/new30/keys.png).
+- Filter bar (Ctrl+I) above the list: plain, wildcard or regular expression, with a case switch; the strip turns red for an expression that is not valid; Esc shows everything again.
+- Location bar: typing offers the folders under the typed path (rill/location.py); Ctrl+L enters the bar and, pressed again, goes back to the list.
+- Selection mode with check boxes (Ctrl+Space): a box at the icon's corner shows what is chosen; boxes show on hover, always or never (Settings > Selection).
+- Undo and Redo of rename, move, copy, new folder, delete, extraction and compression, as many steps as Settings > Limit allows; the history may be kept across restarts.
+- KDE service menus under More options (the same files Dolphin reads; run without a shell), and Settings > Key: a key of one's own for any command or service-menu action, clashes shown.
+- Information panel (F11) beside the list: large preview, type, size, dates, picture size, archive members, a checksum on request.
+- Search inside files (Ctrl+Shift+F): by file type, inside archives through temporary expansion, with skip lists and saved searches.
+- Automatic rules: compress, expand, seal or hide what a copy brings; archives as folders; Splitting into parts and Merging parts with checksums.
+- Drag a window by its title bar over another and hold: it joins that window's tabs after a delay the theme sets.
+- System notices of transfers: those over the network by default, local ones on request.
+- Transfer queue with priority and a limit at once, optionally served on a local socket to a clipboard manager; links looked at before they are downloaded.
+- Every timing is a setting with the theme's own default (Settings > Timing).
+- Choosing many by Ctrl, Shift, Ctrl+A, arrows and check boxes; a label at the pointer while dragging says what dropping will do.
 - Tabs and windows as in a web browser: reopen closed ones, the last session at start (Settings > Behavior).
 - Private window (File > New private window): it keeps no Recent and no history, strips the metadata of what it copies (pictures, Office files, PDF, sound), gives its copies the dates chosen in Settings (unspecified, fixed, random, the time of the copy, or the original time), deletes for good, closes by itself after a time open or unused, and wears its theme inside out with a violet band.
 <!-- edition: remote -->

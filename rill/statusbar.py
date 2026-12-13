@@ -396,7 +396,15 @@ class _Grip(QWidget):
         self._area.toggle_detached()
 
 
+def _timing_of(self, key: str) -> int:
+    from . import timing
+
+    return timing.of(self, key)
+
+
 class StatusArea(QWidget):
+    _timing = _timing_of
+
     def showEvent(self, event) -> None:
         if not self.objectName():
             from PySide6.QtCore import Qt as _Qt
@@ -756,7 +764,7 @@ class StatusArea(QWidget):
         del self.messages[:-500]
         if self.mode == "needed":
             self.setVisible(True)
-            self._quiet.start(5000)
+            self._quiet.start(self._timing("message_stay_ms"))
 
     def _message_menu(self, label, pos) -> None:
         from PySide6.QtGui import QGuiApplication
@@ -992,7 +1000,7 @@ class StatusArea(QWidget):
             effect = QGraphicsOpacityEffect(row)
             row.setGraphicsEffect(effect)
             anim = QPropertyAnimation(effect, b"opacity", row)
-            anim.setDuration(400)
+            anim.setDuration(self._timing("row_fade_ms") or 1)
             anim.setStartValue(0.0)
             anim.setEndValue(1.0)
             anim.finished.connect(lambda r=row: r.setGraphicsEffect(None))
@@ -1294,7 +1302,7 @@ class StatusArea(QWidget):
             if screen is not None and not screen.contains(end):
                 end.moveTop(max(screen.top(), min(end.top(), screen.bottom() - end.height())))
             self._grow = QPropertyAnimation(self._window, b"geometry", self._window)
-            self._grow.setDuration(220)
+            self._grow.setDuration(self._timing("window_grow_ms") or 1)
             self._grow.setStartValue(start)
             self._grow.setEndValue(end)
             self._grow.setEasingCurve(QEasingCurve.OutCubic)
@@ -1315,7 +1323,7 @@ class StatusArea(QWidget):
                 rejoin()
                 return
             self._shrink = QPropertyAnimation(w, b"geometry", w)
-            self._shrink.setDuration(200)
+            self._shrink.setDuration(self._timing("window_grow_ms") or 1)
             self._shrink.setStartValue(w.geometry())
             self._shrink.setEndValue(target)
             self._shrink.setEasingCurve(QEasingCurve.InCubic)

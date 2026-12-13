@@ -35,6 +35,8 @@ _window_order: list = []  # Rill's windows, the one used last at the end (Go > L
 _closed_tabs: list[str] = []
 _closed_windows: list[list[str]] = []
 _resetting = False  # Settings > Reset: closing windows keep nothing
+_channel = None  # the transfer channel, when Settings turn it on
+_undo_loaded = False  # the undo history of the last run is loaded once, into the first window
 
 from . import bookmarks as bookmarks_module
 from . import theme as theme_module
@@ -185,6 +187,9 @@ class MainWindow(QMainWindow):
         _install_theme_switch()
         self.private = private
         if private:
+            from . import privacy
+
+            privacy.window_opened(self, bool(theme_module.load_settings().get("private_flag", True)))
             from PySide6.QtCore import QTimer as _QT
 
             _QT.singleShot(0, self._private_watch)
@@ -204,6 +209,7 @@ class MainWindow(QMainWindow):
         if not getattr(provider(), "_set_once", False):
             from .iconpack import resolve
 
+            provider().boost = self._icon_boost(theme_module.load_theme())
             provider().set_pack(*resolve(self._settings.get("icon_pack"), theme_module.load_theme()))
             provider()._set_once = True
         self.model = new_shared_model(self, show_hidden=theme_module.load_show_hidden(self._theme_file))
@@ -215,6 +221,8 @@ class MainWindow(QMainWindow):
         QApplication.clipboard().dataChanged.connect(self._outside_copy)
         self._clipboard_hooked = True
         self.history = History()
+        self._keep_undo()
+        self._start_channel()
         self._active_folder = ""
         self.sidebar = Sidebar(self._bookmarks_file)
         self.sidebar.folded_changed.connect(lambda names: self._save_setting("place_folded", names))
@@ -459,12 +467,20 @@ class MainWindow(QMainWindow):
         from . import i18n
 
         self._save_setting("language", code)
+        self.language_changed(code)
+
+    @staticmethod
+    def language_changed(code: str) -> None:
+        """Every window in the language now (the menu and Settings > Language both come here): the words, the font, the headings of the Place pane and the status lines, at once and without a hover."""
+        from . import i18n
+
         i18n.install(QApplication.instance(), code, theme_module.theme_path().parent)
         for win in all_windows():
             win._apply_app_look()
             win.sidebar.reload()
             for v in win._each_view():
                 v._update_status(v.current_path())
+        i18n.retranslate_all(QApplication.instance())  # what the look and the reload set anew
 
     def _init_go_menu(self) -> None:
         """Go: Back and Forward (each tab keeps its own history), Up and Down, Home; then the tab and the window used last."""
@@ -929,7 +945,7 @@ class MainWindow(QMainWindow):
                 self._stack_wait = token = getattr(self, "_stack_wait", 0) + 1
                 # The menu of the three comes after the pointer has rested on the button; a click or leaving in the meantime cancels it (a menu that came up
                 # right after a click, over the new tab, was the little window that flickered).
-                QTimer.singleShot(350, lambda: token == self._stack_wait and obj.underMouse() and self._stack_menu())
+                QTimer.singleShot(self._ms("hover_stack_ms"), lambda: token == self._stack_wait and obj.underMouse() and self._stack_menu())
             elif kind in (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.Leave):
                 self._stack_wait = getattr(self, "_stack_wait", 0) + 1
             return False
@@ -952,7 +968,7 @@ class MainWindow(QMainWindow):
             if event.type() == QEvent.Enter:
                 from PySide6.QtCore import QTimer
 
-                QTimer.singleShot(450, lambda: obj.underMouse() and self._active_view() and self._active_view()._clipboard_menu())
+                QTimer.singleShot(self._ms("hover_clipboard_ms"), lambda: obj.underMouse() and self._active_view() and self._active_view()._clipboard_menu())
             return False
         bar = self.tabs.tabBar()
         if event.type() == QEvent.KeyPress and event.key() in (Qt.Key_Tab, Qt.Key_Backtab) and not (event.modifiers() & Qt.ControlModifier):
@@ -1054,6 +1070,8 @@ class MainWindow(QMainWindow):
             ("Properties", "_properties_current", "Alt+Enter"),
             (None, None, None),
             ("Search...", "_open_search", "Ctrl+F"),
+            ("Filter", "_open_filter", "Ctrl+I"),
+            ("Search inside files...", "_open_content_search", "Ctrl+Shift+F"),
         ):
             if label is None:
                 edit.addSeparator()
@@ -1174,11 +1192,45 @@ class MainWindow(QMainWindow):
         if folder:
             self._set_icon_pack(folder)
 
+    def _apply_name_fit(self, theme_name: str | None = None) -> None:
+        """How long names end in a column (the theme's own unless chosen): the lists are built again when it changed."""
+        from . import settings30
+        from .file_view import _DirectoryArrowDelegate, _HorizontalMillerView
+
+        want = settings30.value(self._settings, "name_fit", theme_name or theme_module.load_theme())
+        if want != _DirectoryArrowDelegate.name_fit:
+            _DirectoryArrowDelegate.name_fit = _HorizontalMillerView.name_fit = want
+            _DirectoryArrowDelegate.sizes_changed()
+            self._rebuild_all_tabs()
+        for win in all_windows():
+            win.sidebar.apply_name_fit()  # the Place pane's entries too
+
+    def _icon_boost(self, theme_name: str) -> int:
+        """Brightness of the pack pictures: one's own Icon strength, else the theme's."""
+        from .iconpack import boost_for
+
+        own = self._settings.get("icon_boost")
+        return int(own) if own is not None else boost_for(theme_name)
+
+    def _apply_look_strength(self, key: str) -> None:
+        """Picture strength (the theme's picture behind the window) or Icon strength changed: drawn again at once."""
+        if key == "background_strength":
+            self._set_theme(self.theme.name)
+        else:
+            from .iconpack import provider
+
+            provider().boost = self._icon_boost(self.theme.name)
+            provider().set_pack(provider().pack(), getattr(provider(), "_tint", None))
+            for win in all_windows():
+                win.sidebar.reload()
+                win._rebuild_all_tabs()
+
     def _set_icon_pack(self, folder: str | None) -> None:
         from .iconpack import resolve
 
         self._save_setting("icon_pack", folder)
         for win in all_windows():
+            win.icon_provider.boost = win._icon_boost(win.theme.name)
             win.icon_provider.set_pack(*resolve(folder, win.theme.name))
             win.sidebar.reload()
             win._rebuild_all_tabs()
@@ -1187,6 +1239,16 @@ class MainWindow(QMainWindow):
         from .options import MouseDialog
 
         MouseDialog(self._settings, self._save_setting, self).exec()
+
+    def _key_dialog(self) -> None:
+        from .customkeys import KeyDialog
+
+        KeyDialog(self._settings, self._save_setting, self).exec()
+
+    def _feature(self) -> None:
+        from .feature_dialog import FeatureDialog
+
+        FeatureDialog(self._settings, self._save_setting, self).exec()
 
     def _behavior(self) -> None:
         from .options import BehaviorDialog
@@ -1412,6 +1474,10 @@ class MainWindow(QMainWindow):
 
     def _save_setting(self, key: str, value) -> None:
         self._settings[key] = value
+        if key == "info_panel" and getattr(self, "_info_action", None) is not None:
+            self._info_action.blockSignals(True)
+            self._info_action.setChecked(bool(value))  # F11 or Settings > Feature moved it: the menu follows
+            self._info_action.blockSignals(False)
         if _resetting:
             return
         theme_module.save_settings({key: value}, self._theme_file)
@@ -1559,8 +1625,8 @@ class MainWindow(QMainWindow):
             ("Reopening closed tab", "Ctrl+Shift+T", self._reopen_tab),
             ("Reopening closed window", "Ctrl+Alt+T", self._reopen_window),
             (None, None, None),
-            ("Close tab", "Ctrl+W", lambda: self._close_tab(self.tabs.currentIndex())),
-            ("Close window", "Ctrl+Q", self.close),
+            ("Closing tab", "Ctrl+W", lambda: self._close_tab(self.tabs.currentIndex())),
+            ("Closing window", "Ctrl+Q", self.close),
         ):
             if label is None:
                 m.addSeparator()
@@ -1642,19 +1708,21 @@ class MainWindow(QMainWindow):
                 self._close_confirmed = True
                 self.close()
 
-            question = f"Closing {n}-tab window"
+            title = f"Closing {n}-tab window"
+            question = f"This window has {n} tabs open."
             # Always a dialog: asked in a hidden or detached status line, closing seemed to do nothing.
             from PySide6.QtWidgets import QCheckBox, QMessageBox
 
-            box = QMessageBox(QMessageBox.Question, "Close window", question, QMessageBox.NoButton, self)
+            box = QMessageBox(QMessageBox.Question, title, question, QMessageBox.NoButton, self)
             whole = box.addButton("Close window", QMessageBox.AcceptRole)
             one = box.addButton("Close this tab only", QMessageBox.ActionRole)
             box.addButton("Keep open", QMessageBox.RejectRole)
-            again = QCheckBox("Not asking again")
+            again = QCheckBox("Asking every time")  # ticked: the question stays; unticked: closing never asks again
+            again.setChecked(True)
             box.setCheckBox(again)
             box.exec()
             if box.clickedButton() is whole:
-                answer("always" if again.isChecked() else "close")
+                answer("close" if again.isChecked() else "always")
             elif box.clickedButton() is one:
                 answer("tab")
             return
@@ -1699,7 +1767,12 @@ class MainWindow(QMainWindow):
                 pass
         if getattr(self, "_glints", None) is not None:
             self._glints.setVisible(False)
+        self._save_undo()
         self.setAttribute(Qt.WA_DeleteOnClose)
+        if self.private:
+            from . import privacy
+
+            privacy.window_closed(self)
         if not self.private:
             _closed_windows.append([v.current_folder_path() for v in self._each_view(False)])
             # Kept across runs too (the last ten), so Reopening closed window works after a restart, as in a web browser.
@@ -1831,6 +1904,85 @@ class MainWindow(QMainWindow):
             win.tabs.setTabText(0, shown_label(place_name(path)))
         if at is not None:
             win.move(at.x() - 80, at.y() - 20)
+
+    # --- The title bar dragged over another window (rill/titledrag.py) ---
+    def moveEvent(self, event) -> None:  # noqa: N802 - Qt override
+        super().moveEvent(event)
+        if QApplication.mouseButtons() & Qt.LeftButton and self._settings.get("title_drag", True) and not getattr(self, "_title_timer", None):
+            self._start_title_watch()
+
+    def _start_title_watch(self) -> None:
+        import time
+
+        from PySide6.QtCore import QTimer
+
+        from . import settings30
+        from .titledrag import Hold
+
+        delay = settings30.value({"title_drag_delay_ms": self._settings.get("title_drag_delay_ms")}, "title_drag_delay_ms", theme_module.load_theme())
+        self._title_hold = Hold(int(delay))
+        self._title_timer = QTimer(self)
+        self._title_timer.setInterval(40)
+        self._title_timer.timeout.connect(lambda: self._title_tick(time.monotonic() * 1000))
+        self._title_timer.start()
+
+    def _title_target(self):
+        """The other window under the pointer that this one may join (a private and a public one do not mix here)."""
+        from PySide6.QtGui import QCursor
+
+        pos = QCursor.pos()
+        for w in all_windows():
+            if w is self or not w.isVisible() or not w.frameGeometry().contains(pos):
+                continue
+            if getattr(w, "private", False) != getattr(self, "private", False):
+                continue
+            return w
+        return None
+
+    def _title_tick(self, now_ms: float) -> None:
+        hold = self._title_hold
+        if QApplication.mouseButtons() & Qt.LeftButton:
+            target = self._title_target()
+            hold.update(target, now_ms)
+            for w in all_windows():
+                if w is not self:
+                    w._drop_hint(w is target and hold.armed)
+            return
+        target = hold.drop_target()
+        self._title_timer.stop()
+        self._title_timer = None
+        for w in all_windows():
+            w._drop_hint(False)
+        hold.reset()
+        if target is not None and target is not self and target.isVisible():
+            self.join_window(target)
+
+    def _drop_hint(self, on: bool) -> None:
+        """A frame in the window's own highlight colour while another window is held over it."""
+        hint = getattr(self, "_hint_frame", None)
+        if hint is None:
+            if not on:
+                return
+            from PySide6.QtWidgets import QFrame
+
+            hint = self._hint_frame = QFrame(self)
+            hint.setAttribute(Qt.WA_TransparentForMouseEvents)
+            hint.setStyleSheet("QFrame { border: 4px solid palette(highlight); background: transparent; }")
+        hint.setGeometry(self.rect())
+        hint.setVisible(on)
+        if on:
+            hint.raise_()
+
+    def join_window(self, target) -> None:
+        """Every tab of this window opens in `target`, and this window closes."""
+        for i in range(self._n_tabs()):
+            view = self.tabs.widget(i)
+            if isinstance(view, FileView):
+                target._open_new_tab(view.current_folder_path(), root=getattr(view, "_place_root", None))
+        target.raise_()
+        target.activateWindow()
+        self._closing = True
+        self.close()
 
     def _drop_tab(self, i: int, global_pos) -> bool:
         """Dropped on another window's tabs: The tab joins that window."""
@@ -2042,6 +2194,7 @@ class MainWindow(QMainWindow):
         self._search_popup = None
         self.search_btn.clicked.connect(lambda: self._open_search())
         QShortcut(QKeySequence("Ctrl+F"), self, activated=self._open_search)
+        QShortcut(QKeySequence("Ctrl+I"), self, activated=self._open_filter)
         for a in (self.back_action, self.forward_action, self.up_action, self.down_action, home_action, self.bookmark_action):
             if not a.shortcut().isEmpty():  # Down's key is handled elsewhere: its own tooltip stays (it read "Down ()")
                 a.setToolTip(f"{a.text()} ({a.shortcut().toString()})")
@@ -2189,6 +2342,52 @@ class MainWindow(QMainWindow):
         self._tab_style = ""
         self._fit_tabs()
 
+    def _ms(self, key: str) -> int:
+        """A timing in milliseconds: this window's setting, else its theme's (Settings > Timing)."""
+        from . import timing
+
+        return timing.ms(key, self._settings, self.theme.name if getattr(self, "theme", None) else None)
+
+    def _start_channel(self) -> None:
+        """Settings > Transfer channel: one channel for the program, made by the first window that finds it switched on."""
+        global _channel
+        if _channel is not None or not self._settings.get("transfer_channel", False):
+            return
+        from .transferchannel import Channel
+
+        _channel = Channel(parent=QApplication.instance())
+
+    def _undo_file(self) -> Path:
+        return theme_module.theme_path().parent / "undo.json"
+
+    def _keep_undo(self) -> None:
+        """Settings > Undo: the undo history of the last run comes back in the first window (not in a window that keeps no trace)."""
+        global _undo_loaded
+        if _undo_loaded or getattr(self, "private", False) or not self._settings.get("undo_keep"):
+            return
+        _undo_loaded = True
+        self.history.load_from(self._undo_file())
+
+    def _save_undo(self) -> None:
+        if getattr(self, "private", False) or not self._settings.get("undo_keep") or _resetting or not self.history.can_undo() and not self.history.can_redo():
+            return
+        from . import limits
+
+        try:
+            self.history.save_to(self._undo_file(), limits.get("undo_persist_mb", self._settings))
+        except OSError:
+            pass
+
+    def _open_content_search(self) -> None:
+        view = self._active_view()
+        if view is not None and hasattr(view, "open_content_search"):
+            view.open_content_search()
+
+    def _open_filter(self) -> None:
+        view = self._active_view()
+        if view is not None and hasattr(view, "open_filter"):
+            view.open_filter()
+
     def _open_search(self) -> None:
         from .search import SearchPopup
 
@@ -2275,7 +2474,9 @@ class MainWindow(QMainWindow):
             self._variant_actions[value] = action
         self._label_variants()
         # Look: The theme's colours and letters changed one by one.
-        look_menu = view_menu.addMenu("Look")
+        from PySide6.QtWidgets import QMenu as _LookMenu
+
+        look_menu = _LookMenu("Look", self)  # a lasting preference: it sits in Settings (below), not in View
         look_menu.addAction("Font...", self._choose_font)
         look_menu.addAction("Menu font...", self._choose_menu_font)
         look_menu.addAction("Text color...", lambda: self._choose_color("foreground", "Text color"))
@@ -2341,6 +2542,11 @@ class MainWindow(QMainWindow):
         self._status_line_action.setCheckable(True)
         self._status_line_action.setChecked(self._settings.get("show_status_line", True))
         self._status_line_action.toggled.connect(self._set_status_line)
+        # One switch in two places (here and Settings > Feature > Information panel): both read and write info_panel.
+        self._info_action = view_menu.addAction("Information panel	F11")
+        self._info_action.setCheckable(True)
+        self._info_action.setChecked(bool(self._settings.get("info_panel", False)))
+        self._info_action.triggered.connect(lambda on: [v.toggle_info(on) for v in self._each_view() if hasattr(v, "toggle_info")])
         view_menu.addSeparator()
         panes_menu.addSeparator()
         # The pane of places, named by where it is (Left pane, Right pane, ...): each of its sections shown or not, moved up or down, moved out as a panel, and one's own renamed or removed; the pane itself moved to another side. Built again each time the menu opens, so it follows where things are.
@@ -2352,25 +2558,7 @@ class MainWindow(QMainWindow):
         self._place_menu.aboutToShow.connect(self._fill_place_menu)
         self._place_menu.aboutToHide.connect(lambda: setattr(self, "_place_menu_at", self._place_menu.pos()))
         self._fill_place_menu()
-        status_menu = panes_menu.addMenu("Status line")
-        shown = status_menu.addAction("Shown", lambda: [view.status.reopen() for view in self._each_view()])
-        shown.setToolTip("Brings back a status line closed with its own close button")
-        status_menu.addSeparator()
-        group = QActionGroup(status_menu)
-        for label, value in (("In window", "attached"), ("Own window", "window"), ("Own window without title bar", "headless")):
-            act = status_menu.addAction(label, lambda v=value: self._place_status_window(v))
-            act.setCheckable(True)
-            act.setChecked(self._settings.get("status_window", "attached") == value)
-            group.addAction(act)
-        panes_menu.addSeparator()
-        self.status_bar_action = panes_menu.addAction("Item count and size")
-        self.status_bar_action.setCheckable(True)
-        self.status_bar_action.setChecked(self._settings["show_status_bar"])
-        self.status_bar_action.triggered.connect(self._on_toggle_status_bar)
-        self.tooltips_action = panes_menu.addAction("Tooltips with size and date")
-        self.tooltips_action.setCheckable(True)
-        self.tooltips_action.setChecked(self._settings["show_tooltips"])
-        self.tooltips_action.triggered.connect(self._on_toggle_tooltips)
+        # (Where the status line stands, in the window or of its own, is Settings > Layout > Status line in; showing it is View > Status line.)
 
         self._view_menu = view_menu
         self._sort_menu = add_sort_menu(view_menu, self._settings["sort_by"], self._settings["sort_descending"], self._set_sort)
@@ -2382,6 +2570,14 @@ class MainWindow(QMainWindow):
             view_menu.addMenu(grouping)
         show_menu = view_menu.addMenu("Show")
         show_menu.addAction(self.hidden_action)
+        self.status_bar_action = show_menu.addAction("Item count and size")
+        self.status_bar_action.setCheckable(True)
+        self.status_bar_action.setChecked(self._settings["show_status_bar"])
+        self.status_bar_action.triggered.connect(self._on_toggle_status_bar)
+        self.tooltips_action = show_menu.addAction("Tooltips with size and date")
+        self.tooltips_action.setCheckable(True)
+        self.tooltips_action.setChecked(self._settings["show_tooltips"])
+        self.tooltips_action.triggered.connect(self._on_toggle_tooltips)
         ext = show_menu.addAction("File extension")
         ext.setCheckable(True)
         ext.setChecked(not self._settings.get("hide_extensions", False))
@@ -2439,9 +2635,12 @@ class MainWindow(QMainWindow):
         self._language_menu = settings_menu.addMenu("Language")
         self._language_menu.aboutToShow.connect(self._fill_language_menu)
         settings_menu.addSeparator()
+        settings_menu.addMenu(look_menu)
         settings_menu.addAction("Layout...", self._layout)
         settings_menu.addAction("Mouse...", self._mouse)
         settings_menu.addAction("Behavior...", self._behavior)
+        settings_menu.addAction("Feature...", self._feature)
+        settings_menu.addAction("Key...", self._key_dialog)
         settings_menu.addSeparator()
         # Sound: On or off, and each action's own tone (Test to hear it, Default for the one it came with).
         from . import sounds as _snd
@@ -2511,6 +2710,12 @@ class MainWindow(QMainWindow):
         _DirectoryArrowDelegate.open_color = self._settings.get("chevron_open_color")
         _DirectoryArrowDelegate.by_depth = bool(self._settings.get("chevron_by_depth"))
         _DirectoryArrowDelegate.scale = float(self._settings.get("chevron_size") or 1.0)
+        from . import settings30
+
+        _DirectoryArrowDelegate.place = settings30.value(self._settings, "chevron_place", theme_module.load_theme())
+        _DirectoryArrowDelegate.fill = settings30.value(self._settings, "chevron_fill", theme_module.load_theme())
+        icons.ARROW_FILL = _DirectoryArrowDelegate.fill
+        icons.ARROW_SCALE = _DirectoryArrowDelegate.scale
         set_arrow_motion(self._settings.get("chevron_motion") or theme_module.THEME_MOTION.get(theme_module.load_theme(), "still"))
         if hasattr(self, "_toolbar"):
             for win in all_windows():
@@ -2559,7 +2764,7 @@ class MainWindow(QMainWindow):
             form = QFormLayout(box)
             # Only what the cascade in use can show: column width and the scroll bar for columns (left/right), folder height for rows.
             ttb = self._settings.get("cascade_direction") == "ttb"
-            skip = {"band_lines"} if not ttb else {"column_width", "scrollbar_position"}
+            skip = {"band_lines"} if not ttb else {"column_width_px", "scrollbar_position"}
             for label, key, options, apply in rows:
                 if key in skip:
                     continue
@@ -2575,6 +2780,7 @@ class MainWindow(QMainWindow):
         group("Pane", (
             ("Tab", "tab_position", (("Top", "top"), ("Bottom", "bottom"), ("Left", "left"), ("Right", "right")), self._place_tabs),
             ("Status line", "status_position", (("Bottom", "bottom"), ("Top", "top")), lambda v: [view.place_status(v) for view in self._each_view()]),
+            ("Status line in", "status_window", (("Window", "attached"), ("Own window", "window"), ("Own window without title bar", "headless")), lambda v: self._place_status_window(v)),
             ("Corners", "corner_radius", (("Theme's own", None), ("Square (0)", 0), ("Slight (3)", 3), ("Round (7)", 7), ("Rounder (12)", 12), ("Very round (16)", 16)),
              lambda v: [(w._round_corners(), setattr(w, "_tab_style", ""), w._fit_tabs()) for w in QApplication.topLevelWidgets() if isinstance(w, MainWindow)]),
             ("Long address", "address_overflow", (("Scroll (every folder stays)", "scroll"), ("Collapse first ones into «", "collapse")),
@@ -2594,7 +2800,7 @@ class MainWindow(QMainWindow):
              lambda v: [view.status.show_buttons() for view in self._each_view()]),
         ))
         group("Density", (
-            ("Spacing", "density", (("Compact (most at once)", "compact"), ("Comfortable", "comfortable"), ("Spacious", "spacious")),
+            ("Spacing", "density", (("Compact", "compact"), ("Regular", "comfortable"), ("Spacious", "spacious")),
              lambda v: (self._rebuild_all_tabs(), self._apply_density())),
         ))
         marks = (("Theme's", None),) + tuple((m, m) for m in theme_module.PRIVATE_MARKS) + (("(None)", ""),)
@@ -2628,16 +2834,22 @@ class MainWindow(QMainWindow):
         ))
         # edition: end
         group("Columns", (
-            ("Column width", "column_width", (("Narrow", 160), ("Normal", 220), ("Wide", 300), ("Extra wide", 400)), rebuild),
+            ("Column width", "column_width_px", (("Theme's", None), ("Narrow", 160), ("Normal", 220), ("Wide", 300), ("Extra wide", 400)), rebuild),
+            ("Names too long for a column", "name_fit", (("Theme's", None), ("Shortened at the end", "end"), ("Shortened in the middle", "middle"), ("Two lines", "wrap"), ("Widen the column", "widen")), rebuild),
+            ("Widest column (when widening)", "name_widen_max", (("300 px", 300), ("400 px", 400), ("600 px", 600), ("800 px", 800)), rebuild),
             ("Folder height", "band_lines", (("2 lines", 2), ("4 lines", 4), ("6 lines", 6), ("10 lines", 10)), rebuild),
             ("Scrollbar", "scrollbar_position", (("Bottom", "bottom"), ("Top", "top")), rebuild),
             ("Open folder chevron", "chevron_motion", (("Theme's", None), ("Still", "still"), ("Pulse", "pulse"), ("Turn", "turn"), ("Glitter", "glitter")),
              lambda v: self._apply_arrows()),
+            ("Chevron placed", "chevron_place", (("Theme's", None), ("Pinned at the right", "right"), ("Right after the name", "after"), ("Hidden for long names", "long_hidden"), ("On hover only", "hover")),
+             lambda v: (self._apply_arrows(), self._rebuild_all_tabs())),
+            ("Chevron fill", "chevron_fill", (("Theme's", None), ("Open filled, others outline", "open"), ("All filled", "filled"), ("All outline", "outline")),
+             lambda v: (self._apply_arrows(), self._rebuild_all_tabs())),
             ("Chevron size", "chevron_size", (("Regular", 1.0), ("Large", 1.25), ("Larger", 1.5)), lambda v: (self._apply_arrows(), self._rebuild_all_tabs())),
             ("Open folder mark", "trail", (("Theme's", None), ("Soft band", "soft"), ("Full highlight", "full"), ("Bar at edge", "bar"), ("(None)", "none")),
              lambda v: (self._apply_trail(), self._rebuild_all_tabs())),
             ("Chevron shape (everywhere)", "arrow_shape", (("Theme's", None), ("Triangle", "triangle"), ("Angle", "chevron"), ("Double angle", "double"),
-                                                          ("Plus (minus when open)", "plus"), ("Dot (ring when open)", "dot"),
+                                                          ("Plus (minus when open)", "plus"), ("Dot (ring when closed)", "dot"),
                                                           ("Rounded triangle", "rounded"), ("Arrow", "arrow"), ("Leaf", "leaf")),
              lambda v: (self._apply_arrows(), self._tint_toolbar(), self._rebuild_all_tabs())),
         ))
@@ -2977,13 +3189,15 @@ class MainWindow(QMainWindow):
         if changed and not self._settings.get("variant"):
             self._set_variant(None, name)
         self._apply_trail()
+        self._apply_name_fit(name)
         self._apply_progress()  # the new theme's own progress
         if not self._settings.get("icon_pack"):  # the new theme's own pictures
             from .iconpack import provider, resolve
 
-            before = (provider().pack(), getattr(provider(), "_tint", None))
+            before = (provider().pack(), getattr(provider(), "_tint", None), getattr(provider(), "boost", 100))
+            provider().boost = self._icon_boost(name)
             provider().set_pack(*resolve(None, name))
-            if (provider().pack(), getattr(provider(), "_tint", None)) != before:
+            if (provider().pack(), getattr(provider(), "_tint", None), provider().boost) != before:
                 for win in [self]:
                     win.sidebar.reload()
                     win._rebuild_all_tabs()
@@ -3069,7 +3283,7 @@ class MainWindow(QMainWindow):
     # What a theme file holds: The theme and everything that changes how it looks and sounds.
     THEME_FILE_KEYS = ("theme", "variant", "font", "font_size", "background", "foreground", "chevron_color", "chevron_open_color",
                        "chevron_by_depth", "chevron_motion", "arrow_shape", "trail", "tab_divider", "hover_effect", "icon_style",
-                       "icon_pack", "corner_radius", "background_strength", "background_effects", "badge_motion", "clipboard_effect",
+                       "icon_pack", "icon_boost", "corner_radius", "background_strength", "background_effects", "badge_motion", "clipboard_effect",
                        "progress_style", "progress_fill", "progress_effect", "progress_number", "sound_for", "number_background", "number_on_clip", "number_place", "local_number", "number_size")
 
     def _save_theme_file(self) -> None:
@@ -3235,7 +3449,7 @@ class MainWindow(QMainWindow):
                 # Where it points now: if the target moved and the shortcut was fixed, the new place is followed.
                 self._open_new_tab(target if Path(target).is_dir() else str(Path(target).parent), rooted=True)
                 return
-        if self._settings.get("archive_opens_as_folder", True) and ops.is_archive(path):
+        if self._settings.get("archive_opens_as_folder", True) and self._settings.get("archive_browse", True) and ops.is_archive(path):
             size = p.stat().st_size
             if size > float(self._settings.get("archive_ask_mb", 20)) * 1024 * 1024:  # larger archives are asked about before unpacking
                 from PySide6.QtWidgets import QMessageBox
@@ -3310,7 +3524,9 @@ class MainWindow(QMainWindow):
             cascade_direction=self._settings["cascade_direction"],
             show_tooltips=self._settings["show_tooltips"],
             show_status_bar=self._settings["show_status_bar"],
-            column_width=self._settings["column_width"],
+            column_width=int(__import__("rill.settings30", fromlist=["x"]).value(self._settings, "column_width_px", theme_module.load_theme())),
+            name_fit=__import__("rill.settings30", fromlist=["x"]).value(self._settings, "name_fit", theme_module.load_theme()),
+            name_widen_max=int(self._settings.get("name_widen_max", 400)),
             scrollbar_position=self._settings["scrollbar_position"],
             band_lines=self._settings["band_lines"],
             icon_size=self._settings["icon_size"],

@@ -1,0 +1,495 @@
+{
+ "about": "Colors, picture files and per-theme defaults of the themes of the tools. Colors are [red, green, blue]; strength is how strongly a picture shows (1 is full); under is the color beneath a picture. mode, corners, icon_tint, row_icons and chip are what a theme chooses unless the user says otherwise.",
+ "themes": {
+  "Basic Light": {
+   "window": [
+    240,
+    240,
+    240
+   ],
+   "base": [
+    255,
+    255,
+    255
+   ],
+   "text": [
+    20,
+    20,
+    20
+   ],
+   "highlight": [
+    42,
+    130,
+    218
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    140,
+    140,
+    140
+   ],
+   "picture": null,
+   "strength": 0,
+   "under": null
+  },
+  "Basic Dark": {
+   "window": [
+    45,
+    45,
+    48
+   ],
+   "base": [
+    24,
+    24,
+    24
+   ],
+   "text": [
+    245,
+    245,
+    245
+   ],
+   "highlight": [
+    42,
+    130,
+    218
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    150,
+    150,
+    150
+   ],
+   "picture": null,
+   "strength": 0,
+   "under": null
+  },
+  "Retro Light": {
+   "window": [
+    212,
+    208,
+    200
+   ],
+   "base": [
+    255,
+    255,
+    255
+   ],
+   "text": [
+    0,
+    0,
+    0
+   ],
+   "highlight": [
+    10,
+    36,
+    106
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    128,
+    128,
+    128
+   ],
+   "picture": null,
+   "strength": 0,
+   "under": null
+  },
+  "Retro Dark": {
+   "window": [
+    60,
+    60,
+    60
+   ],
+   "base": [
+    32,
+    32,
+    32
+   ],
+   "text": [
+    232,
+    232,
+    232
+   ],
+   "highlight": [
+    42,
+    91,
+    215
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    150,
+    150,
+    150
+   ],
+   "picture": null,
+   "strength": 0,
+   "under": null
+  },
+  "Neon": {
+   "window": [
+    16,
+    14,
+    28
+   ],
+   "base": [
+    8,
+    6,
+    18
+   ],
+   "text": [
+    232,
+    230,
+    255
+   ],
+   "highlight": [
+    255,
+    43,
+    214
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    120,
+    110,
+    150
+   ],
+   "picture": null,
+   "strength": 0,
+   "under": null
+  },
+  "Glass": {
+   "window": [
+    222,
+    233,
+    245
+   ],
+   "base": [
+    246,
+    250,
+    255
+   ],
+   "text": [
+    16,
+    24,
+    36
+   ],
+   "highlight": [
+    40,
+    120,
+    220
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    110,
+    120,
+    135
+   ],
+   "picture": null,
+   "strength": 0,
+   "under": null
+  },
+  "Marble": {
+   "window": [
+    246,
+    246,
+    244
+   ],
+   "base": [
+    255,
+    255,
+    255
+   ],
+   "text": [
+    38,
+    38,
+    40
+   ],
+   "highlight": [
+    120,
+    110,
+    100
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    140,
+    140,
+    140
+   ],
+   "picture": "marble.png",
+   "strength": 0.917,
+   "under": [
+    250,
+    250,
+    248
+   ]
+  },
+  "Iceberg": {
+   "window": [
+    214,
+    230,
+    248
+   ],
+   "base": [
+    250,
+    253,
+    255
+   ],
+   "text": [
+    16,
+    30,
+    52
+   ],
+   "highlight": [
+    60,
+    130,
+    215
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    110,
+    128,
+    150
+   ],
+   "picture": "iceberg.png",
+   "strength": 0.9,
+   "under": [
+    214,
+    230,
+    248
+   ]
+  },
+  "Ruby": {
+   "window": [
+    96,
+    14,
+    28
+   ],
+   "base": [
+    40,
+    8,
+    14
+   ],
+   "text": [
+    248,
+    232,
+    234
+   ],
+   "highlight": [
+    224,
+    64,
+    96
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    190,
+    150,
+    156
+   ],
+   "picture": "ruby.png",
+   "strength": 0.9,
+   "under": [
+    90,
+    12,
+    26
+   ]
+  },
+  "Panda": {
+   "window": [
+    236,
+    234,
+    228
+   ],
+   "base": [
+    252,
+    252,
+    250
+   ],
+   "text": [
+    20,
+    20,
+    22
+   ],
+   "highlight": [
+    30,
+    30,
+    34
+   ],
+   "highlighted_text": [
+    250,
+    250,
+    248
+   ],
+   "dim": [
+    130,
+    130,
+    130
+   ],
+   "picture": "panda.png",
+   "strength": 0.9,
+   "under": [
+    236,
+    234,
+    228
+   ]
+  },
+  "Peacock": {
+   "window": [
+    12,
+    42,
+    48
+   ],
+   "base": [
+    10,
+    32,
+    38
+   ],
+   "text": [
+    232,
+    244,
+    238
+   ],
+   "highlight": [
+    201,
+    162,
+    39
+   ],
+   "highlighted_text": [
+    20,
+    20,
+    10
+   ],
+   "dim": [
+    120,
+    150,
+    140
+   ],
+   "picture": "peacock.png",
+   "strength": 1.0,
+   "under": [
+    10,
+    30,
+    34
+   ]
+  },
+  "Temple": {
+   "window": [
+    222,
+    188,
+    140
+   ],
+   "base": [
+    251,
+    246,
+    234
+   ],
+   "text": [
+    46,
+    32,
+    20
+   ],
+   "highlight": [
+    150,
+    74,
+    38
+   ],
+   "highlighted_text": [
+    255,
+    255,
+    255
+   ],
+   "dim": [
+    130,
+    112,
+    92
+   ],
+   "picture": "temple.png",
+   "strength": 1.0,
+   "under": [
+    222,
+    188,
+    140
+   ]
+  }
+ },
+ "mode": {
+  "Neon": "compact",
+  "Marble": "spacious",
+  "Iceberg": "spacious",
+  "Ruby": "spacious",
+  "Panda": "spacious",
+  "Peacock": "spacious",
+  "Temple": "spacious"
+ },
+ "corners": {
+  "Retro Light": 0,
+  "Retro Dark": 0,
+  "Neon": 4,
+  "Glass": 12,
+  "Iceberg": 10,
+  "Peacock": 10,
+  "Marble": 6,
+  "Ruby": 8,
+  "Panda": 10,
+  "Temple": 6
+ },
+ "icon_tint": {
+  "Neon": "accent",
+  "Ruby": "accent",
+  "Peacock": "accent",
+  "Iceberg": "accent",
+  "Temple": "accent"
+ },
+ "row_icons": {
+  "Retro Light": "off",
+  "Retro Dark": "off"
+ },
+ "chip": {
+  "Peacock": "rgba(14,70,90,0.85)",
+  "Marble": "rgba(255,255,255,0.7)",
+  "Iceberg": "rgba(255,255,255,0.75)",
+  "Glass": "rgba(255,255,255,0.45)",
+  "Ruby": "rgba(70,10,22,0.85)",
+  "Panda": "rgba(250,250,248,0.9)",
+  "Temple": "rgba(250,244,230,0.92)"
+ },
+ "modes": {
+  "compact": 2,
+  "comfortable": 6,
+  "spacious": 10
+ }
+}

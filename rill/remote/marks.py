@@ -22,6 +22,30 @@ def number(key: str) -> int:
     return _numbers[key]
 
 
+GREEK = "αβγδεζηθικλμνξοπρστυφχψω"
+STYLES = ("number", "greek", "name", "userhost")
+
+
+def greek(n: int) -> str:
+    """The Greek letter of a server number (1 is α); after the 24 letters the letter is followed by the round (α2, β2 ...)."""
+    n = max(1, n) - 1
+    return GREEK[n % len(GREEK)] + (str(n // len(GREEK) + 1) if n >= len(GREEK) else "")
+
+
+def identity(loc, setting) -> int | str:
+    """What tells a server apart on the marks (Settings > Remote > Server name): its number (1 to 99), a Greek letter, the custom name given to it (Settings: server_names, by user@host:port; else the name of the saved location), or user@host. A style that has nothing to show falls back to the number."""
+    style = setting("server_name_style") or "number"
+    key = loc.key()
+    if style == "greek":
+        return greek(number(key))
+    if style == "name":
+        names = setting("server_names") or {}
+        return str(names.get(key) or loc.name or number(key))
+    if style == "userhost":
+        return f"{loc.user}@{loc.host}" if loc.user else loc.host
+    return number(key)
+
+
 def mark(setting, where: str = "tab", num: int | None = None) -> str:
     """The mark for a tab name or the title, as Settings say: remote_mark (None: the usual one, "" none), remote_style (text, icon, both); the server's number after it."""
     icon = setting("remote_mark")
@@ -39,6 +63,35 @@ def labelled(text: str, setting, where: str = "tab", num: int | None = None) -> 
     if where == "title" or setting("remote_mark_place") != "before":
         return f"{text} {m}"
     return f"{m} {text}"
+
+
+# What the remote marks are drawn as (Settings > Remote > Remote icon); a theme may choose the computer.
+KIND = ["clipboard"]
+THEME_KIND = {"Retro Light": "computer", "Retro Dark": "computer", "Neon": "computer"}
+
+
+def kind_for(setting, theme_name: str) -> str:
+    v = setting("remote_icon") or "theme"
+    return THEME_KIND.get(theme_name, "clipboard") if v == "theme" else v
+
+
+def draw_computer(p: QPainter, rect: QRectF, color: QColor) -> None:
+    """A computer: a screen on a foot, with the small square of the remote mark at its bottom right."""
+    p.save()
+    p.setRenderHint(QPainter.Antialiasing)
+    w, h = rect.width(), rect.height()
+    pen = QPen(color, max(1.0, w / 14))
+    pen.setJoinStyle(Qt.RoundJoin)
+    pen.setCapStyle(Qt.RoundCap)
+    p.setPen(pen)
+    p.setBrush(Qt.NoBrush)
+    p.drawRoundedRect(QRectF(rect.left() + w * 0.12, rect.top() + h * 0.14, w * 0.76, h * 0.52), w * 0.06, w * 0.06)
+    p.drawLine(QPointF(rect.left() + w * 0.5, rect.top() + h * 0.66), QPointF(rect.left() + w * 0.5, rect.top() + h * 0.82))
+    p.drawLine(QPointF(rect.left() + w * 0.3, rect.top() + h * 0.84), QPointF(rect.left() + w * 0.7, rect.top() + h * 0.84))
+    p.setBrush(color)
+    side = w * 0.2
+    p.drawRect(QRectF(rect.left() + w * 0.88 - side * 0.6, rect.top() + h * 0.66 - side * 0.6, side, side))
+    p.restore()
 
 
 def draw(p: QPainter, rect: QRectF, color: QColor, arrow: str | None = None, phase: float = 0.0) -> None:
@@ -79,7 +132,14 @@ def icon(color: QColor = BAND, size: int = 32, num: int | None = None, arrow: st
     pm = QPixmap(width, size)
     pm.fill(Qt.transparent)
     p = QPainter(pm)
-    draw(p, QRectF(0, 0, size, size), color, arrow, phase)
+    if KIND[0] == "computer":
+        draw_computer(p, QRectF(0, 0, size, size), color)
+        if arrow:
+            from .. import opmark
+
+            opmark.draw(p, QRectF(size * 0.18, size * 0.14, size * 0.64, size * 0.5), {"up": "up", "down": "down"}.get(arrow, arrow), phase, color)
+    else:
+        draw(p, QRectF(0, 0, size, size), color, arrow, phase)
     if num:
         f = QFont()
         f.setBold(True)
@@ -94,7 +154,7 @@ def icon(color: QColor = BAND, size: int = 32, num: int | None = None, arrow: st
 # The server number, shown in three places: on the clipboard mark of the toolbar, beside it, and large and faint behind the list. A theme says whether
 # the number belongs behind the list (a plain background carries it; a picture or a busy one does not) and what the local place shows.
 PLAIN_THEMES = ("Basic Light", "Basic Dark", "Retro Light", "Retro Dark")
-THEME_NUMBER_BACKGROUND = {name: True for name in PLAIN_THEMES}  # the other themes: False
+THEME_NUMBER_BACKGROUND: dict = {}  # no theme puts the number behind the list unless Settings > Server number behind the list says so (Rill 30)
 THEME_LOCAL_NUMBER = {name: "zero" for name in PLAIN_THEMES}  # the other themes: "none"
 SIZES = {"small": 0.8, "medium": 1.0, "large": 1.3}
 

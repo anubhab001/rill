@@ -275,7 +275,9 @@ class ProgressView(QWidget):
         self._phase = 0.0
         self._clock = QTimer(self)
         self._clock.timeout.connect(self._tick)
-        self._clock.start(60)
+        from . import timing
+
+        self._clock.start(max(10, timing.of(self, "progress_frame_ms")))
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self._scene = None  # whether the last size was for a theme's scene
 

@@ -50,7 +50,9 @@ def test_zip_extract_hide_and_lockers(tmp_path):
     folder = tmp_path / "docs"
     folder.mkdir()
     (folder / "a.txt").write_text("hello")
-    z = ops.compress([str(folder)])
+    from rill import tools
+
+    z = tools.compress([str(folder)])
     assert z.name == "docs.zip"
     out = ops.extract(str(z))
     assert (out / "docs" / "a.txt").read_text() == "hello"
